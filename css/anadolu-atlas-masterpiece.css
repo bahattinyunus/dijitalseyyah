@@ -649,3 +649,173 @@
   .hub-kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .hub-stamp-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
 }
+
+
+/* ── 10. Institutional Corporate Identity & 4-Column Archival Footer (v92) ── */
+
+:root {
+  --red: #9f3526;
+  --gold: #8c6d2c;
+  --green: #2f5d4b;
+}
+
+.inst-topbar {
+  background: var(--ink);
+  color: color-mix(in srgb, var(--paper) 84%, transparent);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+.inst-topbar-inner {
+  width: min(1320px, 100%);
+  margin: 0 auto;
+  padding: 7px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+:root[data-theme="dark"] .inst-topbar {
+  background: #0a0c10;
+  border-bottom-color: var(--line);
+}
+
+/* Disciplined Institutional Geometry */
+.btn,
+.select-input,
+.search-input,
+.comm-input,
+.comm-textarea {
+  border-radius: 6px;
+}
+
+.eyebrow,
+.comm-eyebrow,
+.onto-eyebrow {
+  letter-spacing: 0.13em;
+}
+
+.section-head {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* 4-Column Institutional Footer */
+.site-footer.inst-footer {
+  text-align: left;
+  padding: 48px 24px 28px;
+  background: var(--paper-warm);
+  border-top: 2px solid var(--line-strong);
+  margin-top: 56px;
+}
+
+.inst-footer-grid {
+  width: min(1320px, 100%);
+  margin: 0 auto 32px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+  gap: 32px;
+}
+
+.inst-footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+
+.inst-footer-logo img {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+
+.inst-footer-logo strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.inst-footer-logo span {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.inst-footer-brand p {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 360px;
+}
+
+.inst-footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inst-footer-col h4 {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.inst-footer-col a {
+  font-size: 0.81rem;
+  color: var(--ink-soft);
+  transition: color 0.14s ease;
+}
+
+.inst-footer-col a:hover {
+  color: var(--red);
+}
+
+.inst-footer-meta {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.inst-shortcuts {
+  justify-content: flex-start;
+  margin-top: 6px;
+  gap: 10px;
+}
+
+.inst-footer-bottom {
+  width: min(1320px, 100%);
+  margin: 0 auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+@media (max-width: 960px) {
+  .inst-footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+}
+
+@media (max-width: 640px) {
+  .inst-topbar { display: none; }
+  .inst-footer-grid { grid-template-columns: 1fr; gap: 20px; }
+  .site-footer.inst-footer { padding: 36px 16px 24px; }
+}

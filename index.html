@@ -37,9 +37,17 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="css/anadolu-atlas.css?v=78">
   <link rel="stylesheet" href="css/anadolu-atlas-ext.css?v=83">
-  <link rel="stylesheet" href="css/anadolu-atlas-masterpiece.css?v=90">
+  <link rel="stylesheet" href="css/anadolu-atlas-masterpiece.css?v=92">
 </head>
 <body>
+  <!-- Institutional Archival Masthead Strip -->
+  <div class="inst-topbar" aria-label="Kurumsal Arşiv Bilgisi">
+    <div class="inst-topbar-inner">
+      <span>ANADOLU SEYAHATNAMESİ DİJİTAL ARŞİVİ · 81 İL · 7 COĞRAFİ BÖLGE</span>
+      <span>AÇIK KAYNAK KÜLTÜR ENVANTERİ (MIT) · ARAT DYNAMICS</span>
+    </div>
+  </div>
+
   <!-- Sticky Archival Header -->
   <header class="site-header">
     <div class="header-inner">
@@ -340,15 +348,52 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <strong>Dijital Seyyah — Anadolu Seyahatnamesi</strong> · Made with 💻, 🎒 &amp; ☕ by <strong><a href="https://github.com/bahattinyunus/dijitalseyyah" target="_blank" rel="noopener">bahattinyunus</a></strong> © 2026 ·
-    Design by <strong>Arat Dynamics</strong> · Açık Kaynak (MIT) ·
-    Kartografi &amp; Mimari: <strong>dnomak/svg-turkiye-haritasi</strong>, <strong>YiweiCreates/journey-atlas</strong>, <strong>codewithsadee/tourly</strong>, <strong>tabler/tabler</strong>, <strong>getfider/fider</strong> &amp; <strong>sveltia/sveltia-cms</strong>
-    <div class="footer-shortcuts">
-      <span><kbd>Ctrl</kbd>+<kbd>K</kbd> Hızlı Arama</span>
-      <span><kbd>Alt</kbd>+<kbd>A</kbd> Seyyah AI</span>
-      <span><kbd>/</kbd> İl Filtrele</span>
-      <span><kbd>Esc</kbd> Pencereyi Kapat</span>
+  <footer class="site-footer inst-footer">
+    <div class="inst-footer-grid">
+      <div class="inst-footer-brand">
+        <div class="inst-footer-logo">
+          <img src="assets/logo.png" alt="Dijital Seyyah" onerror="this.src='assets/logo.svg'">
+          <div>
+            <strong>Dijital Seyyah</strong>
+            <span>Anadolu Seyahatnamesi</span>
+          </div>
+        </div>
+        <p>81 il, 7 coğrafi bölge, 86 anıt ve 81 İl Halk Kütüphanesi ekseninde hazırlanan açık kaynaklı Anadolu kültür, seyahat ve tefekkür dijital arşivi.</p>
+      </div>
+
+      <div class="inst-footer-col">
+        <h4>Atlas Fasılları</h4>
+        <a href="#atlas" data-chapter-link="atlas">Fasıl I · Anadolu Haritası</a>
+        <a href="#provinces" data-chapter-link="provinces">Fasıl II · 81 İl &amp; Bölgeler</a>
+        <a href="#philosophy" data-chapter-link="philosophy">Fasıl III · İrfan &amp; Felsefe</a>
+        <a href="#heritage" data-chapter-link="heritage">Fasıl IV · Miras &amp; Kültür</a>
+        <a href="#expedition" data-chapter-link="expedition">Fasıl V · 5 Gün &amp; Rota</a>
+        <a href="#archive" data-chapter-link="archive">Fasıl VI · Arşiv &amp; Pasaport</a>
+      </div>
+
+      <div class="inst-footer-col">
+        <h4>Açık Kaynak &amp; Topluluk</h4>
+        <a href="https://github.com/bahattinyunus/dijitalseyyah" target="_blank" rel="noopener">GitHub Deposu</a>
+        <a href="https://github.com/bahattinyunus/dijitalseyyah/issues" target="_blank" rel="noopener">Katkı &amp; Düzeltme Talepleri</a>
+        <a href="https://github.com/bahattinyunus/dijitalseyyah/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Katkı Rehberi</a>
+        <a href="https://github.com/bahattinyunus/dijitalseyyah/blob/main/LICENSE" target="_blank" rel="noopener">MIT Açık Kaynak Lisansı</a>
+      </div>
+
+      <div class="inst-footer-col">
+        <h4>Altyapı &amp; Kısayollar</h4>
+        <div class="inst-footer-meta">Kartografi: dnomak/svg-turkiye-haritasi · YiweiCreates/journey-atlas · codewithsadee/tourly</div>
+        <div class="inst-footer-meta">Mimari: tabler/tabler · getfider/fider · sveltia/sveltia-cms</div>
+        <div class="footer-shortcuts inst-shortcuts">
+          <span><kbd>Ctrl</kbd>+<kbd>K</kbd> Arama</span>
+          <span><kbd>Alt</kbd>+<kbd>A</kbd> Seyyah AI</span>
+          <span><kbd>/</kbd> Filtre</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="inst-footer-bottom">
+      <span>© 2026 Dijital Seyyah — Bahattin Yunus Çetin. Tüm açık kaynak hakları MIT Lisansı ile saklıdır.</span>
+      <span>Tasarım &amp; Mühendislik: <strong>Arat Dynamics</strong></span>
     </div>
   </footer>
 
@@ -388,8 +433,8 @@
   <script src="js/atlas/atlas-chapter-router.js?v=78"></script>
   <script src="js/atlas/atlas-ux-chrome.js?v=89"></script>
   <script src="js/ai-core.js?v=80"></script>
-  <script src="js/atlas/atlas-seyyah-ai.js?v=81"></script>
-  <script src="js/atlas/atlas-community.js?v=90"></script>
+  <script src="js/atlas/atlas-seyyah-ai.js?v=92"></script>
+  <script src="js/atlas/atlas-community.js?v=92"></script>
   <script src="js/anadolu-atlas.js?v=77"></script>
 </body>
 </html>

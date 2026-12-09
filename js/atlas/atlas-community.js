@@ -339,26 +339,26 @@
         </div>
         <div class="hdr-pm-list">
           <button type="button" class="hdr-pm-item hdr-pm-hub" data-pm-act="hub">
-            <span>🏛</span>
-            <div><strong>Seyyah Üye Panelim</strong><small>Kimlik kartım, 81 il mühürlerim, favoriler &amp; notlar</small></div>
+            <span>01</span>
+            <div><strong>Seyyah Üye Paneli</strong><small>Kimlik kartı, 81 il mühürleri, favoriler &amp; notlar</small></div>
           </button>
           <button type="button" class="hdr-pm-item" data-pm-act="contrib">
-            <span>✎</span>
-            <div><strong>Katkı / Düzenleme Öner</strong><small>81 il arşivine yer, lezzet veya düzeltme ekle</small></div>
+            <span>02</span>
+            <div><strong>Katkı / Düzenleme Talebi</strong><small>81 il arşivine yer, lezzet veya düzeltme öner</small></div>
           </button>
           <button type="button" class="hdr-pm-item" data-pm-act="board">
-            <span>▲</span>
+            <span>03</span>
             <div><strong>Topluluk Panosu &amp; Taleplerim</strong><small>Önerileri oyla, kendi taleplerini takip et</small></div>
           </button>
           ${
             currentUser.isAdmin
               ? `<a href="admin/" class="hdr-pm-item hdr-pm-admin">
-                   <span>⚙</span>
-                   <div><strong>Yönetim Paneli ↗</strong><small>Onay kuyruğu, admin başvuruları &amp; AI</small></div>
+                   <span>04</span>
+                   <div><strong>Yönetim Merkezi ↗</strong><small>Onay kuyruğu, editör başvuruları &amp; sistem</small></div>
                  </a>`
               : `<button type="button" class="hdr-pm-item" data-pm-act="apply">
-                   <span>★</span>
-                   <div><strong>Editör / Admin Başvurusu</strong><small>Arşiv ekibine katılmak için başvur</small></div>
+                   <span>04</span>
+                   <div><strong>Editör / Yönetici Başvurusu</strong><small>Arşiv kuruluna katılmak için başvur</small></div>
                  </button>`
           }
         </div>
@@ -429,13 +429,13 @@
               <p>81 il için yeni yer, lezzet veya düzeltme talebi gönder, topluluk önerilerini oyla ya da editör ekibine başvur.</p>
             </div>
             <div class="comm-archive-actions">
-              <button type="button" class="btn btn-ink" data-strip-act="hub">🏛 Üye Panelim</button>
-              <button type="button" class="btn" data-strip-act="contrib">+ Katkı Öner</button>
+              <button type="button" class="btn btn-ink" data-strip-act="hub">Üye Paneli</button>
+              <button type="button" class="btn" data-strip-act="contrib">Katkı Talebi</button>
               <button type="button" class="btn" data-strip-act="board">Topluluk Panosu</button>
               ${
                 currentUser.isAdmin
-                  ? '<a href="admin/" class="btn">Yönetim Paneli ↗</a>'
-                  : '<button type="button" class="btn" data-strip-act="apply">Admin Başvurusu</button>'
+                  ? '<a href="admin/" class="btn">Yönetim Merkezi ↗</a>'
+                  : '<button type="button" class="btn" data-strip-act="apply">Editör Başvurusu</button>'
               }
             </div>
           `;
@@ -699,11 +699,11 @@
       const memberTabs = currentUser
         ? `
           <nav class="comm-tabs comm-hub-tabs" role="tablist">
-            <button type="button" class="comm-tab ${modalMode === 'hub' ? 'active' : ''}" data-hub-tab="hub">🏛 Seyyah Kartım &amp; 81 İl</button>
-            <button type="button" class="comm-tab ${modalMode === 'saved' ? 'active' : ''}" data-hub-tab="saved">★ Favoriler &amp; Defterim</button>
-            <button type="button" class="comm-tab ${modalMode === 'contrib' ? 'active' : ''}" data-hub-tab="contrib">✎ Katkı Öner</button>
-            <button type="button" class="comm-tab ${modalMode === 'board' ? 'active' : ''}" data-hub-tab="board">▲ Topluluk Panosu</button>
-            <button type="button" class="comm-tab ${modalMode === 'apply' ? 'active' : ''}" data-hub-tab="apply">${currentUser.isAdmin ? '⚙ Yönetici' : '🛡 Admin Başvurusu'}</button>
+            <button type="button" class="comm-tab ${modalMode === 'hub' ? 'active' : ''}" data-hub-tab="hub">Seyyah Kartım &amp; 81 İl</button>
+            <button type="button" class="comm-tab ${modalMode === 'saved' ? 'active' : ''}" data-hub-tab="saved">Favoriler &amp; Defter</button>
+            <button type="button" class="comm-tab ${modalMode === 'contrib' ? 'active' : ''}" data-hub-tab="contrib">Katkı Talebi</button>
+            <button type="button" class="comm-tab ${modalMode === 'board' ? 'active' : ''}" data-hub-tab="board">Topluluk Panosu</button>
+            <button type="button" class="comm-tab ${modalMode === 'apply' ? 'active' : ''}" data-hub-tab="apply">${currentUser.isAdmin ? 'Yönetim' : 'Editör Başvurusu'}</button>
           </nav>
         `
         : '';

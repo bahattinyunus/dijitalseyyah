@@ -313,9 +313,9 @@
         const visitedCount = api.state ? api.state.list.filter((p) => p.visited).length : 39;
         messagesEl.innerHTML = `
           <div class="atlas-ai-welcome">
-            <p class="atlas-ai-welcome-eyebrow">SEFER DER VATAN · YAPAY ZEKÂ REHBERİ</p>
-            <h4>Merhaba Seyyah!</h4>
-            <p>81 il, 86 anıt, İl Halk Kütüphanesi ofisleri ve <strong>${visitedCount}/81</strong> gezilmiş menzil verisine bağlıyım. Bir şehir, lezzet, irfan durağı ya da yeni rota sorabilirsin.</p>
+            <p class="atlas-ai-welcome-eyebrow">SEFER DER VATAN · DİJİTAL ARŞİV REHBERİ</p>
+            <h4>Seyyah AI Rehberine Hoş Geldiniz</h4>
+            <p>81 il, 86 anıt, 81 İl Halk Kütüphanesi ve <strong>${visitedCount}/81</strong> kayıtlı menzil envanterine bağlıyım. Şehir, tarihî miras, yöresel mutfak veya sefer rotası hakkında soru sorabilirsiniz.</p>
           </div>
         `;
         return;
