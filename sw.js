@@ -6,7 +6,7 @@
      - Cache-first for static assets (CSS, SVG, images, fonts, manifest)
    ========================================================================== */
 
-const CACHE_VERSION = 'dijital-seyyah-v42';
+const CACHE_VERSION = 'dijital-seyyah-v43';
 
 const PRECACHE_ASSETS = [
   './',
@@ -23,8 +23,10 @@ const PRECACHE_ASSETS = [
   './css/wave9-encyclopedia.css?v=32',
   './css/wave10-ux-polish.css?v=42',
   './css/wave11-futuristic-hud.css?v=41',
+  './css/editorial-clean-system.css?v=43',
   './css/mobile-responsive-fix.css?v=32',
   './manifest.json',
+  './assets/svg-turkiye-haritasi.svg',
   './assets/logo.svg',
   './assets/logo.png',
   './assets/favicon.png',

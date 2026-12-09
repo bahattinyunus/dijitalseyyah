@@ -21,7 +21,8 @@
       label: 'Keşif',
       accent: 'cyan',
       items: [
-        { view: 'dashboard', icon: '🏠', title: 'Genel Bakış', subtitle: 'Anadolu seyahat özet paneli' },
+        { view: 'dashboard', icon: '🏠', title: 'Genel Bakış (81 İl Harita)', subtitle: 'Gerçek 81 il Türkiye SVG haritası ve seyahat özeti' },
+        { view: 'storyMap', icon: '📖', title: 'Editoryal Hikâye Akışı', subtitle: 'Kaydırdıkça haritada odaklanan 39 il seyahatnamesi' },
         { view: 'holoGlobe', icon: '🌐', title: '3D Hologram Küre', subtitle: '360° 3D küre, 81 il yörünge ağı ve 3D sefer yayları' },
         { view: 'fogReplay', icon: '🌫️', title: 'Fog of War & Sefer Replay', subtitle: 'Keşif sisi, ısı haritası, Bezier yay & WebM video kayıt' },
         { view: 'atlas', icon: '🗺️', title: 'Vektör Atlas', subtitle: 'Etkileşimli 81 il haritası' },

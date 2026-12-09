@@ -656,6 +656,16 @@
         run: () => safeCall('openView', 'quoteVault')
       },
       {
+        id: 'action-story-map',
+        type: 'action',
+        icon: '📖',
+        title: 'Editoryal Hikâye Akışı (39 İl Scrollytelling)',
+        subtitle: 'Mapbox Storytelling tarzı kaydırmalı hikâye + canlı 81 il Türkiye SVG haritası',
+        category: 'Keşif',
+        keywords: 'storymap hikaye akisi scrollytelling editoryal 39 il svg harita',
+        run: () => safeCall('openView', 'storyMap')
+      },
+      {
         id: 'action-mission-control',
         type: 'action',
         icon: '🎛️',

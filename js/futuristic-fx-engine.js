@@ -12,10 +12,10 @@
   const REDUCED_MOTION =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let cyberEnabled = true;
+  let cyberEnabled = false;
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === '0') cyberEnabled = false;
+    if (saved === '1') cyberEnabled = true;
   } catch (e) {}
 
   let bgCanvas = null;

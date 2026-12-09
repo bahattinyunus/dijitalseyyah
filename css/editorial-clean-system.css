@@ -1,0 +1,434 @@
+/* ==========================================================================
+   Dijital Seyyah — Real Editorial & Map-First Design System
+   Design tokens & visual restraint adapted from thkleinert/travel-map (MIT)
+   + dnomak/svg-turkiye-haritasi (MIT) + mapbox/storytelling (BSD-3).
+   ========================================================================== */
+
+:root {
+  --ed-font: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ed-bg: #0D1117;
+  --ed-surface: rgba(13, 17, 23, 0.94);
+  --ed-surface-elevated: #161B22;
+  --ed-border: rgba(255, 255, 255, 0.08);
+  --ed-border-hover: rgba(255, 255, 255, 0.18);
+  --ed-text-1: #F0F6FC;
+  --ed-text-2: #C9D1D9;
+  --ed-text-3: #8B949E;
+  --ed-accent: #4FA8FF;
+  --ed-accent-bg: rgba(79, 168, 255, 0.12);
+  --ed-accent-border: rgba(79, 168, 255, 0.35);
+  --ed-visited: #2EA043;
+  --ed-visited-hover: #3FB950;
+  --ed-pending: #21262D;
+  --ed-pending-hover: #30363D;
+  --ed-map-stroke: #0D1117;
+}
+
+body[data-theme="light"] {
+  --ed-bg: #F6F8FA;
+  --ed-surface: rgba(255, 255, 255, 0.96);
+  --ed-surface-elevated: #FFFFFF;
+  --ed-border: rgba(0, 0, 0, 0.09);
+  --ed-border-hover: rgba(0, 0, 0, 0.22);
+  --ed-text-1: #1C2128;
+  --ed-text-2: #24292F;
+  --ed-text-3: #57606A;
+  --ed-accent: #1D6FD8;
+  --ed-accent-bg: rgba(29, 111, 216, 0.09);
+  --ed-accent-border: rgba(29, 111, 216, 0.35);
+  --ed-visited: #2DA44E;
+  --ed-visited-hover: #218BFF;
+  --ed-pending: #DCE3EC;
+  --ed-pending-hover: #C8D3E0;
+  --ed-map-stroke: #F6F8FA;
+}
+
+/* Ground the global canvas in clean, restrained engineering surfaces */
+body:not(.cyber-mode) {
+  background: var(--ed-bg) !important;
+  color: var(--ed-text-2);
+  font-family: var(--ed-font);
+}
+
+body:not(.cyber-mode) header.glass {
+  background: var(--ed-surface) !important;
+  border-bottom: 1px solid var(--ed-border) !important;
+  box-shadow: none !important;
+}
+
+body:not(.cyber-mode) .glass-card {
+  background: var(--ed-surface-elevated) !important;
+  border: 1px solid var(--ed-border) !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+}
+
+body:not(.cyber-mode) .glass-card:hover {
+  border-color: var(--ed-border-hover) !important;
+  transform: none !important;
+}
+
+/* Hide gimmicky HUD pill & ambient noise unless user explicitly enables Cyber Mode (Alt+F) */
+body:not(.cyber-mode) #cyber-hud-pill,
+body:not(.cyber-mode) #cyber-bg-canvas,
+body:not(.cyber-mode) #cyber-cursor-aura {
+  display: none !important;
+}
+
+:where(button, input, select, a):focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 1px;
+}
+
+/* ==========================================================================
+   Real 81-Province Interactive Turkey SVG Map Hero (dnomak/svg-turkiye-haritasi)
+   ========================================================================== */
+.rtm-hero {
+  background: var(--ed-surface-elevated);
+  border: 1px solid var(--ed-border);
+  border-radius: 12px;
+  padding: 20px 22px 18px;
+  margin-bottom: 20px;
+}
+
+.rtm-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.rtm-title-block h2 {
+  margin: 0 0 4px;
+  font-family: var(--ed-font);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ed-text-1);
+  letter-spacing: -0.02em;
+}
+
+.rtm-title-block p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ed-text-3);
+}
+
+.rtm-stats-inline {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.rtm-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rtm-stat strong {
+  font-family: var(--ed-font);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ed-text-1);
+}
+
+.rtm-stat span {
+  font-size: 0.72rem;
+  color: var(--ed-text-3);
+}
+
+.rtm-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ed-border);
+  flex-wrap: wrap;
+}
+
+.rtm-filter-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rtm-btn {
+  font-family: var(--ed-font);
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--ed-border);
+  background: transparent;
+  color: var(--ed-text-3);
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.13s, color 0.13s, background-color 0.13s;
+}
+
+.rtm-btn:hover {
+  border-color: var(--ed-border-hover);
+  color: var(--ed-text-1);
+}
+
+.rtm-btn.active {
+  background: var(--ed-accent-bg);
+  border-color: var(--ed-accent-border);
+  color: var(--ed-accent);
+  font-weight: 600;
+}
+
+.rtm-map-stage {
+  position: relative;
+  width: 100%;
+  background: var(--ed-bg);
+  border: 1px solid var(--ed-border);
+  border-radius: 8px;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.rtm-map-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 440px;
+  margin: 0 auto;
+}
+
+.rtm-map-stage svg g[data-plakakodu] path {
+  fill: var(--ed-pending);
+  stroke: var(--ed-map-stroke);
+  stroke-width: 0.75;
+  cursor: pointer;
+  transition: fill 0.14s ease, opacity 0.16s ease;
+}
+
+.rtm-map-stage svg g[data-plakakodu].is-visited path {
+  fill: var(--ed-visited);
+}
+
+.rtm-map-stage svg g[data-plakakodu].is-dimmed path {
+  opacity: 0.18;
+}
+
+.rtm-map-stage svg g[data-plakakodu]:hover path,
+.rtm-map-stage svg g[data-plakakodu].is-active path {
+  fill: var(--ed-accent) !important;
+  opacity: 1 !important;
+}
+
+.rtm-map-stage svg g#guney-kibris path,
+.rtm-map-stage svg g#kuzey-kibris path {
+  fill: var(--ed-pending);
+  opacity: 0.35;
+  stroke: var(--ed-map-stroke);
+  stroke-width: 0.5;
+  pointer-events: none;
+}
+
+.rtm-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 20;
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: var(--ed-surface);
+  border: 1px solid var(--ed-border-hover);
+  color: var(--ed-text-1);
+  font-family: var(--ed-font);
+  font-size: 0.78rem;
+  min-width: 160px;
+  backdrop-filter: blur(12px);
+}
+
+.rtm-tooltip[hidden] {
+  display: none;
+}
+
+.rtm-tooltip strong {
+  display: block;
+  font-size: 0.84rem;
+  margin-bottom: 2px;
+}
+
+.rtm-tooltip span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ed-text-3);
+}
+
+.rtm-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 0.74rem;
+  color: var(--ed-text-3);
+  flex-wrap: wrap;
+}
+
+.rtm-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rtm-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rtm-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+/* ==========================================================================
+   Editorial Scrollytelling Storymap (#storyMap — mapbox/storytelling pattern)
+   ========================================================================== */
+.storymap-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.storymap-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 40vh;
+}
+
+.storymap-intro {
+  background: var(--ed-surface-elevated);
+  border: 1px solid var(--ed-border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.storymap-intro h2 {
+  margin: 0 0 6px;
+  font-family: var(--ed-font);
+  font-size: 1.35rem;
+  color: var(--ed-text-1);
+}
+
+.storymap-intro p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ed-text-3);
+  line-height: 1.55;
+}
+
+.story-chapter {
+  background: var(--ed-surface-elevated);
+  border: 1px solid var(--ed-border);
+  border-radius: 10px;
+  overflow: hidden;
+  opacity: 0.45;
+  transition: opacity 0.25s ease, border-color 0.25s ease;
+}
+
+.story-chapter.active {
+  opacity: 1;
+  border-color: var(--ed-accent-border);
+}
+
+.story-chapter-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.story-chapter-body {
+  padding: 16px 18px 18px;
+}
+
+.story-chapter-kicker {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ed-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.story-chapter-body h3 {
+  margin: 0 0 8px;
+  font-family: var(--ed-font);
+  font-size: 1.12rem;
+  color: var(--ed-text-1);
+}
+
+.story-chapter-quote {
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+  color: var(--ed-text-2);
+  font-style: italic;
+  border-left: 2px solid var(--ed-accent);
+  padding-left: 10px;
+  line-height: 1.5;
+}
+
+.story-chapter-meta {
+  font-size: 0.76rem;
+  color: var(--ed-text-3);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.storymap-sticky-col {
+  position: sticky;
+  top: 16px;
+  background: var(--ed-surface-elevated);
+  border: 1px solid var(--ed-border);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.storymap-active-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ed-border);
+}
+
+.storymap-active-bar strong {
+  font-family: var(--ed-font);
+  font-size: 1rem;
+  color: var(--ed-text-1);
+}
+
+.storymap-active-bar span {
+  font-size: 0.76rem;
+  color: var(--ed-accent);
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .storymap-layout {
+    grid-template-columns: 1fr;
+  }
+  .storymap-sticky-col {
+    order: -1;
+    position: sticky;
+    top: 8px;
+    z-index: 10;
+  }
+  .story-chapter {
+    opacity: 1;
+  }
+}
