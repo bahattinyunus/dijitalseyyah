@@ -9,9 +9,55 @@
   'use strict';
 
   const GH_REPO = 'bahattinyunus/dijitalseyyah';
+  const GOOGLE_CLIENT_ID_KEY = 'seyyah_google_client_id';
+  // Paste your public Google OAuth Web Client ID (xxxx.apps.googleusercontent.com) here for all visitors:
+  const DEFAULT_GOOGLE_CLIENT_ID = '';
   const LOCAL_USER_KEY = 'seyyah_member_profile_v1';
   const LOCAL_CONTRIBS_KEY = 'seyyah_member_contribs_v1';
   const LOCAL_APPS_KEY = 'seyyah_member_apps_v1';
+
+  function getGoogleClientId() {
+    try {
+      const stored = (localStorage.getItem(GOOGLE_CLIENT_ID_KEY) || '').trim();
+      if (stored) return stored;
+    } catch (_) {}
+    return DEFAULT_GOOGLE_CLIENT_ID;
+  }
+
+  function decodeJwtPayload(token) {
+    try {
+      const part = String(token || '').split('.')[1];
+      if (!part) return null;
+      const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      const json = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      return JSON.parse(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  let gisPromise = null;
+  function loadGoogleGisScript() {
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+      return Promise.resolve(true);
+    }
+    if (gisPromise) return gisPromise;
+    gisPromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve(Boolean(window.google && window.google.accounts && window.google.accounts.id));
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+    return gisPromise;
+  }
 
   function readLocal(key, fallback) {
     try {
@@ -341,8 +387,13 @@
       if (currentUser) {
         const shortName = String(currentUser.name || currentUser.email || 'Üye').split(' ')[0].slice(0, 14);
         lbl.textContent = `${shortName} ▾`;
-        av.textContent = initials(currentUser.name || currentUser.email);
-        av.classList.add('is-initials');
+        if (currentUser.picture) {
+          av.classList.remove('is-initials');
+          av.innerHTML = `<img src="${esc(currentUser.picture)}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;display:block;">`;
+        } else {
+          av.textContent = initials(currentUser.name || currentUser.email);
+          av.classList.add('is-initials');
+        }
         hdrBtn.classList.add('is-signed-in');
         hdrBtn.title = `${currentUser.name} — Hesap Menüsü`;
       } else {
@@ -562,6 +613,7 @@
     }
 
     function renderAuthGateModal() {
+      const googleClientId = !serverBackend ? getGoogleClientId() : '';
       const oauthHtml = oauthProviders.length
         ? `
           <div class="comm-oauth-grid">
@@ -571,6 +623,13 @@
                 return `<button type="button" class="comm-oauth-card" data-oauth="${esc(p)}">${m.svg}<span>${esc(m.label)}</span></button>`;
               })
               .join('')}
+          </div>
+          <div class="comm-divider"><span>veya e-posta ile</span></div>
+        `
+        : googleClientId
+        ? `
+          <div class="comm-oauth-grid">
+            <div id="comm-google-gis-btn" style="display:flex;justify-content:center;min-height:42px;"></div>
           </div>
           <div class="comm-divider"><span>veya e-posta ile</span></div>
         `
@@ -640,6 +699,51 @@
           }
         });
       });
+
+      // Render official Google Identity Services button on GitHub Pages when Client ID is configured
+      const gisSlot = document.getElementById('comm-google-gis-btn');
+      if (gisSlot && googleClientId) {
+        loadGoogleGisScript().then((ok) => {
+          if (!ok || !document.getElementById('comm-google-gis-btn')) return;
+          try {
+            window.google.accounts.id.initialize({
+              client_id: googleClientId,
+              callback: async (response) => {
+                const claims = decodeJwtPayload(response && response.credential);
+                if (!claims || !claims.email) return;
+                currentUser = {
+                  id: `google-${claims.sub || claims.email}`,
+                  email: claims.email,
+                  name: claims.name || claims.email.split('@')[0],
+                  picture: claims.picture || '',
+                  provider: 'google',
+                  roles: ['member'],
+                  isAdmin: false
+                };
+                writeLocal(LOCAL_USER_KEY, currentUser);
+                updateHeaderButton();
+                await loadCommunityData();
+                if (pendingIntent) {
+                  const target = pendingIntent;
+                  pendingIntent = null;
+                  openStudio(target);
+                } else {
+                  closeModal();
+                }
+              }
+            });
+            window.google.accounts.id.renderButton(gisSlot, {
+              type: 'standard',
+              theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'filled_black' : 'outline',
+              size: 'large',
+              text: 'continue_with',
+              shape: 'pill',
+              locale: 'tr',
+              width: 340
+            });
+          } catch (_) {}
+        });
+      }
 
       document.getElementById('comm-auth-form').addEventListener('submit', async (e) => {
         e.preventDefault();

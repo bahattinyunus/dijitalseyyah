@@ -15,6 +15,7 @@
   const KEYS = {
     geminiKey: 'dijital_seyyah_gemini_api_key',
     geminiModel: 'dijital_seyyah_gemini_model',
+    googleClientId: 'seyyah_google_client_id',
     visitOverrides: 'seyyah_visit_overrides_v1',
     notes: 'dijital_seyyah_notes_v70',
     favs: 'dijital_seyyah_favs_v70',
@@ -1017,7 +1018,20 @@
   }
 
   function renderSystemTab(body) {
+    const savedGid = (localStorage.getItem(KEYS.googleClientId) || '').trim();
     body.innerHTML = `
+      <div class="adm-card">
+        <h3>Google ile Giriş (GitHub Pages — %100 Ücretsiz)</h3>
+        <p class="adm-card-lead">
+          Google Cloud Console’dan oluşturduğunuz <strong>OAuth 2.0 Web Client ID</strong> (<code>xxxx.apps.googleusercontent.com</code>) değerini buraya kaydederek hemen test edebilirsiniz. Tüm ziyaretçilerde görünmesi için koda ekletmeniz yeterlidir.
+        </p>
+        <div class="adm-row">
+          <input type="text" id="adm-google-cid" class="adm-input" placeholder="1234567890-xxxx.apps.googleusercontent.com" value="${esc(savedGid)}">
+          <button type="button" class="btn btn-ink" id="adm-google-save">Kaydet</button>
+          <button type="button" class="btn" id="adm-google-clear">Temizle</button>
+        </div>
+      </div>
+
       <div class="adm-card">
         <h3>Sistem, Yedekleme &amp; Önbellek</h3>
         <p class="adm-card-lead">Tarayıcıdaki yerel verileri, onaylanan topluluk katkılarını dışa aktarın veya Service Worker önbelleğini sıfırlayın.</p>
@@ -1028,6 +1042,22 @@
         </div>
       </div>
     `;
+
+    document.getElementById('adm-google-save').addEventListener('click', () => {
+      const val = String(document.getElementById('adm-google-cid').value || '').trim();
+      if (!val || !val.includes('.apps.googleusercontent.com')) {
+        toast('Geçerli bir Google Client ID girin (.apps.googleusercontent.com).');
+        return;
+      }
+      localStorage.setItem(KEYS.googleClientId, val);
+      toast('Google Client ID kaydedildi! Ana sitede Giriş Yap ekranını açabilirsiniz.');
+    });
+
+    document.getElementById('adm-google-clear').addEventListener('click', () => {
+      localStorage.removeItem(KEYS.googleClientId);
+      document.getElementById('adm-google-cid').value = '';
+      toast('Google Client ID temizlendi.');
+    });
 
     document.getElementById('adm-backup-all').addEventListener('click', () => {
       const payload = {
