@@ -8,6 +8,26 @@
 (function () {
   'use strict';
 
+  const OAUTH_META = {
+    google: {
+      label: 'Google ile Devam Et',
+      svg: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"/></svg>'
+    },
+    github: {
+      label: 'GitHub ile Devam Et',
+      svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.15v3.19c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>'
+    },
+    gitlab: {
+      label: 'GitLab ile Devam Et',
+      svg: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#E24329" d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0 1 18.6 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51L23 13.45a.84.84 0 0 1-.35.94z"/></svg>'
+    },
+    bitbucket: {
+      label: 'Bitbucket ile Devam Et',
+      svg: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#2684FF" d="M2.65 3C2.1 3 1.67 3.49 1.76 4.04l2.73 16.58c.08.49.5.85 1 .85h13.06c.38 0 .7-.27.76-.65l2.73-16.78C22.13 3.49 21.7 3 21.15 3H2.65zm11.44 12.16H9.96l-1.12-5.85h6.35l-1.1 5.85z"/></svg>'
+    }
+  };
+  const ALL_OAUTH_PROVIDERS = ['google', 'github', 'gitlab', 'bitbucket'];
+
   const REQUEST_TYPES = [
     { value: 'add_place', label: 'Yeni Yer / Anıt Ekle' },
     { value: 'edit_province', label: 'İl Bilgisi Düzelt' },
@@ -344,7 +364,8 @@
         if (identityMod && typeof identityMod.getSettings === 'function') {
           const settings = await identityMod.getSettings().catch(() => null);
           const ext = settings && settings.external ? settings.external : {};
-          oauthProviders = ['google', 'github'].filter((p) => Boolean(ext[p]));
+          oauthProviders = ALL_OAUTH_PROVIDERS.filter((p) => Boolean(ext[p]));
+          if (isModalOpen && modalMode === 'auth') renderAuthGateModal();
         }
       } catch (_) {
         identityMod = null;
@@ -469,12 +490,12 @@
     function renderAuthGateModal() {
       const oauthHtml = oauthProviders.length
         ? `
-          <div class="comm-oauth-row">
+          <div class="comm-oauth-grid">
             ${oauthProviders
-              .map(
-                (p) =>
-                  `<button type="button" class="btn comm-oauth-btn" data-oauth="${esc(p)}">${p === 'google' ? 'Google ile Devam Et' : 'GitHub ile Devam Et'}</button>`
-              )
+              .map((p) => {
+                const m = OAUTH_META[p] || { label: `${p} ile Devam Et`, svg: '' };
+                return `<button type="button" class="comm-oauth-card" data-oauth="${esc(p)}">${m.svg}<span>${esc(m.label)}</span></button>`;
+              })
               .join('')}
           </div>
           <div class="comm-divider"><span>veya e-posta ile</span></div>

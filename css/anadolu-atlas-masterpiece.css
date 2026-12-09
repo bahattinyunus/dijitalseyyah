@@ -333,3 +333,40 @@
     width: auto;
   }
 }
+
+
+/* ── 7. Branded Social OAuth Buttons (Google, GitHub, GitLab, Bitbucket) ─── */
+
+.comm-oauth-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.comm-oauth-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
+}
+
+.comm-oauth-card:hover {
+  border-color: var(--line-strong);
+  background: var(--paper-warm);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(20, 20, 20, 0.08);
+}
+
+.comm-oauth-card svg { flex-shrink: 0; }
