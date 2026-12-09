@@ -35,7 +35,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="css/anadolu-atlas.css?v=60">
+  <link rel="stylesheet" href="css/anadolu-atlas.css?v=70">
+  <link rel="stylesheet" href="css/anadolu-atlas-ext.css?v=70">
 </head>
 <body>
   <!-- Sticky Archival Header -->
@@ -53,8 +54,12 @@
         <a href="#atlas">Atlas</a>
         <a href="#regions">7 Bölge</a>
         <a href="#provinces">81 İl</a>
+        <a href="#chronicle">Kronoloji</a>
         <a href="#monuments">86 Anıt</a>
-        <a href="#route">Rota &amp; GPX</a>
+        <a href="#culture">Kültür &amp; Kütüphane</a>
+        <a href="#compare">Karşılaştır</a>
+        <a href="#analytics">İstatistik</a>
+        <a href="#route">Rota &amp; Veri</a>
       </nav>
 
       <div class="header-actions">
@@ -156,6 +161,18 @@
       <div id="cities-mount"></div>
     </section>
 
+    <!-- Section 3.5: Editorial Scrollytelling Chronicle (mapbox/storytelling) -->
+    <section id="chronicle">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">SEYAHATNAME KRONOLOJİSİ</p>
+          <h2>Batıdan Doğuya 39 İl Hikâyesi</h2>
+        </div>
+        <p>Bölümleri aşağı kaydırdıkça sağdaki gerçek 81 il haritası okuduğunuz menzile otomatik olarak odaklanır.</p>
+      </div>
+      <div id="chronicle-mount"></div>
+    </section>
+
     <!-- Section 4: 86 Authentic Monuments & Heritage Gallery -->
     <section id="monuments">
       <div class="section-head">
@@ -172,6 +189,42 @@
         </div>
       </div>
       <div class="monuments-grid" id="monuments-grid"></div>
+    </section>
+
+    <!-- Section 4.5: Gastronomy & 81 Public Library Workspaces -->
+    <section id="culture">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">KÜLTÜR &amp; İLİM MESAİSİ</p>
+          <h2>Yöresel Mutfak Atlası &amp; 81 Kütüphane Ofisi</h2>
+        </div>
+        <p>81 ilin tescilli lezzetlerini ve 5 Gün Kuralı kapsamında çalışılan İl Halk Kütüphanesi ofislerini keşfedin.</p>
+      </div>
+      <div id="culture-mount"></div>
+    </section>
+
+    <!-- Section 4.6: Side-by-Side Province Comparison Workbench -->
+    <section id="compare">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">KARŞILAŞTIRMALI ANALİZ</p>
+          <h2>İki İl Kıyasla &amp; Mesafe Ölç</h2>
+        </div>
+        <p>Herhangi iki ili miras, mutfak, kütüphane ofisi ve kuş uçuşu / karayolu mesafesi açısından yan yana kıyaslayın.</p>
+      </div>
+      <div id="compare-mount"></div>
+    </section>
+
+    <!-- Section 4.7: Regional Analytics, Extremes & 01-81 Plate Stamp Matrix -->
+    <section id="analytics">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">ARŞİV İSTATİSTİKLERİ</p>
+          <h2>Bölge Dağılımı &amp; 01–81 Plaka Mühür Matrisi</h2>
+        </div>
+        <p>7 coğrafi bölgedeki keşif oranları, Türkiye coğrafi uç noktaları ve 81 il mühür panosu.</p>
+      </div>
+      <div id="analytics-mount"></div>
     </section>
 
     <!-- Section 5: 2-Opt Route Planner & GPX / GeoJSON Export -->
@@ -219,8 +272,17 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="web_data.js?v=60"></script>
-  <script src="js/monuments-catalog.js?v=60"></script>
-  <script src="js/anadolu-atlas.js?v=60"></script>
+  <script src="web_data.js?v=70"></script>
+  <script src="js/monuments-catalog.js?v=70"></script>
+  <script src="js/atlas/atlas-playback-poster.js?v=70"></script>
+  <script src="js/atlas/atlas-spotlight.js?v=70"></script>
+  <script src="js/atlas/atlas-dossier-pro.js?v=70"></script>
+  <script src="js/atlas/atlas-scrollytelling.js?v=70"></script>
+  <script src="js/atlas/atlas-heritage-curator.js?v=70"></script>
+  <script src="js/atlas/atlas-culture-libraries.js?v=70"></script>
+  <script src="js/atlas/atlas-compare-matrix.js?v=70"></script>
+  <script src="js/atlas/atlas-analytics-ledger.js?v=70"></script>
+  <script src="js/atlas/atlas-data-studio.js?v=70"></script>
+  <script src="js/anadolu-atlas.js?v=70"></script>
 </body>
 </html>

@@ -393,15 +393,29 @@ def test_pwa_manifest_shortcuts_and_sw_sync(engine):
     assert "259+" in manifest["description"]
     assert len(manifest.get("shortcuts", [])) >= 4
     sw_text = (engine.repo_root / "sw.js").read_text(encoding="utf-8")
-    assert "dijital-seyyah-v60" in sw_text
+    assert "dijital-seyyah-v70" in sw_text
     assert "anadolu-atlas.css" in sw_text
+    assert "anadolu-atlas-ext.css" in sw_text
     svg_path = engine.repo_root / "assets" / "svg-turkiye-haritasi.svg"
     assert svg_path.exists()
     assert svg_path.read_text(encoding="utf-8").count("data-plakakodu=") >= 81
     catalog_text = (engine.repo_root / "js" / "monuments-catalog.js").read_text(encoding="utf-8")
     assert catalog_text.count('"assets/monuments/') == 86
     assert (engine.repo_root / "css" / "anadolu-atlas.css").exists()
+    assert (engine.repo_root / "css" / "anadolu-atlas-ext.css").exists()
     assert (engine.repo_root / "js" / "anadolu-atlas.js").exists()
+    for mod_name in [
+        "atlas-playback-poster.js",
+        "atlas-spotlight.js",
+        "atlas-dossier-pro.js",
+        "atlas-scrollytelling.js",
+        "atlas-heritage-curator.js",
+        "atlas-culture-libraries.js",
+        "atlas-compare-matrix.js",
+        "atlas-analytics-ledger.js",
+        "atlas-data-studio.js",
+    ]:
+        assert (engine.repo_root / "js" / "atlas" / mod_name).exists(), f"Eksik modül: {mod_name}"
 
 
 def test_index_html_jsonld_structured_data(engine):

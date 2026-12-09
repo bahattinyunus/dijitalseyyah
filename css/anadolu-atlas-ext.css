@@ -1,0 +1,907 @@
+/* ==========================================================================
+   Dijital Seyyah — Anadolu Seyahatnamesi (Archival Extension Stylesheet)
+   Strictly uses CSS custom properties from css/anadolu-atlas.css.
+   Compatible with both Archival Paper Light and Dark Ink (:root[data-theme="dark"]).
+   ========================================================================== */
+
+/* ── 1. Route / Atlas Playback Bar & SVG Current Highlight ───────────────── */
+
+.ax-play-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  background: var(--paper-warm);
+  border-bottom: 1px solid var(--line);
+}
+
+.ax-play-bar:last-child {
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+
+.ax-play-bar .btn {
+  min-height: 32px;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+}
+
+#ax-play-caption {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+#ax-play-meta {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.svg-pane svg g.is-current path,
+g.is-current path {
+  fill: var(--red) !important;
+  stroke: var(--svg-stroke);
+}
+
+/* ── 2. Spotlight Quick-Jump Modal ───────────────────────────────────────── */
+
+.ax-spot-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(17, 19, 23, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(11vh, 84px) 20px 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.ax-spot-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ax-spot-modal {
+  width: 100%;
+  max-width: 640px;
+  max-height: 76vh;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+}
+
+.ax-spot-input {
+  width: 100%;
+  padding: 15px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  line-height: 1.4;
+}
+
+.ax-spot-input::placeholder {
+  color: var(--faint);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.ax-spot-input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--red);
+}
+
+.ax-spot-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ax-spot-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.ax-spot-item strong {
+  font-family: var(--serif);
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.ax-spot-item small {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.ax-spot-item:hover,
+.ax-spot-item.active {
+  background: var(--paper-warm);
+  border-color: var(--line-strong);
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
+.ax-spot-badge {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ax-spot-item.active .ax-spot-badge {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.ax-spot-hint {
+  padding: 9px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--paper-warm);
+  color: var(--muted);
+  font-size: 0.74rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ax-spot-hint kbd {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+/* ── 3. Dossier Pro Tools, Notes & Multi-Photo Lightbox Controls ─────────── */
+
+.ax-dossier-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-warm);
+}
+
+.ax-note-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.ax-note-box textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  resize: vertical;
+  transition: border-color 0.15s ease;
+}
+
+.ax-note-box textarea::placeholder {
+  color: var(--faint);
+}
+
+.ax-note-box textarea:focus-visible {
+  outline: none;
+  border-color: var(--red);
+}
+
+.ax-note-status {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--green);
+  min-height: 1.1em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ax-lb-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 102;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(20, 20, 20, 0.82);
+  color: #ffffff;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.ax-lb-nav:hover {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.ax-lb-nav.prev { left: 18px; }
+.ax-lb-nav.next { right: 18px; }
+
+.ax-lb-bar {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: rgba(251, 250, 244, 0.85);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 4. Editorial Scrollytelling Chronicle ───────────────────────────────── */
+
+.ax-story-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.ax-story-grid {
+  display: grid;
+  grid-template-columns: 430px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.ax-story-map-sticky {
+  position: sticky;
+  top: 82px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ax-story-map-sticky svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 14px;
+}
+
+.ax-story-map-sticky svg g[data-plakakodu] path {
+  fill: var(--svg-pending);
+  stroke: var(--svg-stroke);
+  stroke-width: 0.85;
+  transition: fill 0.16s ease;
+}
+
+.ax-story-map-sticky svg g[data-plakakodu].visited path {
+  fill: var(--svg-visited);
+}
+
+.ax-story-sticky-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-warm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ax-story-sticky-head h3,
+.ax-story-sticky-head h4 {
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  color: var(--ink);
+}
+
+.ax-story-sticky-head span,
+.ax-story-sticky-head small {
+  font-size: 0.74rem;
+  color: var(--red);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ax-story-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ax-story-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.ax-story-card:hover {
+  border-color: var(--line-strong);
+}
+
+.ax-story-card.active {
+  border-color: var(--red);
+  box-shadow: inset 4px 0 0 var(--red);
+  background: var(--paper-warm);
+}
+
+.ax-story-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 280px;
+  object-fit: cover;
+  display: block;
+  background: var(--paper-warm);
+}
+
+.ax-story-card-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ax-story-card-body h3,
+.ax-story-card-body h4 {
+  font-family: var(--serif);
+  font-size: 1.32rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.ax-story-card-body p {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.62;
+}
+
+.ax-story-quote {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--ink);
+  border-left: 2px solid var(--gold);
+  padding-left: 12px;
+  line-height: 1.55;
+}
+
+/* ── 5. Heritage Curator Additions ───────────────────────────────────────── */
+
+.ax-mon-prov-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(251, 250, 244, 0.36);
+  background: rgba(20, 20, 20, 0.72);
+  color: #fbfaf4;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ax-mon-prov-btn:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+/* ── 6. Culture & Libraries ──────────────────────────────────────────────── */
+
+.ax-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+
+.ax-culture-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.ax-culture-summary {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-warm);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ax-culture-summary strong {
+  color: var(--ink);
+  font-family: var(--serif);
+}
+
+.ax-culture-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.ax-culture-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.ax-culture-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+}
+
+.ax-culture-card h3,
+.ax-culture-card h4 {
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.ax-culture-card p {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.ax-culture-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+/* ── 7. Compare Matrix ───────────────────────────────────────────────────── */
+
+.ax-compare-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ax-compare-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ax-dist-badge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ax-dist-badge strong {
+  color: var(--red);
+}
+
+.ax-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ax-compare-col {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+}
+
+.ax-compare-hero {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--paper-warm);
+  border-bottom: 1px solid var(--line);
+}
+
+.ax-compare-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ax-compare-col > *:not(.ax-compare-hero) {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.ax-compare-col > *:last-child:not(.ax-compare-hero) {
+  padding-bottom: 16px;
+}
+
+/* ── 8. Analytics & 81-Plate Matrix ──────────────────────────────────────── */
+
+.ax-analytics-wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ax-analytics-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ax-analytics-card h3,
+.ax-analytics-card h4 {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  color: var(--ink);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ax-reg-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ax-reg-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.ax-reg-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--paper-warm);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.ax-reg-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--green);
+  transition: width 0.35s ease;
+}
+
+.ax-extremes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.ax-extremes-grid > * {
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.ax-plate-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ax-plate-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 4px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.14s ease;
+  overflow: hidden;
+}
+
+.ax-plate-cell:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.ax-plate-cell.visited {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+.ax-plate-cell.visited:hover {
+  border-color: var(--line-strong);
+  color: #ffffff;
+}
+
+/* ── 9. Data Studio ──────────────────────────────────────────────────────── */
+
+.ax-data-studio {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ax-data-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ax-data-status {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 10. Responsive Breakpoints & Print Rules ────────────────────────────── */
+
+@media (max-width: 900px) {
+  .ax-story-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ax-story-map-sticky {
+    position: static;
+  }
+
+  .ax-compare-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ax-analytics-wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .ax-play-bar {
+    padding: 12px 14px;
+  }
+
+  #ax-play-meta,
+  .ax-dist-badge {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .ax-spot-backdrop {
+    padding: 16px 12px;
+  }
+
+  .ax-spot-modal {
+    max-height: 86vh;
+  }
+
+  .ax-reg-row {
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+
+  .ax-reg-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .ax-plate-grid {
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  }
+
+  .ax-lb-nav {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+
+  .ax-lb-nav.prev { left: 8px; }
+  .ax-lb-nav.next { right: 8px; }
+
+  .ax-compare-box,
+  .ax-analytics-card,
+  .ax-data-studio {
+    padding: 16px;
+  }
+
+  .ax-dossier-tools,
+  .ax-note-box {
+    padding: 12px;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #141414 !important;
+  }
+
+  .site-header,
+  .site-footer,
+  .btn,
+  button,
+  .filter-bar,
+  .map-stage-bar,
+  .ax-play-bar,
+  .ax-spot-backdrop,
+  .lb-backdrop,
+  .dossier-close,
+  .ax-dossier-tools,
+  .ax-story-filters,
+  .ax-tabs,
+  .ax-culture-filters,
+  .ax-compare-bar,
+  .ax-data-actions,
+  .ax-mon-prov-btn {
+    display: none !important;
+  }
+
+  .atlas-shell {
+    padding: 0;
+    gap: 24px;
+  }
+
+  .dossier-backdrop {
+    display: none !important;
+  }
+
+  .dossier-backdrop.open {
+    display: block !important;
+    position: static;
+    background: #ffffff;
+    backdrop-filter: none;
+    padding: 0;
+    opacity: 1;
+  }
+
+  .dossier-modal {
+    max-width: 100%;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    background: #ffffff;
+    color: #141414;
+  }
+
+  .dossier-body {
+    overflow: visible;
+    padding: 16px 0;
+  }
+
+  .ax-analytics-card,
+  .ax-compare-box,
+  .ax-story-card,
+  .ax-culture-card,
+  .ax-data-studio,
+  .ledger-wrap {
+    background: #ffffff;
+    border-color: #d8d0c1;
+    break-inside: avoid;
+  }
+}

@@ -175,7 +175,7 @@
         const g = e.target.closest ? e.target.closest('g[data-plakakodu]') : null;
         if (!g) return;
         const prov = byPlate.get(Number(g.getAttribute('data-plakakodu')));
-        if (prov) openDossier(prov.key);
+        if (prov) api.openDossier(prov.key);
       });
     } catch (err) {
       pane.innerHTML = '<p style="padding:24px;color:var(--muted);">SVG harita yüklenemedi.</p>';
@@ -213,7 +213,7 @@
         fillOpacity: p.visited ? 0.95 : 0.65
       }).addTo(map);
       m.bindTooltip(`${String(p.plate).padStart(2, '0')} ${p.name}`, { direction: 'top' });
-      m.on('click', () => openDossier(p.key));
+      m.on('click', () => api.openDossier(p.key));
     });
 
     state.leafletMap = map;
@@ -336,7 +336,7 @@
     }
 
     mount.querySelectorAll('[data-open-city]').forEach((el) => {
-      el.addEventListener('click', () => openDossier(el.getAttribute('data-open-city')));
+      el.addEventListener('click', () => api.openDossier(el.getAttribute('data-open-city')));
     });
   }
 
@@ -362,7 +362,7 @@
 
     grid.querySelectorAll('[data-lb-src]').forEach((el) => {
       el.addEventListener('click', () =>
-        openLightbox(el.getAttribute('data-lb-src'), el.getAttribute('data-lb-cap'))
+        api.openLightbox(el.getAttribute('data-lb-src'), el.getAttribute('data-lb-cap'))
       );
     });
   }
@@ -417,7 +417,7 @@
       .join('');
 
     grid.querySelectorAll('[data-open-city]').forEach((el) => {
-      el.addEventListener('click', () => openDossier(el.getAttribute('data-open-city')));
+      el.addEventListener('click', () => api.openDossier(el.getAttribute('data-open-city')));
     });
 
     document.getElementById('btn-dl-gpx').onclick = () => {
@@ -529,13 +529,13 @@
     backdrop.classList.add('open');
     document.body.style.overflow = 'hidden';
 
-    document.getElementById('btn-dossier-close').addEventListener('click', closeDossier);
+    document.getElementById('btn-dossier-close').addEventListener('click', () => api.closeDossier());
     backdrop.querySelectorAll('[data-jump-city]').forEach((b) => {
-      b.addEventListener('click', () => openDossier(b.getAttribute('data-jump-city')));
+      b.addEventListener('click', () => api.openDossier(b.getAttribute('data-jump-city')));
     });
     backdrop.querySelectorAll('[data-lb-src]').forEach((el) => {
       el.addEventListener('click', () =>
-        openLightbox(el.getAttribute('data-lb-src'), el.getAttribute('data-lb-cap'))
+        api.openLightbox(el.getAttribute('data-lb-src'), el.getAttribute('data-lb-cap'))
       );
     });
   }
@@ -579,7 +579,7 @@
     document.getElementById('btn-random').addEventListener('click', () => {
       if (!state.list.length) return;
       const pick = state.list[Math.floor(Math.random() * state.list.length)];
-      openDossier(pick.key);
+      api.openDossier(pick.key);
     });
 
     // Province filters
@@ -627,17 +627,17 @@
 
     // Modal & Lightbox dismissal
     document.getElementById('dossier-backdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'dossier-backdrop') closeDossier();
+      if (e.target.id === 'dossier-backdrop') api.closeDossier();
     });
-    document.getElementById('btn-lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('btn-lb-close').addEventListener('click', () => api.closeLightbox());
     document.getElementById('lb-backdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'lb-backdrop') closeLightbox();
+      if (e.target.id === 'lb-backdrop') api.closeLightbox();
     });
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (document.getElementById('lb-backdrop').classList.contains('open')) { closeLightbox(); return; }
-        if (document.getElementById('dossier-backdrop').classList.contains('open')) { closeDossier(); return; }
+        if (document.getElementById('lb-backdrop').classList.contains('open')) { api.closeLightbox(); return; }
+        if (document.getElementById('dossier-backdrop').classList.contains('open')) { api.closeDossier(); return; }
       } else if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
         e.preventDefault();
         const inp = document.getElementById('search-input');
@@ -654,6 +654,17 @@
     }, true);
   }
 
+  const api = {
+    state,
+    openDossier: (key) => openDossier(key),
+    closeDossier: () => closeDossier(),
+    openLightbox: (src, cap) => openLightbox(src, cap),
+    closeLightbox: () => closeLightbox(),
+    renderCities: () => renderCities(),
+    renderMonuments: () => renderMonuments()
+  };
+  window.ANADOLU_ATLAS = api;
+
   document.addEventListener('DOMContentLoaded', () => {
     initData();
     initSvgMap();
@@ -662,6 +673,19 @@
     renderMonuments();
     renderRoutePlanner();
     bindUi();
+
+    // Initialize all registered archival extension modules cleanly
+    const exts = window.ANADOLU_ATLAS_EXT || {};
+    Object.keys(exts).forEach((k) => {
+      const mod = exts[k];
+      if (mod && typeof mod.init === 'function') {
+        try {
+          mod.init(window.ANADOLU_ATLAS);
+        } catch (err) {
+          console.warn('ANADOLU_ATLAS_EXT init error:', k, err);
+        }
+      }
+    });
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
