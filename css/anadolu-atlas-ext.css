@@ -1081,3 +1081,97 @@ g.is-current path {
     grid-template-columns: 1fr;
   }
 }
+
+/* --------------------------------------------------------------------------
+   12. Bahattin Yunus Personal Identity & Mesopotamia 0/9 Target Strip (v72)
+   -------------------------------------------------------------------------- */
+.ax-personal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ax-personal-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ax-personal-card.meso-card {
+  border-color: color-mix(in srgb, var(--red) 42%, var(--line));
+  background: color-mix(in srgb, var(--red) 3%, var(--surface));
+}
+
+.ax-personal-card h3 {
+  font-family: var(--serif);
+  font-size: 1.38rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.ax-personal-text {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.62;
+}
+
+.ax-rhythm-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.ax-rhythm-pills small {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.ax-rhythm-pills strong {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.ax-author-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ax-meso-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ax-meso-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex: 1;
+}
+
+.ax-meso-foot {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .ax-personal-grid { grid-template-columns: 1fr; }
+  .ax-rhythm-pills { grid-template-columns: 1fr; }
+}
