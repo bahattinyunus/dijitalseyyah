@@ -45,6 +45,42 @@
 
 ---
 
+## 🕯️ Ontolojik Mukaddime: Varlık, Mekân ve Yol
+
+**Dijital Seyyah**, yalnızca koordinat ve fotoğraf tutan bir veri deposu değil; insanın **varlıkla (ontoloji)**, **mekânla (poetika)** ve **zamanla (hafıza)** kurduğu hakiki şahitliğin açık kaynaklı bir kayıt defteridir. Bu repodaki her il dosyası, bir *"geçip gitme"* değil, *"mesken tutma ve dinleme"* teşebbüsüdür.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <sub><b>VARLIK · ONTOLOJİ</b></sub><br/><br/>
+      <i>"Varlık baştan başa bir seferdir; durağanlık yokluğa, hareket ise hakikate meyleder."</i><br/><br/>
+      — <b>Muhyiddin İbnü'l-Arabî</b><br/>
+      <sub>Kitâbü'l-İsfâr (Seferlerin Sırrı)</sub>
+    </td>
+    <td width="33%" valign="top">
+      <sub><b>MEKÂN · POETİKA</b></sub><br/><br/>
+      <i>"Mekân yalnızca haritada ölçülen bir koordinat değildir; hafıza ve tefekkürle yaşanan canlı bir varlık sahasıdır."</i><br/><br/>
+      — <b>Gaston Bachelard</b><br/>
+      <sub>Mekânın Poetikası</sub>
+    </td>
+    <td width="33%" valign="top">
+      <sub><b>MESKEN · ŞAHİTLİK</b></sub><br/><br/>
+      <i>"İnsanın yeryüzünde hakiki anlamda mesken tutması, toprağa hükmetmek değil; onu koruyan bir şahitlik kurmaktır."</i><br/><br/>
+      — <b>Martin Heidegger</b><br/>
+      <sub>İnşa Etmek, İskân Etmek, Düşünmek</sub>
+    </td>
+  </tr>
+</table>
+
+| Ontolojik Eksen | Soru | Dijital Seyyah Karşılığı |
+| :--- | :--- | :--- |
+| **1. Varlık (Sefer)** | *İnsan yolda neye dönüşür?* | **Sefer Der Vatan:** Dış coğrafyada atılan her adımın, iç âlemde bir arınma ve öz-bilgiye (*Yunus Emre: "İlim kendin bilmektir"*) dönüşmesi. |
+| **2. Mekân (İskân)** | *Bir şehir ne zaman "mekân" olur?* | **5 Gün Kuralı:** Turistik hız yerine beş sabah aynı ışığa uyanmak ve o şehrin İl Halk Kütüphanesi'nde sessizce üretmek. |
+| **3. Zaman (Süreklilik)** | *Geçmiş bugünle nasıl konuşur?* | **86 Anıt & 81 Dosya:** *Tanpınar'ın "değişerek devam etmek"* ilkesiyle Göbeklitepe'den Selçuklu hanlarına taşın hafızasını koda nakşetmek. |
+| **4. Şahitlik (Kayıt)** | *Yolcunun topluma borcu nedir?* | **Açık Kaynak Külliyat:** *Evliya Çelebi* sorumluluğuyla her menzili, kütüphaneyi ve hikmeti kalıcı, özgür ve doğrulanabilir bir arşive dönüştürmek. |
+
+---
+
 ## ⚡ Canlı Gösterge Paneli & Hızlı Erişim
 
 <table>

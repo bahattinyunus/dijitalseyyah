@@ -2266,3 +2266,97 @@ g.is-current path {
   .chapter-nav-btn, .chapter-nav-btn.align-right { width: 100%; text-align: center; }
   .phil-sanctuary-card { padding: 20px; }
 }
+
+/* ── v79 Ontological Prologue Triptych on Landing Screen ────────────────── */
+
+.onto-prologue {
+  margin: 20px 0 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--paper-warm) 100%);
+  box-shadow: 0 2px 12px rgba(20, 20, 20, 0.04);
+}
+
+.onto-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.onto-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.onto-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.onto-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.onto-card {
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--red);
+  border-radius: var(--radius);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.onto-axis {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.onto-card blockquote {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.onto-card figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.onto-card figcaption strong {
+  font-size: 0.78rem;
+  color: var(--ink);
+}
+
+.onto-card figcaption span {
+  font-size: 0.71rem;
+  color: var(--muted);
+}
+
+@media (max-width: 960px) {
+  .onto-grid { grid-template-columns: 1fr; }
+}
