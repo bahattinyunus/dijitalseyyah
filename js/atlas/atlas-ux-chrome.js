@@ -1,18 +1,14 @@
 /* ==========================================================================
-   Dijital Seyyah — Archival UX Chrome (v77)
+   Dijital Seyyah — Archival UX Chrome (v78)
    - 2px terracotta reading progress bar & scroll elevation on sticky header
-   - "Keşfet ▾" archival dropdown menu (click, outside click, Escape)
-   - IntersectionObserver active section scroll-spy (including dropdown children)
-   - Responsive Mobile Navigation Drawer (< 1080px)
+   - Responsive Mobile Navigation Drawer (< 1080px) synced with 6-chapter router
    ========================================================================== */
 (function () {
   'use strict';
 
   function init() {
     const header = document.querySelector('.site-header');
-    const primaryLinks = Array.from(document.querySelectorAll('.nav-links > a[href^="#"]'));
-    const dropdownLinks = Array.from(document.querySelectorAll('.nav-dropdown a[href^="#"]'));
-    const allLinks = primaryLinks.concat(dropdownLinks);
+    const chapterLinks = Array.from(document.querySelectorAll('.nav-links a[data-chapter-link]'));
 
     // 1. Reading progress bar & sticky shadow on scroll
     if (header && !document.getElementById('atlas-scroll-bar')) {
@@ -32,62 +28,9 @@
       updateScroll();
     }
 
-    // 2. "Keşfet ▾" Dropdown Popover
-    const moreWrap = document.getElementById('nav-more');
-    const moreBtn = document.getElementById('btn-nav-more');
-    const dropdown = document.getElementById('nav-dropdown');
-
-    const closeDropdown = () => {
-      if (!dropdown || !moreBtn) return;
-      dropdown.hidden = true;
-      moreBtn.setAttribute('aria-expanded', 'false');
-    };
-
-    if (moreBtn && dropdown) {
-      moreBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const nextOpen = dropdown.hidden;
-        dropdown.hidden = !nextOpen;
-        moreBtn.setAttribute('aria-expanded', String(nextOpen));
-      });
-      dropdownLinks.forEach((a) => a.addEventListener('click', closeDropdown));
-      document.addEventListener('click', (e) => {
-        if (moreWrap && !moreWrap.contains(e.target)) closeDropdown();
-      });
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeDropdown();
-      });
-    }
-
-    // 3. Active Section Scroll-Spy
-    const sections = allLinks
-      .map((a) => ({ a, el: document.querySelector(a.getAttribute('href')) }))
-      .filter((x) => x.el);
-
-    if (sections.length && 'IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const id = `#${entry.target.id}`;
-            let dropdownActive = false;
-            primaryLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === id));
-            dropdownLinks.forEach((a) => {
-              const hit = a.getAttribute('href') === id;
-              a.classList.toggle('is-active', hit);
-              if (hit) dropdownActive = true;
-            });
-            if (moreBtn) moreBtn.classList.toggle('is-active', dropdownActive);
-          });
-        },
-        { rootMargin: '-18% 0px -68% 0px', threshold: 0.01 }
-      );
-      sections.forEach((s) => io.observe(s.el));
-    }
-
-    // 4. Responsive Mobile Navigation Drawer
+    // 2. Responsive Mobile Navigation Drawer
     const actions = document.querySelector('.header-actions');
-    if (actions && allLinks.length && !document.getElementById('btn-mobile-nav')) {
+    if (actions && chapterLinks.length && !document.getElementById('btn-mobile-nav')) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.id = 'btn-mobile-nav';
@@ -102,13 +45,10 @@
       const drawer = document.createElement('nav');
       drawer.id = 'mobile-nav-drawer';
       drawer.className = 'mobile-nav-drawer';
-      drawer.setAttribute('aria-label', 'Mobil Gezinme');
+      drawer.setAttribute('aria-label', 'Mobil Fasıl Gezinmesi');
       drawer.hidden = true;
-      drawer.innerHTML = allLinks
-        .map((a) => {
-          const title = a.querySelector('strong') ? a.querySelector('strong').textContent : a.textContent;
-          return `<a href="${a.getAttribute('href')}">${title}</a>`;
-        })
+      drawer.innerHTML = chapterLinks
+        .map((a) => `<a href="${a.getAttribute('href')}" data-chapter-link="${a.getAttribute('data-chapter-link')}">${a.textContent}</a>`)
         .join('');
       header.insertAdjacentElement('afterend', drawer);
 
@@ -122,7 +62,6 @@
         drawer.hidden = !nextOpen;
         btn.setAttribute('aria-expanded', String(nextOpen));
       });
-      drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
       window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
     }
   }

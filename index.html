@@ -35,8 +35,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="css/anadolu-atlas.css?v=77">
-  <link rel="stylesheet" href="css/anadolu-atlas-ext.css?v=77">
+  <link rel="stylesheet" href="css/anadolu-atlas.css?v=78">
+  <link rel="stylesheet" href="css/anadolu-atlas-ext.css?v=78">
 </head>
 <body>
   <!-- Sticky Archival Header -->
@@ -51,26 +51,12 @@
       </a>
 
       <nav class="nav-links" aria-label="Ana Menü">
-        <a href="#atlas">Atlas</a>
-        <a href="#regions">7 Bölge</a>
-        <a href="#provinces">81 İl</a>
-        <a href="#monuments">86 Anıt</a>
-        <a href="#itinerary">5 Gün Planı</a>
-        <a href="#route">Rota</a>
-        <div class="nav-more" id="nav-more">
-          <button type="button" class="nav-more-btn" id="btn-nav-more" aria-expanded="false" aria-haspopup="true">
-            Keşfet <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <div class="nav-dropdown" id="nav-dropdown" hidden>
-            <a href="#chronicle"><strong>Kronoloji</strong><span>Batıdan doğuya 39 il hikâyesi</span></a>
-            <a href="#culture"><strong>Kültür &amp; Kütüphane</strong><span>Yöresel mutfak ve 81 okuma ofisi</span></a>
-            <a href="#compare"><strong>İki İl Kıyasla</strong><span>Yan yana miras ve mesafe analizi</span></a>
-            <a href="#analytics"><strong>İstatistik &amp; Matris</strong><span>01–81 plaka mühür panosu</span></a>
-            <a href="#manifesto"><strong>Manifesto &amp; Rütbe</strong><span>Seyyah külliyatı ve 7 makale</span></a>
-            <a href="#passport"><strong>Pasaport &amp; Berat</strong><span>39 mühür ve 1920×1080 HD sertifika</span></a>
-            <a href="#quiz"><strong>Anadolu Yarışması</strong><span>86 anıt ve mesafe bilgi testi</span></a>
-          </div>
-        </div>
+        <a href="#atlas" data-chapter-link="atlas" class="is-active">Atlas</a>
+        <a href="#provinces" data-chapter-link="provinces">81 İl &amp; Bölgeler</a>
+        <a href="#philosophy" data-chapter-link="philosophy">İrfan &amp; Felsefe</a>
+        <a href="#heritage" data-chapter-link="heritage">Miras &amp; Kültür</a>
+        <a href="#expedition" data-chapter-link="expedition">5 Gün &amp; Rota</a>
+        <a href="#archive" data-chapter-link="archive">Arşiv &amp; Pasaport</a>
       </nav>
 
       <div class="header-actions">
@@ -264,6 +250,18 @@
       <div id="analytics-mount"></div>
     </section>
 
+    <!-- Section 4.75: Anadolu Seyahat Felsefesi & Tefekkür Kürsüsü -->
+    <section id="philosophy">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">TEFEKKÜR &amp; SEYAHAT FELSEFESİ</p>
+          <h2>Sefer Der Vatan · İrfan Kürsüsü</h2>
+        </div>
+        <p>Yolculuğun yalnızca coğrafî değil, zihnî ve ruhanî bir derinleşme olduğuna dair Anadolu hikmetleri ve kişisel tefekkür defteri.</p>
+      </div>
+      <div id="philosophy-mount"></div>
+    </section>
+
     <!-- Section 4.8: Seyyah Rank, 8 Badges, Daily Wisdom & 7 Medium Essays -->
     <section id="manifesto">
       <div class="section-head">
@@ -376,7 +374,9 @@
   <script src="js/atlas/atlas-library-pomodoro.js?v=77"></script>
   <script src="js/atlas/atlas-visit-tracker.js?v=76"></script>
   <script src="js/atlas/atlas-five-day-planner.js?v=76"></script>
-  <script src="js/atlas/atlas-ux-chrome.js?v=77"></script>
+  <script src="js/atlas/atlas-philosophy-sanctuary.js?v=78"></script>
+  <script src="js/atlas/atlas-chapter-router.js?v=78"></script>
+  <script src="js/atlas/atlas-ux-chrome.js?v=78"></script>
   <script src="js/anadolu-atlas.js?v=77"></script>
 </body>
 </html>
