@@ -114,7 +114,32 @@
       }
     }
 
-    // 2. Subtle Open-Source Community Callout in Fasıl VI (#analytics)
+    // 2. Prominent Open-Source Community Callout on Fasıl I (#atlas) + Fasıl VI (#analytics)
+    const atlasSec = document.getElementById('atlas');
+    if (atlasSec && !document.getElementById('comm-home-banner')) {
+      const homeBanner = document.createElement('div');
+      homeBanner.id = 'comm-home-banner';
+      homeBanner.className = 'comm-archive-banner';
+      homeBanner.innerHTML = `
+        <div>
+          <span class="comm-eyebrow">AÇIK KAYNAK TOPLULUK · ÜYELİK &amp; KATKI</span>
+          <h3>Giriş Yap, 81 İl Arşivine Katkıda Bulun veya Admin Başvurusu Yap</h3>
+          <p>Üye olduktan sonra yeni yer, lezzet, kütüphane veya düzeltme talebi gönderebilir; topluluk önerilerini oylayabilir ya da editör/admin ekibine başvurabilirsiniz.</p>
+        </div>
+        <div class="comm-archive-actions">
+          <button type="button" class="btn btn-ink" id="btn-home-auth">Giriş Yap / Kayıt Ol</button>
+          <button type="button" class="btn" id="btn-home-contrib">+ Katkı / Düzenleme Talebi</button>
+          <button type="button" class="btn" id="btn-home-apply">Admin Başvurusu</button>
+          <button type="button" class="btn" id="btn-home-board">Topluluk Panosu</button>
+        </div>
+      `;
+      atlasSec.appendChild(homeBanner);
+      document.getElementById('btn-home-auth').addEventListener('click', () => openModal(currentUser ? 'board' : 'auth'));
+      document.getElementById('btn-home-contrib').addEventListener('click', () => openModal(currentUser ? 'contrib' : 'auth'));
+      document.getElementById('btn-home-apply').addEventListener('click', () => openModal(currentUser ? 'apply' : 'auth'));
+      document.getElementById('btn-home-board').addEventListener('click', () => openModal('board'));
+    }
+
     const analyticsSec = document.getElementById('analytics');
     if (analyticsSec && !document.getElementById('comm-archive-banner')) {
       const banner = document.createElement('div');
