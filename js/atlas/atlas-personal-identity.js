@@ -36,13 +36,22 @@
     audio.loop = true;
     audio.volume = 0.42;
 
+    const ICON_PLAY = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    const ICON_PAUSE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'ax-btn-ney';
-    btn.className = 'btn';
-    btn.title = 'Irak Makamı Tasavvuf Ney Taksimi (75 sn)';
-    btn.textContent = '🎵 Ney';
-    actions.insertBefore(btn, actions.firstChild);
+    btn.className = 'btn-hdr-icon';
+    btn.title = 'Irak Makamı Tasavvuf Ney Taksimi';
+    btn.setAttribute('aria-label', 'Irak Makamı Tasavvuf Ney Taksimi');
+    btn.innerHTML = ICON_PLAY;
+    const randomBtn = document.getElementById('btn-random');
+    if (randomBtn && randomBtn.parentNode === actions) {
+      actions.insertBefore(btn, randomBtn);
+    } else {
+      actions.appendChild(btn);
+    }
 
     let playing = false;
     btn.addEventListener('click', () => {
@@ -50,12 +59,12 @@
         audio.pause();
         playing = false;
         btn.classList.remove('active');
-        btn.textContent = '🎵 Ney';
+        btn.innerHTML = ICON_PLAY;
       } else {
         audio.play().then(() => {
           playing = true;
           btn.classList.add('active');
-          btn.textContent = '⏸ Ney';
+          btn.innerHTML = ICON_PAUSE;
         }).catch(() => {});
       }
     });

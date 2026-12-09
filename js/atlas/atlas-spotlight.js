@@ -598,17 +598,13 @@
     if (!btn) {
       btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'btn';
+      btn.className = 'btn-hdr-search';
       btn.id = 'ax-btn-spotlight';
       btn.title = 'Hızlı Arama (Ctrl+K)';
-      btn.textContent = '🔍 Ara (Ctrl+K)';
+      btn.setAttribute('aria-label', 'Hızlı Arama (Ctrl+K)');
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Ara</span><kbd>⌘K</kbd>';
 
-      const randomBtn = document.getElementById('btn-random');
-      if (randomBtn && randomBtn.parentNode === actions) {
-        actions.insertBefore(btn, randomBtn);
-      } else {
-        actions.appendChild(btn);
-      }
+      actions.insertBefore(btn, actions.firstChild);
       btn.addEventListener('click', open);
     }
   }

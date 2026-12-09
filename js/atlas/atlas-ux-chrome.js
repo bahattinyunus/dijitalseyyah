@@ -1,36 +1,66 @@
 /* ==========================================================================
-   Dijital Seyyah — Archival UX Chrome (v76)
-   - 2px terracotta reading progress bar on sticky header
-   - IntersectionObserver active section scroll-spy on .nav-links
-   - Responsive Mobile Navigation Drawer (< 980px)
-   - Floating Back-to-Top pill
+   Dijital Seyyah — Archival UX Chrome (v77)
+   - 2px terracotta reading progress bar & scroll elevation on sticky header
+   - "Keşfet ▾" archival dropdown menu (click, outside click, Escape)
+   - IntersectionObserver active section scroll-spy (including dropdown children)
+   - Responsive Mobile Navigation Drawer (< 1080px)
    ========================================================================== */
 (function () {
   'use strict';
 
   function init() {
     const header = document.querySelector('.site-header');
-    const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+    const primaryLinks = Array.from(document.querySelectorAll('.nav-links > a[href^="#"]'));
+    const dropdownLinks = Array.from(document.querySelectorAll('.nav-dropdown a[href^="#"]'));
+    const allLinks = primaryLinks.concat(dropdownLinks);
 
-    // 1. Reading progress bar
+    // 1. Reading progress bar & sticky shadow on scroll
     if (header && !document.getElementById('atlas-scroll-bar')) {
       const bar = document.createElement('div');
       bar.id = 'atlas-scroll-bar';
       bar.className = 'atlas-scroll-bar';
       header.appendChild(bar);
 
-      const updateBar = () => {
+      const updateScroll = () => {
         const doc = document.documentElement;
         const max = Math.max(1, doc.scrollHeight - window.innerHeight);
         const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
         bar.style.width = `${pct.toFixed(1)}%`;
+        header.classList.toggle('is-scrolled', window.scrollY > 12);
       };
-      window.addEventListener('scroll', updateBar, { passive: true });
-      updateBar();
+      window.addEventListener('scroll', updateScroll, { passive: true });
+      updateScroll();
     }
 
-    // 2. Active Section Scroll-Spy
-    const sections = navLinks
+    // 2. "Keşfet ▾" Dropdown Popover
+    const moreWrap = document.getElementById('nav-more');
+    const moreBtn = document.getElementById('btn-nav-more');
+    const dropdown = document.getElementById('nav-dropdown');
+
+    const closeDropdown = () => {
+      if (!dropdown || !moreBtn) return;
+      dropdown.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    if (moreBtn && dropdown) {
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nextOpen = dropdown.hidden;
+        dropdown.hidden = !nextOpen;
+        moreBtn.setAttribute('aria-expanded', String(nextOpen));
+      });
+      dropdownLinks.forEach((a) => a.addEventListener('click', closeDropdown));
+      document.addEventListener('click', (e) => {
+        if (moreWrap && !moreWrap.contains(e.target)) closeDropdown();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDropdown();
+      });
+    }
+
+    // 3. Active Section Scroll-Spy
+    const sections = allLinks
       .map((a) => ({ a, el: document.querySelector(a.getAttribute('href')) }))
       .filter((x) => x.el);
 
@@ -40,7 +70,14 @@
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
             const id = `#${entry.target.id}`;
-            navLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === id));
+            let dropdownActive = false;
+            primaryLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === id));
+            dropdownLinks.forEach((a) => {
+              const hit = a.getAttribute('href') === id;
+              a.classList.toggle('is-active', hit);
+              if (hit) dropdownActive = true;
+            });
+            if (moreBtn) moreBtn.classList.toggle('is-active', dropdownActive);
           });
         },
         { rootMargin: '-18% 0px -68% 0px', threshold: 0.01 }
@@ -48,16 +85,18 @@
       sections.forEach((s) => io.observe(s.el));
     }
 
-    // 3. Mobile Navigation Drawer
+    // 4. Responsive Mobile Navigation Drawer
     const actions = document.querySelector('.header-actions');
-    if (actions && navLinks.length && !document.getElementById('btn-mobile-nav')) {
+    if (actions && allLinks.length && !document.getElementById('btn-mobile-nav')) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.id = 'btn-mobile-nav';
-      btn.className = 'btn mobile-nav-btn';
+      btn.className = 'btn-hdr-icon mobile-nav-btn';
       btn.setAttribute('aria-expanded', 'false');
       btn.setAttribute('aria-controls', 'mobile-nav-drawer');
-      btn.textContent = 'Menü';
+      btn.setAttribute('aria-label', 'Menüyü aç');
+      btn.title = 'Menü';
+      btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
       actions.appendChild(btn);
 
       const drawer = document.createElement('nav');
@@ -65,8 +104,11 @@
       drawer.className = 'mobile-nav-drawer';
       drawer.setAttribute('aria-label', 'Mobil Gezinme');
       drawer.hidden = true;
-      drawer.innerHTML = navLinks
-        .map((a) => `<a href="${a.getAttribute('href')}">${a.textContent}</a>`)
+      drawer.innerHTML = allLinks
+        .map((a) => {
+          const title = a.querySelector('strong') ? a.querySelector('strong').textContent : a.textContent;
+          return `<a href="${a.getAttribute('href')}">${title}</a>`;
+        })
         .join('');
       header.insertAdjacentElement('afterend', drawer);
 
@@ -82,27 +124,6 @@
       });
       drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
       window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
-    }
-
-    // 4. Floating Back-to-Top Pill
-    if (!document.getElementById('btn-back-top')) {
-      const topBtn = document.createElement('button');
-      topBtn.type = 'button';
-      topBtn.id = 'btn-back-top';
-      topBtn.className = 'back-top-pill';
-      topBtn.setAttribute('aria-label', 'Sayfanın başına dön');
-      topBtn.innerHTML = '↑ Yukarı';
-      document.body.appendChild(topBtn);
-
-      topBtn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-
-      const toggleTop = () => {
-        topBtn.classList.toggle('visible', window.scrollY > 420);
-      };
-      window.addEventListener('scroll', toggleTop, { passive: true });
-      toggleTop();
     }
   }
 

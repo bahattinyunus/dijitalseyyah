@@ -1501,10 +1501,52 @@ g.is-current path {
   pointer-events: none;
 }
 
-.nav-links a.is-active {
+.nav-links > a.is-active {
   color: var(--red);
   font-weight: 700;
-  border-bottom: 2px solid var(--red);
+}
+
+/* Editorial Polish: Elevated Cards, Metric Ribbon & Subtle Micro-Interactions */
+.metric-ribbon {
+  border-top: 2px solid var(--red);
+  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.04);
+}
+.metric-cell {
+  transition: background 0.18s ease;
+}
+.metric-cell:hover {
+  background: var(--paper-warm);
+}
+.map-stage-card {
+  box-shadow: 0 4px 24px rgba(20, 20, 20, 0.05);
+}
+.region-card,
+.city-card,
+.itin-day-card,
+.mon-card {
+  box-shadow: 0 1px 3px rgba(20, 20, 20, 0.04);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.region-card:hover,
+.city-card:hover,
+.itin-day-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(20, 20, 20, 0.09);
+  border-color: var(--line-strong);
+}
+.region-card-media img,
+.city-card-img img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.region-card:hover .region-card-media img,
+.city-card:hover .city-card-img img {
+  transform: scale(1.04);
+}
+.region-pct-tag,
+.city-plate-tag,
+.city-status-tag {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .mobile-nav-btn { display: none; }
