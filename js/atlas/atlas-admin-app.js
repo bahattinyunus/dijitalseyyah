@@ -1,14 +1,9 @@
 /* ==========================================================================
-   Dijital Seyyah — Standalone Archival Admin Command Center (v82)
-   Supports BOTH Netlify Identity "admin" role (server-verified JWT) and
-   legacy salted SHA-256 local admin access.
-   Tabs:
-     1. Genel Bakış
-     2. Katkı Talepleri (Onay / Red Kuyruğu — Postgres)
-     3. Admin Başvuruları (Onayla -> Netlify Identity "admin" rolü verir)
-     4. Seyyah AI & Gemini
-     5. 81 İl & Ziyaret Yönetimi
-     6. Sistem & Önbellek
+   Dijital Seyyah — Enterprise Admin Command Center (v83)
+   Architecture synthesized from 3 open-source projects:
+     - tabler/tabler (MIT): vertical sidebar, KPI cards, dense status tables
+     - sveltia/sveltia-cms (MIT): 3-stage editorial Kanban (pending -> planned -> approved)
+     - getfider/fider: community voting & moderation queues + Markdown export
    ========================================================================== */
 (function () {
   'use strict';
@@ -43,6 +38,15 @@
     other: 'Diğer'
   };
 
+  const TAB_TITLES = {
+    overview: 'Genel Bakış & İstatistikler',
+    contributions: 'Editöryal Katkı İş Akışı',
+    applications: 'Admin / Editör Başvuruları',
+    ai: 'Seyyah AI & Gemini Motoru',
+    provinces: '81 İl Ziyaret Yönetimi',
+    system: 'Sistem, Yedekleme & Önbellek'
+  };
+
   let isLocalUnlocked = false;
   try {
     isLocalUnlocked =
@@ -50,12 +54,13 @@
       localStorage.getItem(SESSION_KEY) === AUTH_DIGEST;
   } catch (_) {}
 
-  let identityUser = null; // { id, email, name, roles, isAdmin }
-  let activeTab = 'overview'; // 'overview' | 'contributions' | 'applications' | 'ai' | 'provinces' | 'system'
+  let identityUser = null;
+  let activeTab = 'overview';
+  let contribView = 'kanban'; // 'kanban' | 'list'
+  let contribStatusFilter = 'all';
   let provQuery = '';
   let provFilter = 'all';
   let contribItems = [];
-  let contribStatusFilter = 'all';
   let appItems = [];
   let serverQueueError = '';
 
@@ -158,25 +163,15 @@
   }
 
   function writeJson(key, val) {
-    try {
-      localStorage.setItem(key, JSON.stringify(val));
-    } catch (_) {}
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
   }
 
   function hasApiKey() {
-    try {
-      return Boolean((localStorage.getItem(KEYS.geminiKey) || '').trim());
-    } catch (_) {
-      return false;
-    }
+    try { return Boolean((localStorage.getItem(KEYS.geminiKey) || '').trim()); } catch (_) { return false; }
   }
 
   function getModel() {
-    try {
-      return (localStorage.getItem(KEYS.geminiModel) || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
-    } catch (_) {
-      return DEFAULT_MODEL;
-    }
+    try { return (localStorage.getItem(KEYS.geminiModel) || DEFAULT_MODEL).trim() || DEFAULT_MODEL; } catch (_) { return DEFAULT_MODEL; }
   }
 
   function getProvincesList() {
@@ -198,35 +193,25 @@
       .sort((a, b) => a.plate - b.plate);
   }
 
-  function downloadJson(name, obj) {
-    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json;charset=utf-8' });
+  function downloadFile(name, text, mime) {
+    const blob = new Blob([text], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = name;
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 200);
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
   }
 
-  function initTheme() {
-    const saved = localStorage.getItem(KEYS.theme);
-    if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-    const btn = document.getElementById('adm-theme-btn');
-    if (btn) {
-      btn.addEventListener('click', () => {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        if (isDark) {
-          document.documentElement.removeAttribute('data-theme');
-          localStorage.setItem(KEYS.theme, 'light');
-        } else {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          localStorage.setItem(KEYS.theme, 'dark');
-        }
-      });
+  function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem(KEYS.theme, 'light');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem(KEYS.theme, 'dark');
     }
   }
 
@@ -258,11 +243,36 @@
     }
   }
 
+  async function updateContributionStatus(id, status, adminNote) {
+    await apiJson(`/api/contributions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, admin_note: adminNote || '' })
+    });
+    await loadServerQueues();
+  }
+
+  function exportApprovedMarkdown() {
+    const approved = contribItems.filter((c) => c.status === 'approved');
+    if (!approved.length) {
+      toast('Dışa aktarılacak onaylı katkı bulunmuyor.');
+      return;
+    }
+    const md = [
+      '# Dijital Seyyah — Onaylanan Topluluk Katkıları',
+      `> Dışa aktarım tarihi: ${new Date().toISOString()}`,
+      '',
+      ...approved.map(
+        (c) =>
+          `## ${c.province_name} — ${c.title}\n- **Tür:** ${TYPE_LABELS[c.request_type] || c.request_type}\n- **Katkı Sahibi:** ${c.user_name} (${c.user_email})\n- **Oylar:** ▲ ${c.votes_count || 0}\n${c.source_url ? `- **Kaynak:** ${c.source_url}\n` : ''}\n${c.details}\n`
+      )
+    ].join('\n');
+    downloadFile('onaylanan-topluluk-katkilari.md', md, 'text/markdown;charset=utf-8');
+    toast(`${approved.length} onaylı katkı Markdown olarak indirildi.`);
+  }
+
   function render() {
     const mount = document.getElementById('adm-app');
-    const logoutBtn = document.getElementById('adm-logout-btn');
     if (!mount) return;
-    if (logoutBtn) logoutBtn.hidden = !isUnlocked();
 
     if (!isUnlocked()) {
       renderLoginGate(mount);
@@ -277,16 +287,77 @@
     const keyed = hasApiKey();
 
     mount.innerHTML = `
-      <nav class="adm-tabs" role="tablist">
-        <button type="button" class="adm-tab ${activeTab === 'overview' ? 'active' : ''}" data-adm-tab="overview">Genel Bakış</button>
-        <button type="button" class="adm-tab ${activeTab === 'contributions' ? 'active' : ''}" data-adm-tab="contributions">Katkı Talepleri${pendingContribs ? ` (${pendingContribs})` : ''}</button>
-        <button type="button" class="adm-tab ${activeTab === 'applications' ? 'active' : ''}" data-adm-tab="applications">Admin Başvuruları${pendingApps ? ` (${pendingApps})` : ''}</button>
-        <button type="button" class="adm-tab ${activeTab === 'ai' ? 'active' : ''}" data-adm-tab="ai">Seyyah AI &amp; Gemini</button>
-        <button type="button" class="adm-tab ${activeTab === 'provinces' ? 'active' : ''}" data-adm-tab="provinces">81 İl (${visitedCount}/81)</button>
-        <button type="button" class="adm-tab ${activeTab === 'system' ? 'active' : ''}" data-adm-tab="system">Sistem</button>
-      </nav>
-      <div id="adm-panel-body"></div>
+      <aside class="adm-sidebar" id="adm-sidebar">
+        <div class="adm-sb-brand">
+          <img src="../assets/logo.png" alt="Dijital Seyyah" onerror="this.src='../assets/logo.svg'">
+          <div>
+            <strong>Dijital Seyyah</strong>
+            <span>Yönetim Merkezi v83</span>
+          </div>
+        </div>
+        <nav class="adm-sb-nav" aria-label="Yönetim Menüsü">
+          <div class="adm-sb-group">GENEL</div>
+          <button type="button" class="adm-sb-item ${activeTab === 'overview' ? 'active' : ''}" data-adm-tab="overview">
+            <span>◈</span> Genel Bakış
+          </button>
+
+          <div class="adm-sb-group">EDİTÖRYAL &amp; TOPLULUK</div>
+          <button type="button" class="adm-sb-item ${activeTab === 'contributions' ? 'active' : ''}" data-adm-tab="contributions">
+            <span>✎</span> Katkı Talepleri
+            ${pendingContribs ? `<span class="adm-sb-badge">${pendingContribs}</span>` : ''}
+          </button>
+          <button type="button" class="adm-sb-item ${activeTab === 'applications' ? 'active' : ''}" data-adm-tab="applications">
+            <span>★</span> Admin Başvuruları
+            ${pendingApps ? `<span class="adm-sb-badge">${pendingApps}</span>` : ''}
+          </button>
+
+          <div class="adm-sb-group">ATLAS &amp; SİSTEM</div>
+          <button type="button" class="adm-sb-item ${activeTab === 'ai' ? 'active' : ''}" data-adm-tab="ai">
+            <span>✦</span> Seyyah AI &amp; Gemini
+          </button>
+          <button type="button" class="adm-sb-item ${activeTab === 'provinces' ? 'active' : ''}" data-adm-tab="provinces">
+            <span>🗺</span> 81 İl Yönetimi
+          </button>
+          <button type="button" class="adm-sb-item ${activeTab === 'system' ? 'active' : ''}" data-adm-tab="system">
+            <span>⚙</span> Sistem &amp; Yedek
+          </button>
+        </nav>
+        <div class="adm-sb-foot">
+          Oturum: <strong>${esc(identityUser ? identityUser.email : 'Yerel Yönetici')}</strong>
+        </div>
+      </aside>
+
+      <div class="adm-main">
+        <header class="adm-topbar">
+          <div class="adm-topbar-left">
+            <button type="button" class="btn btn-sm adm-mobile-menu" id="adm-sb-toggle">☰ Menü</button>
+            <h1 class="adm-topbar-title">${esc(TAB_TITLES[activeTab] || 'Yönetim Merkezi')}</h1>
+          </div>
+          <div class="adm-top-actions">
+            <button type="button" class="btn btn-sm" id="adm-theme-btn">Tema</button>
+            <a href="../" class="btn btn-sm">← Canlı Site</a>
+            <button type="button" class="btn btn-sm" id="adm-logout-btn">Çıkış</button>
+          </div>
+        </header>
+        <main class="adm-shell" id="adm-panel-body"></main>
+      </div>
     `;
+
+    document.getElementById('adm-theme-btn').addEventListener('click', toggleTheme);
+    document.getElementById('adm-sb-toggle').addEventListener('click', () => {
+      document.getElementById('adm-sidebar').classList.toggle('is-open');
+    });
+    document.getElementById('adm-logout-btn').addEventListener('click', async () => {
+      isLocalUnlocked = false;
+      identityUser = null;
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(SESSION_KEY);
+        await apiJson('/api/auth/logout', { method: 'POST', body: '{}' });
+      } catch (_) {}
+      toast('Oturum kapatıldı.');
+      render();
+    });
 
     mount.querySelectorAll('[data-adm-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -313,28 +384,40 @@
 
   function renderLoginGate(mount) {
     mount.innerHTML = `
-      <section class="adm-gate">
-        <div class="adm-gate-eyebrow">YETKİLİ GİRİŞİ · NETLIFY IDENTITY &amp; SHA-256</div>
-        <h2>Yönetim Paneline Giriş</h2>
-        <p>Netlify Identity yönetici e-postanızla veya yerel yönetici parolanızla giriş yapabilirsiniz.</p>
-        <form id="adm-login-form">
-          <div class="adm-field">
-            <label for="adm-user">Yönetici E-posta veya Kullanıcı Adı</label>
-            <input type="text" id="adm-user" class="adm-input" autocomplete="username" required>
+      <div class="adm-main">
+        <header class="adm-topbar">
+          <div class="adm-topbar-left">
+            <strong style="font-family:var(--serif);font-size:1.1rem;">Dijital Seyyah · Yönetim Merkezi</strong>
           </div>
-          <div class="adm-field">
-            <label for="adm-pass">Parola</label>
-            <input type="password" id="adm-pass" class="adm-input" autocomplete="current-password" required>
+          <div class="adm-top-actions">
+            <button type="button" class="btn btn-sm" id="adm-theme-btn">Tema</button>
+            <a href="../" class="btn btn-sm">← Canlı Siteye Dön</a>
           </div>
-          <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--muted);margin-bottom:10px;cursor:pointer;">
-            <input type="checkbox" id="adm-remember" checked> Bu tarayıcıda oturumu hatırla
-          </label>
-          <div class="adm-err" id="adm-err"></div>
-          <button type="submit" class="btn btn-ink" style="width:100%;">Giriş Yap</button>
-        </form>
-      </section>
+        </header>
+        <section class="adm-gate">
+          <div class="adm-gate-eyebrow">YETKİLİ GİRİŞİ · NETLIFY IDENTITY &amp; SHA-256</div>
+          <h2>Yönetim Paneline Giriş</h2>
+          <p>Netlify Identity yönetici e-postanızla veya yerel yönetici parolanızla giriş yapabilirsiniz.</p>
+          <form id="adm-login-form">
+            <div class="adm-field">
+              <label for="adm-user">Yönetici E-posta veya Kullanıcı Adı</label>
+              <input type="text" id="adm-user" class="adm-input" autocomplete="username" required>
+            </div>
+            <div class="adm-field">
+              <label for="adm-pass">Parola</label>
+              <input type="password" id="adm-pass" class="adm-input" autocomplete="current-password" required>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--muted);margin-bottom:10px;cursor:pointer;">
+              <input type="checkbox" id="adm-remember" checked> Bu tarayıcıda oturumu hatırla
+            </label>
+            <div class="adm-err" id="adm-err"></div>
+            <button type="submit" class="btn btn-ink" style="width:100%;">Giriş Yap</button>
+          </form>
+        </section>
+      </div>
     `;
 
+    document.getElementById('adm-theme-btn').addEventListener('click', toggleTheme);
     document.getElementById('adm-login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const u = document.getElementById('adm-user').value.trim();
@@ -343,7 +426,6 @@
       const errEl = document.getElementById('adm-err');
       errEl.textContent = '';
 
-      // 1. If input looks like an email, attempt real Netlify Identity login first
       if (u.includes('@')) {
         try {
           const res = await apiJson('/api/auth/login', {
@@ -365,7 +447,6 @@
         }
       }
 
-      // 2. Otherwise verify legacy salted SHA-256 credentials
       const ok = await verifyLocalCredentials(u, p);
       if (!ok) {
         errEl.textContent = 'Kullanıcı adı veya parola hatalı.';
@@ -424,30 +505,70 @@
 
   function renderOverview(body, info) {
     const pct = info.list.length ? ((info.visitedCount / info.list.length) * 100).toFixed(1) : '0.0';
+    const regMap = {};
+    info.list.forEach((p) => {
+      const r = p.region || 'Diğer';
+      if (!regMap[r]) regMap[r] = { total: 0, visited: 0 };
+      regMap[r].total += 1;
+      if (p.visited) regMap[r].visited += 1;
+    });
+
     body.innerHTML = `
       <div class="adm-kpis">
-        <div class="adm-kpi"><span>Bekleyen Katkı</span><strong>${info.pendingContribs}</strong><em>Onay bekleyen ekleme/düzenleme</em></div>
-        <div class="adm-kpi"><span>Admin Başvurusu</span><strong>${info.pendingApps}</strong><em>İnceleme bekleyen aday</em></div>
-        <div class="adm-kpi"><span>Ziyaret Edilen</span><strong>${info.visitedCount} / 81</strong><em>%${pct} keşif oranı</em></div>
-        <div class="adm-kpi"><span>Yönetici Oturumu</span><strong>${identityUser && identityUser.isAdmin ? 'Identity' : 'Yerel'}</strong><em>${esc(identityUser ? identityUser.email : 'SHA-256')}</em></div>
+        <div class="adm-kpi">
+          <span>Bekleyen Katkı</span>
+          <strong>${info.pendingContribs}</strong>
+          <em>Toplam ${contribItems.length} topluluk talebi</em>
+        </div>
+        <div class="adm-kpi">
+          <span>Admin Başvurusu</span>
+          <strong>${info.pendingApps}</strong>
+          <em>İnceleme bekleyen editör adayı</em>
+        </div>
+        <div class="adm-kpi">
+          <span>Anadolu Keşif Oranı</span>
+          <strong>${info.visitedCount} / 81</strong>
+          <em>%${pct} tamamlandı</em>
+          <div class="adm-kpi-bar"><i style="width:${pct}%"></i></div>
+        </div>
+        <div class="adm-kpi">
+          <span>Aktif AI Motoru</span>
+          <strong>${info.keyed ? 'BYOK' : 'Oto'}</strong>
+          <em>${esc(getModel())}</em>
+        </div>
       </div>
 
       <div class="adm-card">
-        <h3>Yönetici Özeti</h3>
-        <p class="adm-card-lead">
-          Kullanıcılar canlı siteden giriş yapıp 81 il için ekleme/düzenleme talepleri ve admin başvuruları gönderebilir. Tüm onay/red işlemleri, Gemini AI teknik ayarları ve yerel il yönetimi yalnızca bu panelden yapılır.
-        </p>
+        <h3>7 Bölge İlerleme Panosu</h3>
+        <p class="adm-card-lead">Canlı ziyaret durumu ve yerel düzenlemelerle anlık hesaplanır.</p>
+        <div class="adm-reg-list">
+          ${Object.entries(regMap)
+            .map(([rName, s]) => {
+              const rPct = s.total ? Math.round((s.visited / s.total) * 100) : 0;
+              return `
+                <div class="adm-reg-row">
+                  <div class="adm-reg-top"><span>${esc(rName)}</span><span>${s.visited}/${s.total} (%${rPct})</span></div>
+                  <div class="adm-kpi-bar" style="margin-top:0;"><i style="width:${rPct}%"></i></div>
+                </div>`;
+            })
+            .join('')}
+        </div>
+      </div>
+
+      <div class="adm-card">
+        <h3>Hızlı Eylemler</h3>
         <div class="adm-row">
-          <button type="button" class="btn btn-ink" id="adm-go-contribs">Katkı Taleplerini İncele</button>
-          <button type="button" class="btn" id="adm-go-apps">Admin Başvuruları</button>
-          <button type="button" class="btn" id="adm-go-ai">Seyyah AI Ayarları</button>
-          <a href="../" class="btn">Canlı Siteyi Aç ↗</a>
+          <button type="button" class="btn btn-ink" id="adm-go-contribs">Editöryal Kanban Panosu</button>
+          <button type="button" class="btn" id="adm-go-apps">Admin Başvurularını İncele</button>
+          <button type="button" class="btn" id="adm-go-ai">Seyyah AI Test Et</button>
+          <button type="button" class="btn" id="adm-go-md">Onaylananları .md İndir</button>
         </div>
       </div>
     `;
     document.getElementById('adm-go-contribs').addEventListener('click', () => { activeTab = 'contributions'; render(); });
     document.getElementById('adm-go-apps').addEventListener('click', () => { activeTab = 'applications'; render(); });
     document.getElementById('adm-go-ai').addEventListener('click', () => { activeTab = 'ai'; render(); });
+    document.getElementById('adm-go-md').addEventListener('click', exportApprovedMarkdown);
   }
 
   function renderContributionsTab(body) {
@@ -456,61 +577,112 @@
       return;
     }
 
+    const pending = contribItems.filter((c) => c.status === 'pending');
+    const planned = contribItems.filter((c) => c.status === 'planned');
+    const approved = contribItems.filter((c) => c.status === 'approved');
     const filtered = contribItems.filter((c) => contribStatusFilter === 'all' || c.status === contribStatusFilter);
+
+    const renderKanbanCard = (c) => `
+      <article class="adm-kb-card">
+        <div class="adm-row" style="justify-content:space-between;">
+          <strong>#${c.id} · ${esc(c.title)}</strong>
+          <span class="adm-badge">▲ ${Number(c.votes_count) || 0}</span>
+        </div>
+        <div class="adm-kb-meta">${esc(c.province_name)} · ${esc(TYPE_LABELS[c.request_type] || c.request_type)} · ${esc(c.user_name)}</div>
+        <p style="line-height:1.45;color:var(--ink-soft);">${esc(c.details)}</p>
+        <div class="adm-kb-actions">
+          ${c.status !== 'planned' ? `<button type="button" class="btn btn-sm" data-c-act="planned" data-c-id="${c.id}">Planla</button>` : ''}
+          ${c.status !== 'approved' ? `<button type="button" class="btn btn-sm btn-ink" data-c-act="approved" data-c-id="${c.id}">Yayınla ✓</button>` : ''}
+          ${c.status !== 'rejected' ? `<button type="button" class="btn btn-sm" data-c-act="rejected" data-c-id="${c.id}">Reddet</button>` : ''}
+        </div>
+      </article>
+    `;
 
     body.innerHTML = `
       <div class="adm-card">
         <div class="adm-row" style="justify-content:space-between;margin-bottom:12px;">
           <div>
-            <h3>Topluluk Katkı &amp; Düzenleme Talepleri</h3>
-            <p class="adm-card-lead" style="margin-bottom:0;">Üyelerden gelen yeni yer, düzeltme, lezzet ve kütüphane önerilerini inceleyin.</p>
+            <h3>Editöryal İş Akışı (Sveltia Kanban &amp; Fider Oylama)</h3>
+            <p class="adm-card-lead" style="margin-bottom:0;">Gelen talepleri İnceleniyor → Planlandı → Yayında aşamalarına taşıyın veya Markdown olarak dışa aktarın.</p>
           </div>
-          <button type="button" class="btn btn-sm" id="adm-c-refresh">Yenile ↻</button>
+          <div class="adm-row">
+            <button type="button" class="btn btn-sm ${contribView === 'kanban' ? 'btn-ink' : ''}" data-cview="kanban">Kanban</button>
+            <button type="button" class="btn btn-sm ${contribView === 'list' ? 'btn-ink' : ''}" data-cview="list">Detaylı Liste</button>
+            <button type="button" class="btn btn-sm" id="adm-c-md">.md İndir</button>
+            <button type="button" class="btn btn-sm" id="adm-c-refresh">Yenile ↻</button>
+          </div>
         </div>
 
         ${serverQueueError ? `<div class="adm-err">${esc(serverQueueError)}</div>` : ''}
 
-        <div class="adm-row" style="margin-bottom:14px;">
-          <button type="button" class="btn btn-sm ${contribStatusFilter === 'all' ? 'btn-ink' : ''}" data-cf="all">Tümü (${contribItems.length})</button>
-          <button type="button" class="btn btn-sm ${contribStatusFilter === 'pending' ? 'btn-ink' : ''}" data-cf="pending">Bekleyen (${contribItems.filter((x) => x.status === 'pending').length})</button>
-          <button type="button" class="btn btn-sm ${contribStatusFilter === 'approved' ? 'btn-ink' : ''}" data-cf="approved">Onaylanan</button>
-          <button type="button" class="btn btn-sm ${contribStatusFilter === 'rejected' ? 'btn-ink' : ''}" data-cf="rejected">Reddedilen</button>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          ${
-            filtered.length
-              ? filtered
-                  .map(
-                    (c) => `
-                <article style="padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);">
-                  <div class="adm-row" style="justify-content:space-between;margin-bottom:6px;">
-                    <strong>#${c.id} · ${esc(c.title)}</strong>
-                    <span class="adm-badge ${c.status === 'approved' ? 'ok' : c.status === 'pending' ? 'warn' : ''}">${c.status === 'approved' ? 'Onaylandı' : c.status === 'rejected' ? 'Reddedildi' : 'Bekliyor'}</span>
-                  </div>
-                  <div style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">
-                    ${esc(c.province_name)} · ${esc(TYPE_LABELS[c.request_type] || c.request_type)} · Gönderen: <strong>${esc(c.user_name)}</strong> (${esc(c.user_email)}) · ${esc(formatDate(c.created_at))}
-                  </div>
-                  <p style="font-size:0.84rem;line-height:1.5;margin-bottom:8px;">${esc(c.details)}</p>
-                  ${c.source_url ? `<div style="font-size:0.76rem;margin-bottom:10px;">Kaynak: <a href="${esc(c.source_url)}" target="_blank" rel="noopener" style="text-decoration:underline;">${esc(c.source_url)}</a></div>` : ''}
-                  <div class="adm-row">
-                    <input type="text" class="adm-input" id="adm-cnote-${c.id}" placeholder="Yönetici notu (isteğe bağlı)…" value="${esc(c.admin_note || '')}">
-                    <button type="button" class="btn btn-sm btn-ink" data-c-act="approved" data-c-id="${c.id}">Onayla ✓</button>
-                    <button type="button" class="btn btn-sm" data-c-act="rejected" data-c-id="${c.id}">Reddet ✕</button>
-                  </div>
-                </article>`
-                  )
-                  .join('')
-              : '<p style="font-size:0.84rem;color:var(--muted);">Bu filtrede katkı talebi bulunmuyor.</p>'
-          }
-        </div>
+        ${
+          contribView === 'kanban'
+            ? `
+          <div class="adm-kanban">
+            <div class="adm-kb-col">
+              <div class="adm-kb-head"><span>İnceleniyor</span><span class="adm-badge warn">${pending.length}</span></div>
+              ${pending.length ? pending.map(renderKanbanCard).join('') : '<p class="adm-kb-meta">Bekleyen talep yok.</p>'}
+            </div>
+            <div class="adm-kb-col">
+              <div class="adm-kb-head"><span>Planlandı</span><span class="adm-badge plan">${planned.length}</span></div>
+              ${planned.length ? planned.map(renderKanbanCard).join('') : '<p class="adm-kb-meta">Planlanan talep yok.</p>'}
+            </div>
+            <div class="adm-kb-col">
+              <div class="adm-kb-head"><span>Yayında / Onaylı</span><span class="adm-badge ok">${approved.length}</span></div>
+              ${approved.length ? approved.map(renderKanbanCard).join('') : '<p class="adm-kb-meta">Yayınlanan katkı yok.</p>'}
+            </div>
+          </div>`
+            : `
+          <div class="adm-row" style="margin-bottom:14px;">
+            <button type="button" class="btn btn-sm ${contribStatusFilter === 'all' ? 'btn-ink' : ''}" data-cf="all">Tümü (${contribItems.length})</button>
+            <button type="button" class="btn btn-sm ${contribStatusFilter === 'pending' ? 'btn-ink' : ''}" data-cf="pending">Bekleyen (${pending.length})</button>
+            <button type="button" class="btn btn-sm ${contribStatusFilter === 'planned' ? 'btn-ink' : ''}" data-cf="planned">Planlandı (${planned.length})</button>
+            <button type="button" class="btn btn-sm ${contribStatusFilter === 'approved' ? 'btn-ink' : ''}" data-cf="approved">Yayında (${approved.length})</button>
+            <button type="button" class="btn btn-sm ${contribStatusFilter === 'rejected' ? 'btn-ink' : ''}" data-cf="rejected">Reddedilen</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            ${
+              filtered.length
+                ? filtered
+                    .map(
+                      (c) => `
+                  <article style="padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);">
+                    <div class="adm-row" style="justify-content:space-between;margin-bottom:6px;">
+                      <strong>#${c.id} · ${esc(c.title)} (▲ ${Number(c.votes_count) || 0})</strong>
+                      <span class="adm-badge ${c.status === 'approved' ? 'ok' : c.status === 'planned' ? 'plan' : c.status === 'pending' ? 'warn' : 'no'}">${c.status}</span>
+                    </div>
+                    <div style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">
+                      ${esc(c.province_name)} · ${esc(TYPE_LABELS[c.request_type] || c.request_type)} · ${esc(c.user_name)} (${esc(c.user_email)}) · ${esc(formatDate(c.created_at))}
+                    </div>
+                    <p style="font-size:0.84rem;line-height:1.5;margin-bottom:8px;">${esc(c.details)}</p>
+                    <div class="adm-row">
+                      <input type="text" class="adm-input" id="adm-cnote-${c.id}" placeholder="Editör notu…" value="${esc(c.admin_note || '')}">
+                      <button type="button" class="btn btn-sm" data-c-act="planned" data-c-id="${c.id}">Planla</button>
+                      <button type="button" class="btn btn-sm btn-ink" data-c-act="approved" data-c-id="${c.id}">Yayınla ✓</button>
+                      <button type="button" class="btn btn-sm" data-c-act="rejected" data-c-id="${c.id}">Reddet ✕</button>
+                    </div>
+                  </article>`
+                    )
+                    .join('')
+                : '<p style="font-size:0.84rem;color:var(--muted);">Bu filtrede talep yok.</p>'
+            }
+          </div>`
+        }
       </div>
     `;
 
+    document.getElementById('adm-c-md').addEventListener('click', exportApprovedMarkdown);
     document.getElementById('adm-c-refresh').addEventListener('click', async () => {
       await loadServerQueues();
       render();
-      toast('Katkı kuyruğu yenilendi.');
+      toast('Katkı iş akışı yenilendi.');
+    });
+
+    body.querySelectorAll('[data-cview]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        contribView = btn.getAttribute('data-cview');
+        renderContributionsTab(body);
+      });
     });
 
     body.querySelectorAll('[data-cf]').forEach((btn) => {
@@ -527,12 +699,8 @@
         const noteEl = document.getElementById(`adm-cnote-${id}`);
         btn.disabled = true;
         try {
-          await apiJson(`/api/contributions/${id}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status, admin_note: noteEl ? noteEl.value : '' })
-          });
-          await loadServerQueues();
-          toast(status === 'approved' ? 'Katkı onaylandı!' : 'Katkı reddedildi.');
+          await updateContributionStatus(id, status, noteEl ? noteEl.value : '');
+          toast(`Talep güncellendi: ${status}`);
           render();
         } catch (err) {
           toast(err.message || 'İşlem başarısız.');
@@ -567,7 +735,7 @@
                 <article style="padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);">
                   <div class="adm-row" style="justify-content:space-between;margin-bottom:6px;">
                     <strong>${esc(a.user_name)} (${esc(a.user_email)})</strong>
-                    <span class="adm-badge ${a.status === 'approved' ? 'ok' : a.status === 'pending' ? 'warn' : ''}">${a.status === 'approved' ? 'Admin Onaylandı' : a.status === 'rejected' ? 'Reddedildi' : 'İnceleniyor'}</span>
+                    <span class="adm-badge ${a.status === 'approved' ? 'ok' : a.status === 'pending' ? 'warn' : 'no'}">${a.status === 'approved' ? 'Admin Onaylandı' : a.status === 'rejected' ? 'Reddedildi' : 'İnceleniyor'}</span>
                   </div>
                   <div style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">
                     Bölge: <strong>${esc(a.favorite_region || 'Belirtilmedi')}</strong> · ${esc(formatDate(a.created_at))}
@@ -657,7 +825,6 @@
 
       <div class="adm-card">
         <h3>Canlı AI Bağlantı &amp; Telemetri Testi</h3>
-        <p class="adm-card-lead">Aktif motoru (Netlify Proxy → BYOK Gemini → 81 İl Bilgi Grafiği) tek tıkla test edin.</p>
         <div class="adm-row">
           <button type="button" class="btn btn-ink" id="adm-ai-test">Bağlantıyı Test Et</button>
           <button type="button" class="btn" id="adm-ai-cache-clear">AI Önbelleğini Temizle</button>
@@ -691,9 +858,7 @@
     });
 
     document.getElementById('adm-ai-cache-clear').addEventListener('click', () => {
-      if (window.SEYYAH_AI && typeof window.SEYYAH_AI.clearCache === 'function') {
-        window.SEYYAH_AI.clearCache();
-      }
+      if (window.SEYYAH_AI && typeof window.SEYYAH_AI.clearCache === 'function') window.SEYYAH_AI.clearCache();
       toast('AI LRU önbelleği temizlendi.');
     });
 
@@ -727,13 +892,13 @@
     body.innerHTML = `
       <div class="adm-card">
         <h3>81 İl Ziyaret Yönetimi</h3>
-        <p class="adm-card-lead">Buradan yaptığınız değişiklikler ana sitedeki harita, bölge oranları ve pasaport ile anında senkronize olur.</p>
+        <p class="adm-card-lead">Değişiklikler ana sitedeki harita, bölge oranları ve pasaport ile anında senkronize olur.</p>
         <div class="adm-row">
           <input type="search" id="adm-prov-search" class="adm-input" placeholder="İl adı, plaka veya bölge ara…" value="${esc(provQuery)}">
           <button type="button" class="btn btn-sm ${provFilter === 'all' ? 'btn-ink' : ''}" data-pf="all">Tümü (${list.length})</button>
           <button type="button" class="btn btn-sm ${provFilter === 'visited' ? 'btn-ink' : ''}" data-pf="visited">Gezilen</button>
           <button type="button" class="btn btn-sm ${provFilter === 'pending' ? 'btn-ink' : ''}" data-pf="pending">Bekleyen</button>
-          <button type="button" class="btn btn-sm" id="adm-prov-export">JSON Dışa Aktar</button>
+          <button type="button" class="btn btn-sm" id="adm-prov-export">JSON İndir</button>
           <button type="button" class="btn btn-sm" id="adm-prov-reset">Sıfırla</button>
         </div>
         <div class="adm-prov-grid">
@@ -785,7 +950,7 @@
     });
 
     document.getElementById('adm-prov-export').addEventListener('click', () => {
-      downloadJson('dijital-seyyah-ziyaret-overrides.json', readJson(KEYS.visitOverrides, {}));
+      downloadFile('dijital-seyyah-ziyaret-overrides.json', JSON.stringify(readJson(KEYS.visitOverrides, {}), null, 2), 'application/json');
       toast('Ziyaret kayıtları indirildi.');
     });
 
@@ -800,24 +965,28 @@
     body.innerHTML = `
       <div class="adm-card">
         <h3>Sistem, Yedekleme &amp; Önbellek</h3>
-        <p class="adm-card-lead">Tarayıcıdaki tüm Dijital Seyyah kayıtlarını yedekleyebilir veya Service Worker önbelleğini temizleyebilirsiniz.</p>
+        <p class="adm-card-lead">Tarayıcıdaki yerel verileri, onaylanan topluluk katkılarını dışa aktarın veya Service Worker önbelleğini sıfırlayın.</p>
         <div class="adm-row">
-          <button type="button" class="btn btn-ink" id="adm-backup-all">Tüm Yerel Verileri Yedekle (JSON)</button>
+          <button type="button" class="btn btn-ink" id="adm-backup-all">Tam Yedek İndir (JSON)</button>
+          <button type="button" class="btn" id="adm-sys-md">Onaylanan Katkılar (.md)</button>
           <button type="button" class="btn" id="adm-sw-clear">Service Worker Önbelleğini Temizle</button>
         </div>
       </div>
     `;
 
     document.getElementById('adm-backup-all').addEventListener('click', () => {
-      downloadJson('dijital-seyyah-tam-yedek.json', {
+      const payload = {
         exportedAt: new Date().toISOString(),
         visitOverrides: readJson(KEYS.visitOverrides, {}),
         notes: readJson(KEYS.notes, {}),
         favs: readJson(KEYS.favs, []),
         geminiModel: getModel()
-      });
+      };
+      downloadFile('dijital-seyyah-tam-yedek.json', JSON.stringify(payload, null, 2), 'application/json');
       toast('Tam yedek indirildi (API anahtarı güvenliğiniz için hariç tutuldu).');
     });
+
+    document.getElementById('adm-sys-md').addEventListener('click', exportApprovedMarkdown);
 
     document.getElementById('adm-sw-clear').addEventListener('click', async () => {
       try {
@@ -833,20 +1002,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
-    initTheme();
-    const logoutBtn = document.getElementById('adm-logout-btn');
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', async () => {
-        isLocalUnlocked = false;
-        identityUser = null;
-        try {
-          sessionStorage.removeItem(SESSION_KEY);
-          localStorage.removeItem(SESSION_KEY);
-          await apiJson('/api/auth/logout', { method: 'POST', body: '{}' });
-        } catch (_) {}
-        toast('Oturum kapatıldı.');
-        render();
-      });
+    if (localStorage.getItem(KEYS.theme) === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
     }
     await refreshIdentitySession();
     if (identityUser && identityUser.isAdmin) {

@@ -4,64 +4,101 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Dijital Seyyah — Yönetim Paneli</title>
+  <title>Dijital Seyyah — Yönetim Merkezi (v83)</title>
   <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/anadolu-atlas.css?v=78">
   <style>
-    .adm-shell { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    /* Tabler-inspired Enterprise Sidebar + Sveltia Editorial Workflow Layout (v83) */
+    body { display: flex; min-height: 100vh; }
+    .adm-layout { display: flex; width: 100%; min-height: 100vh; }
+
+    /* Left Fixed Sidebar */
+    .adm-sidebar {
+      width: 256px; flex-shrink: 0; background: var(--paper-warm);
+      border-right: 1px solid var(--line); display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 45;
+    }
+    .adm-sb-brand {
+      display: flex; align-items: center; gap: 10px; padding: 18px 18px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .adm-sb-brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .adm-sb-brand strong { display: block; font-family: var(--serif); font-size: 1.08rem; line-height: 1.15; }
+    .adm-sb-brand span { display: block; font-size: 0.66rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+
+    .adm-sb-nav { padding: 14px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .adm-sb-group {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); padding: 12px 10px 5px;
+    }
+    .adm-sb-group:first-child { padding-top: 2px; }
+    .adm-sb-item {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 11px;
+      border-radius: 8px; border: 1px solid transparent; background: transparent;
+      color: var(--ink-soft); font-size: 0.83rem; font-weight: 600; cursor: pointer;
+      text-align: left; transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .adm-sb-item:hover { background: var(--surface); color: var(--ink); }
+    .adm-sb-item.active { background: var(--ink); color: var(--paper); }
+    .adm-sb-badge {
+      margin-left: auto; padding: 1px 7px; border-radius: 999px; font-size: 0.69rem; font-weight: 700;
+      background: var(--red); color: #fff;
+    }
+    .adm-sb-item.active .adm-sb-badge { background: var(--gold); color: #fff; }
+    .adm-sb-foot {
+      padding: 12px 14px; border-top: 1px solid var(--line); font-size: 0.72rem; color: var(--muted);
+    }
+
+    /* Main Content Column */
+    .adm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .adm-topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      padding: 14px 20px; background: var(--paper-warm); border-bottom: 1px solid var(--line);
-      position: sticky; top: 0; z-index: 40;
+      padding: 13px 24px; background: var(--surface); border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 35;
     }
-    .adm-brand { display: flex; align-items: center; gap: 10px; }
-    .adm-brand img { width: 32px; height: 32px; border-radius: 7px; }
-    .adm-brand h1 { font-family: var(--serif); font-size: 1.15rem; line-height: 1.15; }
-    .adm-brand span { display: block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .adm-topbar-left { display: flex; align-items: center; gap: 10px; }
+    .adm-topbar-title { font-family: var(--serif); font-size: 1.2rem; line-height: 1.2; }
     .adm-top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .adm-mobile-menu { display: none; }
+    .adm-shell { max-width: 1220px; width: 100%; margin: 0 auto; padding: 24px 24px 64px; }
 
     /* Login Gate */
     .adm-gate {
-      max-width: 420px; margin: 72px auto; padding: 28px;
-      background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px;
-      box-shadow: 0 18px 44px rgba(17, 19, 23, 0.12);
+      max-width: 430px; margin: 64px auto; padding: 30px;
+      background: var(--surface); border: 1px solid var(--line-strong); border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(17, 19, 23, 0.14);
     }
     .adm-gate-eyebrow { font-size: 0.69rem; font-weight: 700; letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
-    .adm-gate h2 { font-family: var(--serif); font-size: 1.5rem; margin-bottom: 6px; }
+    .adm-gate h2 { font-family: var(--serif); font-size: 1.55rem; margin-bottom: 6px; }
     .adm-gate p { font-size: 0.84rem; color: var(--muted); margin-bottom: 18px; }
     .adm-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
     .adm-field label { font-size: 0.76rem; font-weight: 600; color: var(--ink-soft); }
     .adm-input, .adm-select {
       height: 38px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line);
-      background: var(--paper); color: var(--ink); font-size: 0.85rem; width: 100%;
+      background: var(--paper); color: var(--ink); font-size: 0.84rem; width: 100%;
     }
     .adm-input:focus, .adm-select:focus { outline: none; border-color: var(--ink); }
     .adm-err { font-size: 0.78rem; color: var(--red); margin: 8px 0; min-height: 18px; }
 
-    /* Tabs & Cards */
-    .adm-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
-    .adm-tab {
-      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
-      background: transparent; color: var(--ink-soft); font-size: 0.81rem; font-weight: 600; cursor: pointer;
-    }
-    .adm-tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-
-    .adm-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    /* Tabler KPI Cards */
+    .adm-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
     .adm-kpi {
-      padding: 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line);
+      padding: 18px; border-radius: 11px; background: var(--surface); border: 1px solid var(--line);
     }
-    .adm-kpi span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .adm-kpi strong { display: block; font-family: var(--serif); font-size: 1.65rem; margin-top: 4px; color: var(--ink); }
-    .adm-kpi em { display: block; font-style: normal; font-size: 0.76rem; color: var(--ink-soft); margin-top: 2px; }
+    .adm-kpi span { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+    .adm-kpi strong { display: block; font-family: var(--serif); font-size: 1.75rem; margin-top: 4px; color: var(--ink); }
+    .adm-kpi em { display: block; font-style: normal; font-size: 0.76rem; color: var(--ink-soft); margin-top: 3px; }
+    .adm-kpi-bar { margin-top: 10px; height: 5px; border-radius: 999px; background: var(--paper-warm); overflow: hidden; }
+    .adm-kpi-bar i { display: block; height: 100%; background: var(--green); border-radius: 999px; }
 
     .adm-card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 11px;
-      padding: 20px; margin-bottom: 16px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+      padding: 20px; margin-bottom: 18px;
     }
-    .adm-card h3 { font-family: var(--serif); font-size: 1.18rem; margin-bottom: 6px; }
+    .adm-card h3 { font-family: var(--serif); font-size: 1.2rem; margin-bottom: 6px; }
     .adm-card-lead { font-size: 0.83rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
     .adm-note {
       padding: 12px 14px; border-radius: 9px; background: var(--paper-warm);
@@ -69,21 +106,44 @@
       margin-bottom: 14px;
     }
     .adm-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .adm-row .adm-input { flex: 1; min-width: 220px; }
+    .adm-row .adm-input { flex: 1; min-width: 200px; }
     .adm-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
-      border-radius: 999px; font-size: 0.73rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px;
+      border-radius: 999px; font-size: 0.72rem; font-weight: 700;
       background: var(--paper-warm); border: 1px solid var(--line); color: var(--ink-soft);
     }
-    .adm-badge.ok { color: var(--green); border-color: var(--green); }
-    .adm-badge.warn { color: var(--gold); border-color: var(--gold); }
+    .adm-badge.ok { color: var(--green); border-color: var(--green); background: rgba(63, 110, 92, 0.1); }
+    .adm-badge.plan { color: var(--blue); border-color: var(--blue); background: rgba(59, 92, 120, 0.1); }
+    .adm-badge.warn { color: var(--gold); border-color: var(--gold); background: rgba(155, 120, 50, 0.1); }
+    .adm-badge.no { color: var(--red); border-color: var(--red); background: rgba(184, 66, 50, 0.1); }
+
+    /* Sveltia Editorial Workflow 3-Column Kanban */
+    .adm-kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+    .adm-kb-col {
+      background: var(--paper-warm); border: 1px solid var(--line); border-radius: 11px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 260px;
+    }
+    .adm-kb-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 8px; border-bottom: 1px dashed var(--line);
+      font-size: 0.76rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .adm-kb-card {
+      padding: 12px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 7px; font-size: 0.81rem;
+    }
+    .adm-kb-meta { font-size: 0.71rem; color: var(--muted); }
+    .adm-kb-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+
+    /* Region Bars */
+    .adm-reg-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+    .adm-reg-row { padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--paper); }
+    .adm-reg-top { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; }
 
     .adm-log {
       margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--paper-warm);
       border: 1px solid var(--line); font-size: 0.81rem; line-height: 1.5; white-space: pre-wrap;
     }
-
-    /* Provinces Table */
     .adm-prov-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 12px;
     }
@@ -102,29 +162,25 @@
       opacity: 0; pointer-events: none; transform: translateY(8px); transition: all 0.2s ease;
     }
     .adm-toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .adm-kanban { grid-template-columns: 1fr; }
+      .adm-sidebar {
+        position: fixed; left: -270px; top: 0; bottom: 0; transition: left 0.2s ease;
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.24);
+      }
+      .adm-sidebar.is-open { left: 0; }
+      .adm-mobile-menu { display: inline-flex; }
+      .adm-shell { padding: 18px 14px 56px; }
+    }
   </style>
 </head>
 <body>
-  <header class="adm-topbar">
-    <div class="adm-brand">
-      <img src="../assets/logo.png" alt="Dijital Seyyah" onerror="this.src='../assets/logo.svg'">
-      <div>
-        <h1>Dijital Seyyah · Yönetim Merkezi</h1>
-        <span>Özel Yönetici Paneli · Ziyaretçilere Kapalı</span>
-      </div>
-    </div>
-    <div class="adm-top-actions">
-      <button type="button" class="btn btn-sm" id="adm-theme-btn">Tema</button>
-      <a href="../" class="btn btn-sm">← Canlı Siteye Dön</a>
-      <button type="button" class="btn btn-sm" id="adm-logout-btn" hidden>Çıkış Yap</button>
-    </div>
-  </header>
-
-  <main class="adm-shell" id="adm-app"></main>
+  <div class="adm-layout" id="adm-app"></div>
   <div class="adm-toast" id="adm-toast" role="status" aria-live="polite"></div>
 
   <script src="../web_data.js?v=75"></script>
   <script src="../js/ai-core.js?v=80"></script>
-  <script src="../js/atlas/atlas-admin-app.js?v=82"></script>
+  <script src="../js/atlas/atlas-admin-app.js?v=83"></script>
 </body>
 </html>

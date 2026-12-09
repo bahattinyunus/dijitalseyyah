@@ -3293,3 +3293,109 @@ g.is-current path {
   .btn-hdr-account { padding: 0 9px; }
   .comm-grid-2 { grid-template-columns: 1fr; }
 }
+
+
+/* ── 18. Fider-Style Voting Board, Avatar Badges & Archive Community Banner (v83) */
+
+.comm-avatar-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.comm-avatar-dot.is-initials,
+.comm-avatar-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.comm-board-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.comm-board-card {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  align-items: flex-start;
+}
+
+.comm-vote-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+  flex-shrink: 0;
+}
+
+.comm-vote-btn:hover { border-color: var(--ink); color: var(--ink); }
+.comm-vote-btn.is-voted {
+  border-color: var(--green);
+  background: rgba(63, 110, 92, 0.14);
+  color: var(--green);
+}
+
+.comm-vote-arrow { font-size: 0.65rem; line-height: 1; }
+.comm-vote-btn strong { font-size: 0.84rem; line-height: 1.2; margin-top: 2px; }
+.comm-board-content { flex: 1; min-width: 0; }
+.comm-badge.is-plan { background: rgba(59, 92, 120, 0.14); color: var(--blue); }
+
+.comm-archive-banner {
+  margin-top: 24px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-warm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.comm-archive-banner h3 {
+  font-family: var(--serif);
+  font-size: 1.22rem;
+  margin-bottom: 4px;
+}
+
+.comm-archive-banner p {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  max-width: 560px;
+}
+
+.comm-archive-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

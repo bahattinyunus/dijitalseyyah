@@ -393,7 +393,7 @@ def test_pwa_manifest_shortcuts_and_sw_sync(engine):
     assert "259+" in manifest["description"]
     assert len(manifest.get("shortcuts", [])) >= 4
     sw_text = (engine.repo_root / "sw.js").read_text(encoding="utf-8")
-    assert "dijital-seyyah-v82" in sw_text
+    assert "dijital-seyyah-v83" in sw_text
     assert "anadolu-atlas.css" in sw_text
     assert "anadolu-atlas-ext.css" in sw_text
     svg_path = engine.repo_root / "assets" / "svg-turkiye-haritasi.svg"
@@ -429,6 +429,7 @@ def test_pwa_manifest_shortcuts_and_sw_sync(engine):
     for fn_name in ["identity.mjs", "auth.mjs", "contributions.mjs", "admin-applications.mjs"]:
         assert (engine.repo_root / "netlify" / "functions" / fn_name).exists(), f"Eksik function: {fn_name}"
     assert (engine.repo_root / "netlify" / "database" / "migrations" / "0001_community.sql").exists()
+    assert (engine.repo_root / "netlify" / "database" / "migrations" / "0002_votes_workflow.sql").exists()
     assert (engine.repo_root / "package.json").exists()
     public_ai = (engine.repo_root / "js" / "atlas" / "atlas-seyyah-ai.js").read_text(encoding="utf-8")
     assert "atlas-ai-key-input" not in public_ai

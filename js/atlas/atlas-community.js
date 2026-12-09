@@ -1,10 +1,9 @@
 /* ==========================================================================
-   Dijital Seyyah — Topluluk Girişi, Açık Kaynak Katkı Talepleri & Admin Başvurusu (v82)
-   Powered by Netlify Identity (@netlify/identity) & Netlify Database (@netlify/database).
-   - Visitor-friendly Login / Signup / OAuth (Google, GitHub when enabled)
-   - Authenticated Add / Edit Contribution Requests for all 81 provinces
-   - Authenticated Admin / Editor Application form & live status tracker
-   - City Dossier quick "Katkı / Düzenleme Öner" button
+   Dijital Seyyah — Topluluk Girişi, Açık Kaynak Katkı Panosu & Admin Başvurusu (v83)
+   Synthesized from:
+     - getfider/fider (community contribution board, upvoting, status lifecycle)
+     - sveltia/sveltia-cms (editorial workflow: pending -> planned -> approved)
+     - Netlify Identity + Netlify Postgres (@netlify/identity, @netlify/database)
    ========================================================================== */
 (function () {
   'use strict';
@@ -40,8 +39,15 @@
       .replace(/'/g, '&#39;');
   }
 
+  function initials(name) {
+    const parts = String(name || 'S').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return (parts[0] || 'S').slice(0, 2).toUpperCase();
+  }
+
   function statusBadge(status) {
-    if (status === 'approved') return '<span class="comm-badge is-ok">Onaylandı</span>';
+    if (status === 'approved') return '<span class="comm-badge is-ok">Yayında</span>';
+    if (status === 'planned') return '<span class="comm-badge is-plan">Planlandı</span>';
     if (status === 'rejected') return '<span class="comm-badge is-no">Reddedildi</span>';
     return '<span class="comm-badge is-wait">İnceleniyor</span>';
   }
@@ -77,14 +83,15 @@
     let identityMod = null;
     let oauthProviders = [];
     let isOpen = false;
-    let activeTab = 'contrib'; // 'contrib' | 'list' | 'apply' | 'auth'
-    let authMode = 'login'; // 'login' | 'signup'
+    let activeTab = 'board'; // 'board' | 'contrib' | 'mine' | 'apply' | 'auth'
+    let boardSort = 'top'; // 'top' | 'newest'
+    let authMode = 'login';
     let preselectedProvinceKey = '';
     let myContribs = [];
-    let approvedContribs = [];
+    let boardContribs = [];
     let myApps = [];
 
-    // 1. Header Account / Contribute Button
+    // 1. Header Account / Contribute Pill
     const headerActions = document.querySelector('.header-actions');
     let hdrBtn = document.getElementById('btn-header-account');
     if (headerActions && !hdrBtn) {
@@ -94,9 +101,11 @@
       hdrBtn.className = 'btn-hdr-account';
       hdrBtn.title = 'Giriş Yap veya Katkı Gönder';
       hdrBtn.innerHTML =
-        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
+        '<span class="comm-avatar-dot" id="btn-header-avatar" aria-hidden="true">' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
+        '</span>' +
         '<span id="btn-header-account-label">Giriş / Katkı</span>';
-      hdrBtn.addEventListener('click', () => openModal(currentUser ? 'contrib' : 'auth'));
+      hdrBtn.addEventListener('click', () => openModal(currentUser ? 'board' : 'auth'));
       const aiBtn = document.getElementById('btn-header-ai');
       if (aiBtn && aiBtn.nextSibling) {
         headerActions.insertBefore(hdrBtn, aiBtn.nextSibling);
@@ -105,7 +114,31 @@
       }
     }
 
-    // 2. Modal DOM
+    // 2. Subtle Open-Source Community Callout in Fasıl VI (#analytics)
+    const analyticsSec = document.getElementById('analytics');
+    if (analyticsSec && !document.getElementById('comm-archive-banner')) {
+      const banner = document.createElement('div');
+      banner.id = 'comm-archive-banner';
+      banner.className = 'comm-archive-banner';
+      banner.innerHTML = `
+        <div>
+          <span class="comm-eyebrow">AÇIK KAYNAK TOPLULUK · 81 İL ARŞİVİ</span>
+          <h3>Anadolu Seyahatnamesi’ne Katkıda Bulunun</h3>
+          <p>Üye olarak 81 il için yeni yer, lezzet, kütüphane veya düzeltme talebi gönderin, topluluk önerilerini oylayın ya da editör ekibine başvurun.</p>
+        </div>
+        <div class="comm-archive-actions">
+          <button type="button" class="btn btn-ink" id="btn-banner-contrib">Katkı / Düzenleme Öner</button>
+          <button type="button" class="btn" id="btn-banner-board">Topluluk Panosu</button>
+          <button type="button" class="btn" id="btn-banner-apply">Editör / Admin Başvurusu</button>
+        </div>
+      `;
+      analyticsSec.appendChild(banner);
+      document.getElementById('btn-banner-contrib').addEventListener('click', () => openModal(currentUser ? 'contrib' : 'auth'));
+      document.getElementById('btn-banner-board').addEventListener('click', () => openModal('board'));
+      document.getElementById('btn-banner-apply').addEventListener('click', () => openModal(currentUser ? 'apply' : 'auth'));
+    }
+
+    // 3. Modal DOM
     const backdrop = document.createElement('div');
     backdrop.id = 'comm-backdrop';
     backdrop.className = 'comm-backdrop';
@@ -127,14 +160,20 @@
 
     function updateHeaderButton() {
       const lbl = document.getElementById('btn-header-account-label');
-      if (!lbl || !hdrBtn) return;
+      const av = document.getElementById('btn-header-avatar');
+      if (!lbl || !hdrBtn || !av) return;
       if (currentUser) {
         const shortName = String(currentUser.name || currentUser.email || 'Üye').split(' ')[0].slice(0, 14);
         lbl.textContent = shortName;
+        av.textContent = initials(currentUser.name || currentUser.email);
+        av.classList.add('is-initials');
         hdrBtn.classList.add('is-signed-in');
-        hdrBtn.title = `${currentUser.name} — Katkı Gönder & Profil`;
+        hdrBtn.title = `${currentUser.name} — Katkı Panosu & Profil`;
       } else {
         lbl.textContent = 'Giriş / Katkı';
+        av.classList.remove('is-initials');
+        av.innerHTML =
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
         hdrBtn.classList.remove('is-signed-in');
         hdrBtn.title = 'Giriş Yap veya Katkı Gönder';
       }
@@ -176,10 +215,10 @@
 
     async function loadCommunityData() {
       try {
-        const pub = await apiJson('/api/contributions', { method: 'GET' });
-        approvedContribs = Array.isArray(pub.items) ? pub.items : [];
+        const pub = await apiJson(`/api/contributions?sort=${encodeURIComponent(boardSort)}`, { method: 'GET' });
+        boardContribs = Array.isArray(pub.items) ? pub.items : [];
       } catch (_) {
-        approvedContribs = [];
+        boardContribs = [];
       }
 
       if (currentUser) {
@@ -203,15 +242,15 @@
 
     function openModal(tab, provinceKey) {
       if (provinceKey) preselectedProvinceKey = provinceKey;
-      activeTab = tab || (currentUser ? 'contrib' : 'auth');
-      if (!currentUser && (activeTab === 'contrib' || activeTab === 'apply')) {
+      activeTab = tab || (currentUser ? 'board' : 'auth');
+      if (!currentUser && (activeTab === 'contrib' || activeTab === 'mine' || activeTab === 'apply')) {
         activeTab = 'auth';
       }
       isOpen = true;
       backdrop.classList.add('open');
       renderModal();
       loadCommunityData().then(() => {
-        if (isOpen && (activeTab === 'list' || activeTab === 'apply')) {
+        if (isOpen && (activeTab === 'board' || activeTab === 'mine' || activeTab === 'apply')) {
           renderModal();
         }
       });
@@ -220,6 +259,23 @@
     function closeModal() {
       isOpen = false;
       backdrop.classList.remove('open');
+    }
+
+    async function toggleVote(id) {
+      if (!currentUser) {
+        activeTab = 'auth';
+        renderModal();
+        return;
+      }
+      try {
+        const res = await apiJson(`/api/contributions/${id}/vote`, { method: 'POST', body: '{}' });
+        const item = boardContribs.find((c) => Number(c.id) === Number(id));
+        if (item) {
+          item.votes_count = res.votes_count;
+          item.user_voted = res.voted;
+        }
+        renderModal();
+      } catch (_) {}
     }
 
     function renderModal() {
@@ -231,6 +287,7 @@
         ? `
           <div class="comm-user-bar">
             <div class="comm-user-info">
+              <span class="comm-avatar-badge">${esc(initials(currentUser.name || currentUser.email))}</span>
               <strong>${esc(currentUser.name)}</strong>
               <span>${esc(currentUser.email)}</span>
               <span class="comm-role-tag ${currentUser.isAdmin ? 'is-admin' : ''}">${currentUser.isAdmin ? 'Yönetici' : 'Üye'}</span>
@@ -246,15 +303,16 @@
       const tabsHtml = currentUser
         ? `
           <nav class="comm-tabs" role="tablist">
-            <button type="button" class="comm-tab ${activeTab === 'contrib' ? 'active' : ''}" data-comm-tab="contrib">Katkı / Düzenleme Öner</button>
-            <button type="button" class="comm-tab ${activeTab === 'list' ? 'active' : ''}" data-comm-tab="list">Taleplerim (${myContribs.length})</button>
+            <button type="button" class="comm-tab ${activeTab === 'board' ? 'active' : ''}" data-comm-tab="board">Topluluk Panosu (${boardContribs.length})</button>
+            <button type="button" class="comm-tab ${activeTab === 'contrib' ? 'active' : ''}" data-comm-tab="contrib">+ Katkı Öner</button>
+            <button type="button" class="comm-tab ${activeTab === 'mine' ? 'active' : ''}" data-comm-tab="mine">Taleplerim (${myContribs.length})</button>
             <button type="button" class="comm-tab ${activeTab === 'apply' ? 'active' : ''}" data-comm-tab="apply">Admin Başvurusu</button>
           </nav>
         `
         : `
           <nav class="comm-tabs" role="tablist">
             <button type="button" class="comm-tab ${activeTab === 'auth' ? 'active' : ''}" data-comm-tab="auth">Giriş / Kayıt</button>
-            <button type="button" class="comm-tab ${activeTab === 'list' ? 'active' : ''}" data-comm-tab="list">Onaylanan Katkılar (${approvedContribs.length})</button>
+            <button type="button" class="comm-tab ${activeTab === 'board' ? 'active' : ''}" data-comm-tab="board">Topluluk Panosu (${boardContribs.length})</button>
           </nav>
         `;
 
@@ -275,9 +333,7 @@
       const logoutBtn = document.getElementById('comm-logout-btn');
       if (logoutBtn) {
         logoutBtn.addEventListener('click', async () => {
-          try {
-            await apiJson('/api/auth/logout', { method: 'POST', body: '{}' });
-          } catch (_) {}
+          try { await apiJson('/api/auth/logout', { method: 'POST', body: '{}' }); } catch (_) {}
           currentUser = null;
           myContribs = [];
           myApps = [];
@@ -291,22 +347,77 @@
         btn.addEventListener('click', () => {
           activeTab = btn.getAttribute('data-comm-tab');
           renderModal();
-          if (activeTab === 'list' || activeTab === 'apply') {
+          if (activeTab === 'board' || activeTab === 'mine' || activeTab === 'apply') {
             loadCommunityData().then(() => { if (isOpen) renderModal(); });
           }
         });
       });
 
       const body = document.getElementById('comm-body');
-      if (activeTab === 'auth' || (!currentUser && activeTab !== 'list')) {
+      if (activeTab === 'auth' || (!currentUser && activeTab !== 'board')) {
         renderAuthTab(body);
+      } else if (activeTab === 'board') {
+        renderBoardTab(body);
       } else if (activeTab === 'contrib') {
         renderContribTab(body, provinces);
-      } else if (activeTab === 'list') {
-        renderListTab(body);
+      } else if (activeTab === 'mine') {
+        renderMineTab(body);
       } else if (activeTab === 'apply') {
         renderApplyTab(body);
       }
+    }
+
+    function renderBoardTab(body) {
+      body.innerHTML = `
+        <div class="comm-board-bar">
+          <div class="comm-subtabs" style="margin:0;">
+            <button type="button" class="btn btn-sm ${boardSort === 'top' ? 'btn-ink' : ''}" data-bsort="top">En Çok Oy Alanlar</button>
+            <button type="button" class="btn btn-sm ${boardSort === 'newest' ? 'btn-ink' : ''}" data-bsort="newest">En Yeniler</button>
+          </div>
+          <button type="button" class="btn btn-sm btn-ink" id="comm-board-new">+ Yeni Katkı Öner</button>
+        </div>
+        <div class="comm-cards">
+          ${
+            boardContribs.length
+              ? boardContribs
+                  .map(
+                    (c) => `
+                  <article class="comm-board-card">
+                    <button type="button" class="comm-vote-btn ${c.user_voted ? 'is-voted' : ''}" data-vote-id="${c.id}" title="Desteklemek için oy ver">
+                      <span class="comm-vote-arrow">▲</span>
+                      <strong>${Number(c.votes_count) || 0}</strong>
+                    </button>
+                    <div class="comm-board-content">
+                      <div class="comm-item-top">
+                        <strong>${esc(c.title)}</strong>
+                        ${statusBadge(c.status)}
+                      </div>
+                      <div class="comm-item-meta">${esc(c.province_name)} · ${esc(TYPE_LABELS[c.request_type] || c.request_type)} · ${esc(c.user_name)} · ${esc(formatDate(c.created_at))}</div>
+                      <p>${esc(c.details)}</p>
+                    </div>
+                  </article>`
+                  )
+                  .join('')
+              : '<p class="comm-empty">Henüz topluluk panosunda yayınlanmış katkı yok. İlk öneriyi siz gönderebilirsiniz!</p>'
+          }
+        </div>
+      `;
+
+      body.querySelectorAll('[data-bsort]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          boardSort = btn.getAttribute('data-bsort');
+          loadCommunityData().then(() => { if (isOpen) renderModal(); });
+        });
+      });
+
+      document.getElementById('comm-board-new').addEventListener('click', () => {
+        activeTab = currentUser ? 'contrib' : 'auth';
+        renderModal();
+      });
+
+      body.querySelectorAll('[data-vote-id]').forEach((btn) => {
+        btn.addEventListener('click', () => toggleVote(btn.getAttribute('data-vote-id')));
+      });
     }
 
     function renderAuthTab(body) {
@@ -326,7 +437,7 @@
 
       body.innerHTML = `
         <p class="comm-lead">
-          Üye olarak 81 il için yeni yer, lezzet, kütüphane veya düzeltme talebi gönderebilir; editör/yönetici ekibine başvurabilirsiniz.
+          Üye olarak 81 il için yeni yer, lezzet, kütüphane veya düzeltme talebi gönderebilir, topluluk önerilerini oylayabilir ve editör ekibine başvurabilirsiniz.
         </p>
         ${oauthHtml}
         <div class="comm-subtabs">
@@ -386,9 +497,7 @@
           email: document.getElementById('comm-email').value,
           password: document.getElementById('comm-pass').value
         };
-        if (authMode === 'signup') {
-          payload.name = document.getElementById('comm-name').value;
-        }
+        if (authMode === 'signup') payload.name = document.getElementById('comm-name').value;
 
         try {
           const endpoint = authMode === 'signup' ? '/api/auth/signup' : '/api/auth/login';
@@ -417,7 +526,7 @@
       const selectedKey = preselectedProvinceKey || (provinces[0] && provinces[0].key) || '';
       body.innerHTML = `
         <p class="comm-lead">
-          Açık kaynak ruhuyla 81 il arşivine katkıda bulunun. Gönderdiğiniz talepler yönetici onayından sonra yayına alınır.
+          Açık kaynak ruhuyla 81 il arşivine katkıda bulunun. Gönderdiğiniz talepler editör onayından geçtikten sonra topluluk panosunda ve arşivde yayınlanır.
         </p>
         <form id="comm-contrib-form" class="comm-form">
           <div class="comm-grid-2">
@@ -467,20 +576,21 @@
         const provSel = document.getElementById('comm-c-prov');
         const opt = provSel.options[provSel.selectedIndex];
 
-        const payload = {
-          request_type: document.getElementById('comm-c-type').value,
-          province_key: provSel.value,
-          province_name: opt ? opt.getAttribute('data-pname') : provSel.value,
-          title: document.getElementById('comm-c-title').value,
-          details: document.getElementById('comm-c-details').value,
-          source_url: document.getElementById('comm-c-url').value
-        };
-
         try {
-          await apiJson('/api/contributions', { method: 'POST', body: JSON.stringify(payload) });
+          await apiJson('/api/contributions', {
+            method: 'POST',
+            body: JSON.stringify({
+              request_type: document.getElementById('comm-c-type').value,
+              province_key: provSel.value,
+              province_name: opt ? opt.getAttribute('data-pname') : provSel.value,
+              title: document.getElementById('comm-c-title').value,
+              details: document.getElementById('comm-c-details').value,
+              source_url: document.getElementById('comm-c-url').value
+            })
+          });
           await loadCommunityData();
           msgEl.className = 'comm-msg is-ok';
-          msgEl.textContent = 'Talebiniz alındı! Yönetici incelemesinden sonra durumu "Taleplerim" sekmesinde güncellenecektir.';
+          msgEl.textContent = 'Talebiniz alındı! Durumunu "Taleplerim" sekmesinden canlı takip edebilirsiniz.';
           document.getElementById('comm-c-title').value = '';
           document.getElementById('comm-c-details').value = '';
           document.getElementById('comm-c-url').value = '';
@@ -493,53 +603,28 @@
       });
     }
 
-    function renderListTab(body) {
-      const mineHtml = currentUser
-        ? `
-          <h4 class="comm-sec-title">Gönderdiğim Talepler (${myContribs.length})</h4>
-          ${
-            myContribs.length
-              ? `<div class="comm-cards">${myContribs
-                  .map(
-                    (c) => `
-                  <article class="comm-item">
-                    <div class="comm-item-top">
-                      <strong>${esc(c.title)}</strong>
-                      ${statusBadge(c.status)}
-                    </div>
-                    <div class="comm-item-meta">${esc(c.province_name)} · ${esc(TYPE_LABELS[c.request_type] || c.request_type)} · ${esc(formatDate(c.created_at))}</div>
-                    <p>${esc(c.details)}</p>
-                    ${c.admin_note ? `<div class="comm-admin-note"><strong>Yönetici Notu:</strong> ${esc(c.admin_note)}</div>` : ''}
-                  </article>`
-                  )
-                  .join('')}</div>`
-              : '<p class="comm-empty">Henüz bir ekleme veya düzenleme talebi göndermediniz.</p>'
-          }
-        `
-        : '';
-
-      const pubHtml = `
-        <h4 class="comm-sec-title" style="margin-top:${currentUser ? '18px' : '0'};">Onaylanan Topluluk Katkıları (${approvedContribs.length})</h4>
+    function renderMineTab(body) {
+      body.innerHTML = `
+        <h4 class="comm-sec-title">Gönderdiğim Talepler (${myContribs.length})</h4>
         ${
-          approvedContribs.length
-            ? `<div class="comm-cards">${approvedContribs
+          myContribs.length
+            ? `<div class="comm-cards">${myContribs
                 .map(
                   (c) => `
                 <article class="comm-item">
                   <div class="comm-item-top">
                     <strong>${esc(c.title)}</strong>
-                    <span class="comm-badge is-ok">${esc(c.province_name)}</span>
+                    ${statusBadge(c.status)}
                   </div>
-                  <div class="comm-item-meta">${esc(c.user_name)} · ${esc(TYPE_LABELS[c.request_type] || c.request_type)} · ${esc(formatDate(c.created_at))}</div>
+                  <div class="comm-item-meta">${esc(c.province_name)} · ${esc(TYPE_LABELS[c.request_type] || c.request_type)} · ▲ ${Number(c.votes_count) || 0} oy · ${esc(formatDate(c.created_at))}</div>
                   <p>${esc(c.details)}</p>
+                  ${c.admin_note ? `<div class="comm-admin-note"><strong>Editör Notu:</strong> ${esc(c.admin_note)}</div>` : ''}
                 </article>`
                 )
                 .join('')}</div>`
-            : '<p class="comm-empty">Henüz onaylanmış topluluk katkısı bulunmuyor. İlk katkıyı siz gönderebilirsiniz!</p>'
+            : '<p class="comm-empty">Henüz bir ekleme veya düzenleme talebi göndermediniz.</p>'
         }
       `;
-
-      body.innerHTML = mineHtml + pubHtml;
     }
 
     function renderApplyTab(body) {
@@ -547,7 +632,7 @@
         body.innerHTML = `
           <div class="comm-admin-box">
             <h4>Yönetici Yetkiniz Aktif</h4>
-            <p>Zaten Dijital Seyyah yönetici ekibindesiniz. Gelen katkı taleplerini ve yeni admin başvurularını Yönetim Panelinden inceleyebilirsiniz.</p>
+            <p>Dijital Seyyah editör/yönetici ekibindesiniz. Gelen katkı taleplerini ve yeni admin başvurularını Yönetim Panelinden inceleyebilirsiniz.</p>
             <a href="admin/" class="btn btn-ink">Yönetim Panelini Aç ↗</a>
           </div>
         `;
