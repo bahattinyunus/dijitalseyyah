@@ -1444,7 +1444,11 @@ class SeyyahEngine:
         # web_data.js
         js_path = self.repo_root / "web_data.js"
         with open(js_path, "w", encoding="utf-8") as f:
-            f.write(f"// Otomatik Üretilen Dijital Seyyah Veri Modülü\nconst TRAVEL_DATA = {json.dumps(export_data, ensure_ascii=False, indent=2)};\n")
+            f.write(
+                f"// Otomatik Üretilen Dijital Seyyah Veri Modülü\n"
+                f"const TRAVEL_DATA = {json.dumps(export_data, ensure_ascii=False, indent=2)};\n"
+                f"if (typeof window !== 'undefined') {{ window.TRAVEL_DATA = TRAVEL_DATA; }}\n"
+            )
 
         return json_path, js_path
 

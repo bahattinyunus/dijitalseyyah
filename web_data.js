@@ -4510,3 +4510,4 @@ const TRAVEL_DATA = {
     }
   }
 };
+if (typeof window !== 'undefined') { window.TRAVEL_DATA = TRAVEL_DATA; }

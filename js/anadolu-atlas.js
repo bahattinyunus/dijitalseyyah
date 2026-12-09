@@ -109,7 +109,10 @@
   };
 
   function initData() {
-    const raw = window.TRAVEL_DATA || {};
+    const raw = (typeof TRAVEL_DATA !== 'undefined' ? TRAVEL_DATA : window.TRAVEL_DATA) || {};
+    if (typeof window !== 'undefined' && !window.TRAVEL_DATA && raw.provinces) {
+      window.TRAVEL_DATA = raw;
+    }
     state.provinces = raw.provinces || {};
     state.stats = raw.stats || {};
     state.list = Object.entries(state.provinces)
