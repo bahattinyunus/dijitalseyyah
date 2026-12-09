@@ -2,11 +2,129 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <title>Dijital Seyyah — Admin Paneli</title>
-  <meta http-equiv="refresh" content="0; url=../#admin">
-  <script>window.location.replace('../#admin');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dijital Seyyah — Yönetim Paneli</title>
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/anadolu-atlas.css?v=78">
+  <style>
+    .adm-shell { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .adm-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 14px 20px; background: var(--paper-warm); border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 40;
+    }
+    .adm-brand { display: flex; align-items: center; gap: 10px; }
+    .adm-brand img { width: 32px; height: 32px; border-radius: 7px; }
+    .adm-brand h1 { font-family: var(--serif); font-size: 1.15rem; line-height: 1.15; }
+    .adm-brand span { display: block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .adm-top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Login Gate */
+    .adm-gate {
+      max-width: 420px; margin: 72px auto; padding: 28px;
+      background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px;
+      box-shadow: 0 18px 44px rgba(17, 19, 23, 0.12);
+    }
+    .adm-gate-eyebrow { font-size: 0.69rem; font-weight: 700; letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
+    .adm-gate h2 { font-family: var(--serif); font-size: 1.5rem; margin-bottom: 6px; }
+    .adm-gate p { font-size: 0.84rem; color: var(--muted); margin-bottom: 18px; }
+    .adm-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .adm-field label { font-size: 0.76rem; font-weight: 600; color: var(--ink-soft); }
+    .adm-input, .adm-select {
+      height: 38px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--paper); color: var(--ink); font-size: 0.85rem; width: 100%;
+    }
+    .adm-input:focus, .adm-select:focus { outline: none; border-color: var(--ink); }
+    .adm-err { font-size: 0.78rem; color: var(--red); margin: 8px 0; min-height: 18px; }
+
+    /* Tabs & Cards */
+    .adm-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+    .adm-tab {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
+      background: transparent; color: var(--ink-soft); font-size: 0.81rem; font-weight: 600; cursor: pointer;
+    }
+    .adm-tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+    .adm-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .adm-kpi {
+      padding: 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line);
+    }
+    .adm-kpi span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .adm-kpi strong { display: block; font-family: var(--serif); font-size: 1.65rem; margin-top: 4px; color: var(--ink); }
+    .adm-kpi em { display: block; font-style: normal; font-size: 0.76rem; color: var(--ink-soft); margin-top: 2px; }
+
+    .adm-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 11px;
+      padding: 20px; margin-bottom: 16px;
+    }
+    .adm-card h3 { font-family: var(--serif); font-size: 1.18rem; margin-bottom: 6px; }
+    .adm-card-lead { font-size: 0.83rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+    .adm-note {
+      padding: 12px 14px; border-radius: 9px; background: var(--paper-warm);
+      border-left: 3px solid var(--gold); font-size: 0.81rem; line-height: 1.55; color: var(--ink-soft);
+      margin-bottom: 14px;
+    }
+    .adm-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .adm-row .adm-input { flex: 1; min-width: 220px; }
+    .adm-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; font-size: 0.73rem; font-weight: 600;
+      background: var(--paper-warm); border: 1px solid var(--line); color: var(--ink-soft);
+    }
+    .adm-badge.ok { color: var(--green); border-color: var(--green); }
+    .adm-badge.warn { color: var(--gold); border-color: var(--gold); }
+
+    .adm-log {
+      margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--paper-warm);
+      border: 1px solid var(--line); font-size: 0.81rem; line-height: 1.5; white-space: pre-wrap;
+    }
+
+    /* Provinces Table */
+    .adm-prov-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 12px;
+    }
+    .adm-prov-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper);
+      font-size: 0.82rem;
+    }
+    .adm-prov-item.is-visited { border-color: var(--green); background: rgba(63, 110, 92, 0.08); }
+    .adm-prov-item small { color: var(--muted); display: block; font-size: 0.7rem; }
+
+    .adm-toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 99;
+      padding: 10px 16px; border-radius: 9px; background: var(--ink); color: var(--paper);
+      font-size: 0.82rem; font-weight: 600; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      opacity: 0; pointer-events: none; transform: translateY(8px); transition: all 0.2s ease;
+    }
+    .adm-toast.show { opacity: 1; transform: translateY(0); }
+  </style>
 </head>
-<body style="background:#0a0f1d;color:#f8fafc;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;">
-  <p>Admin paneline yönlendiriliyorsunuz... <a href="../#admin" style="color:#00f2fe;">Tıklayın</a></p>
+<body>
+  <header class="adm-topbar">
+    <div class="adm-brand">
+      <img src="../assets/logo.png" alt="Dijital Seyyah" onerror="this.src='../assets/logo.svg'">
+      <div>
+        <h1>Dijital Seyyah · Yönetim Merkezi</h1>
+        <span>Özel Yönetici Paneli · Ziyaretçilere Kapalı</span>
+      </div>
+    </div>
+    <div class="adm-top-actions">
+      <button type="button" class="btn btn-sm" id="adm-theme-btn">Tema</button>
+      <a href="../" class="btn btn-sm">← Canlı Siteye Dön</a>
+      <button type="button" class="btn btn-sm" id="adm-logout-btn" hidden>Çıkış Yap</button>
+    </div>
+  </header>
+
+  <main class="adm-shell" id="adm-app"></main>
+  <div class="adm-toast" id="adm-toast" role="status" aria-live="polite"></div>
+
+  <script src="../web_data.js?v=75"></script>
+  <script src="../js/ai-core.js?v=80"></script>
+  <script src="../js/atlas/atlas-admin-app.js?v=81"></script>
 </body>
 </html>

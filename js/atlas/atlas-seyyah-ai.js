@@ -1,20 +1,12 @@
 /* ==========================================================================
-   Dijital Seyyah — Seyyah AI · Anadolu Rehberi & Tefekkür Asistanı (v80)
-   Archival Editorial AI Copilot integrated with window.SEYYAH_AI (js/ai-core.js)
-   and Netlify Serverless Proxy (/.netlify/functions/seyyah-ai).
-   Supports:
-     - Automatic Netlify Gemini Proxy (zero-config on Netlify)
-     - Optional BYOK Gemini API key (write-only storage, multi-model failover, SSE)
-     - Instant Offline 81-Province Knowledge Graph fallback (works everywhere)
-     - Chapter-aware & City-Dossier-aware context chips
-     - Clickable province chips in AI replies -> opens Editorial City Dossier
+   Dijital Seyyah — Seyyah AI · Anadolu Rehberi & Tefekkür Asistanı (v81)
+   Clean, visitor-facing Archival Editorial AI Copilot.
+   All technical/API/model settings live strictly in the Admin Panel (/admin/).
    ========================================================================== */
 (function () {
   'use strict';
 
   const KEY_STORAGE = 'dijital_seyyah_gemini_api_key';
-  const MODEL_STORAGE = 'dijital_seyyah_gemini_model';
-  const DEFAULT_MODEL = 'gemini-flash-lite-latest';
 
   const MODES = [
     {
@@ -41,13 +33,6 @@
       systemAddendum:
         'Üslup: 2-Opt sefer mühendisi gibi düşün; gezilmemiş illeri, özellikle Mezopotamya (0/9 Güneydoğu) hedefini ve yakın komşu koridorlarını mesafe bilinciyle öner.'
     }
-  ];
-
-  const MODEL_OPTIONS = [
-    { value: 'gemini-flash-lite-latest', label: 'Gemini Flash Lite (Önerilen)' },
-    { value: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite' },
-    { value: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
-    { value: 'gemini-flash-latest', label: 'Gemini Flash Latest' }
   ];
 
   function esc(str) {
@@ -78,17 +63,6 @@
     }
   }
 
-  function getStoredModel() {
-    try {
-      if (window.SEYYAH_AI && typeof window.SEYYAH_AI.getModel === 'function') {
-        return window.SEYYAH_AI.getModel();
-      }
-      return (localStorage.getItem(MODEL_STORAGE) || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
-    } catch (_) {
-      return DEFAULT_MODEL;
-    }
-  }
-
   function renderReplyHtml(rawText) {
     if (window.SEYYAH_AI && typeof window.SEYYAH_AI.renderMarkdown === 'function') {
       return window.SEYYAH_AI.renderMarkdown(rawText, esc);
@@ -99,19 +73,29 @@
       .replace(/\r?\n/g, '<br>');
   }
 
+  function openAdminPortal() {
+    window.location.href = 'admin/';
+  }
+
   function init(api) {
     if (!api || document.getElementById('atlas-ai-root')) return;
 
+    // Silent #admin redirect so /#admin and /admin/ both open the Admin Panel
+    function checkAdminHash() {
+      if (window.location.hash === '#admin') {
+        openAdminPortal();
+      }
+    }
+    window.addEventListener('hashchange', checkAdminHash);
+    checkAdminHash();
+
     let isOpen = false;
-    let isSettingsOpen = false;
     let isLoading = false;
     let activeMode = 'guide';
     let activeCityKey = null;
-    let lastSourceLabel = hasStoredKey() ? getStoredModel() : '81 İl Bilgi Grafiği · Gemini Hazır';
     let messages = [];
     let msgCounter = 0;
 
-    // Build adapter context compatible with window.SEYYAH_AI helpers
     function buildAiCtx() {
       return {
         data: {
@@ -203,9 +187,7 @@
       ];
     }
 
-    // -----------------------------------------------------------------------
-    // 1. Inject Header Quick Button
-    // -----------------------------------------------------------------------
+    // 1. Header Quick Button
     const headerActions = document.querySelector('.header-actions');
     if (headerActions && !document.getElementById('btn-header-ai')) {
       const hdrBtn = document.createElement('button');
@@ -222,9 +204,7 @@
       headerActions.insertBefore(hdrBtn, headerActions.firstChild);
     }
 
-    // -----------------------------------------------------------------------
-    // 2. Build Floating Trigger + Archival Drawer DOM
-    // -----------------------------------------------------------------------
+    // 2. Floating Trigger + Clean Visitor Drawer (zero admin/technical UI)
     const root = document.createElement('div');
     root.id = 'atlas-ai-root';
     root.className = 'atlas-ai-root';
@@ -240,16 +220,13 @@
         <header class="atlas-ai-head">
           <div class="atlas-ai-head-info">
             <div class="atlas-ai-title">
-              <span class="atlas-ai-dot" id="atlas-ai-dot"></span>
+              <span class="atlas-ai-dot is-live" id="atlas-ai-dot"></span>
               <strong>Seyyah AI</strong>
               <span class="atlas-ai-sub">Anadolu Rehberi</span>
             </div>
-            <div class="atlas-ai-status" id="atlas-ai-status">${esc(lastSourceLabel)}</div>
+            <div class="atlas-ai-status" id="atlas-ai-status">81 İl · Seyahat &amp; Tefekkür Rehberi</div>
           </div>
           <div class="atlas-ai-head-actions">
-            <button type="button" class="atlas-ai-icon-btn" id="atlas-ai-settings-btn" title="Gemini API &amp; Model Ayarları" aria-label="AI Ayarları">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            </button>
             <button type="button" class="atlas-ai-icon-btn" id="atlas-ai-clear-btn" title="Sohbeti Temizle" aria-label="Sohbeti Temizle">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
             </button>
@@ -258,23 +235,6 @@
             </button>
           </div>
         </header>
-
-        <div class="atlas-ai-settings" id="atlas-ai-settings" hidden>
-          <p class="atlas-ai-settings-note">
-            Netlify üzerinde otomatik <strong>Gemini AI</strong> çalışır. Statik yayında yerleşik <strong>81 İl Bilgi Grafiği</strong> anında yanıt verir; dilerseniz kendi ücretsiz Gemini API anahtarınızı yalnızca tarayıcınızda saklayabilirsiniz.
-          </p>
-          <div class="atlas-ai-key-row">
-            <input type="password" id="atlas-ai-key-input" class="atlas-ai-input" placeholder="Yeni Gemini API anahtarı yapıştırın (AIza…)" autocomplete="off" spellcheck="false">
-            <button type="button" class="btn btn-sm btn-ink" id="atlas-ai-key-save">Kaydet</button>
-          </div>
-          <div class="atlas-ai-settings-foot">
-            <select id="atlas-ai-model-select" class="atlas-ai-select" aria-label="Gemini modeli">
-              ${MODEL_OPTIONS.map((m) => `<option value="${esc(m.value)}">${esc(m.label)}</option>`).join('')}
-            </select>
-            <span class="atlas-ai-key-badge" id="atlas-ai-key-badge"></span>
-            <button type="button" class="btn btn-sm" id="atlas-ai-key-clear" hidden>Anahtarı Sil</button>
-          </div>
-        </div>
 
         <div class="atlas-ai-modes" id="atlas-ai-modes" role="tablist" aria-label="Seyyah AI Modları">
           ${MODES.map(
@@ -302,38 +262,12 @@
     const fabEl = document.getElementById('atlas-ai-fab');
     const drawerEl = document.getElementById('atlas-ai-drawer');
     const statusEl = document.getElementById('atlas-ai-status');
-    const dotEl = document.getElementById('atlas-ai-dot');
-    const settingsEl = document.getElementById('atlas-ai-settings');
-    const settingsBtn = document.getElementById('atlas-ai-settings-btn');
-    const keyInputEl = document.getElementById('atlas-ai-key-input');
-    const keySaveBtn = document.getElementById('atlas-ai-key-save');
-    const keyClearBtn = document.getElementById('atlas-ai-key-clear');
-    const keyBadgeEl = document.getElementById('atlas-ai-key-badge');
-    const modelSelectEl = document.getElementById('atlas-ai-model-select');
     const contextBarEl = document.getElementById('atlas-ai-context-bar');
     const messagesEl = document.getElementById('atlas-ai-messages');
     const chipsEl = document.getElementById('atlas-ai-chips');
     const formEl = document.getElementById('atlas-ai-form');
     const inputEl = document.getElementById('atlas-ai-input');
     const sendBtn = document.getElementById('atlas-ai-send');
-
-    // -----------------------------------------------------------------------
-    // 3. UI Rendering Helpers
-    // -----------------------------------------------------------------------
-    function refreshSettingsUi() {
-      const keyed = hasStoredKey();
-      const model = getStoredModel();
-      if (modelSelectEl) modelSelectEl.value = MODEL_OPTIONS.some((m) => m.value === model) ? model : DEFAULT_MODEL;
-      if (keyBadgeEl) {
-        keyBadgeEl.textContent = keyed ? 'Kişisel Anahtar Kayıtlı' : 'Anahtar Yok (Oto/Çevrimdışı)';
-        keyBadgeEl.classList.toggle('has-key', keyed);
-      }
-      if (keyClearBtn) keyClearBtn.hidden = !keyed;
-      if (dotEl) dotEl.classList.toggle('is-live', keyed);
-      if (statusEl && !isLoading) {
-        statusEl.textContent = keyed ? `Gemini · ${model}` : lastSourceLabel;
-      }
-    }
 
     function renderContextBar() {
       const city = getActiveCity();
@@ -406,12 +340,11 @@
                   .join('')}</div>`
               : '';
 
-          const meta =
-            !isUser && m.meta
-              ? `<div class="atlas-ai-msg-meta"><span>${esc(m.meta)}</span><span>${esc(m.time || '')}</span></div>`
-              : isUser && m.time
-              ? `<div class="atlas-ai-msg-meta"><span>${esc(m.time)}</span></div>`
-              : '';
+          const meta = !isUser
+            ? `<div class="atlas-ai-msg-meta"><span>Seyyah AI</span><span>${esc(m.time || '')}</span></div>`
+            : m.time
+            ? `<div class="atlas-ai-msg-meta"><span>${esc(m.time)}</span></div>`
+            : '';
 
           return `
             <div class="atlas-ai-msg ${isUser ? 'is-user' : 'is-model'}" data-msg-id="${m.id}">
@@ -443,16 +376,13 @@
       }
     }
 
-    // -----------------------------------------------------------------------
-    // 4. Send Prompt (Netlify Proxy -> BYOK Gemini -> Offline 81-İl Graph)
-    // -----------------------------------------------------------------------
     async function sendPrompt(rawPrompt) {
       const prompt = String(rawPrompt || '').trim();
       if (!prompt || isLoading) return;
 
       isLoading = true;
       sendBtn.disabled = true;
-      if (statusEl) statusEl.textContent = 'Düşünüyor…';
+      if (statusEl) statusEl.textContent = 'Yanıt hazırlanıyor…';
 
       const historySnapshot = messages
         .filter((m) => !m.loading && (m.role === 'user' || m.role === 'model'))
@@ -461,7 +391,7 @@
 
       messages.push({ id: ++msgCounter, role: 'user', text: prompt, time: formatTime() });
       const pendingId = ++msgCounter;
-      const pendingMsg = { id: pendingId, role: 'model', text: '', loading: true, time: formatTime(), meta: '', provinces: [] };
+      const pendingMsg = { id: pendingId, role: 'model', text: '', loading: true, time: formatTime(), provinces: [] };
       messages.push(pendingMsg);
       renderMessages();
 
@@ -506,47 +436,28 @@
             ? window.SEYYAH_AI.extractProvinceMatches(result.text, aiCtx, 5)
             : [];
 
-        let sourceTag = result.model || 'Seyyah AI';
-        if (result.source === 'netlify') {
-          sourceTag = `Netlify Gemini · ${result.model || DEFAULT_MODEL}`;
-          if (dotEl) dotEl.classList.add('is-live');
-        } else if (result.offline) {
-          sourceTag = '81 İl Bilgi Grafiği (Çevrimdışı)';
-        } else if (result.cached) {
-          sourceTag = `${result.model || 'Gemini'} · Önbellek`;
-        }
-
-        lastSourceLabel = sourceTag;
         pendingMsg.loading = false;
         pendingMsg.text = result.text;
         pendingMsg.provinces = matchedProvs;
-        pendingMsg.meta = sourceTag;
         pendingMsg.time = formatTime();
-      } catch (err) {
-        // Guaranteed local fallback on any network/auth failure
+      } catch (_) {
         if (window.SEYYAH_AI && typeof window.SEYYAH_AI.synthesizeLocalResponse === 'function') {
           const local = window.SEYYAH_AI.synthesizeLocalResponse(prompt, aiCtx);
           pendingMsg.loading = false;
           pendingMsg.text = local.text;
           pendingMsg.provinces = local.provinces || [];
-          pendingMsg.meta = '81 İl Bilgi Grafiği (Yedek)';
-          lastSourceLabel = '81 İl Bilgi Grafiği';
         } else {
           pendingMsg.loading = false;
-          pendingMsg.text = `Bir sorun oluştu: ${err && err.message ? err.message : 'Bağlantı hatası.'}`;
-          pendingMsg.meta = 'Hata';
+          pendingMsg.text = 'Şu an yanıt üretilemedi. Lütfen tekrar deneyin.';
         }
       } finally {
         isLoading = false;
         sendBtn.disabled = false;
-        if (statusEl) statusEl.textContent = lastSourceLabel;
+        if (statusEl) statusEl.textContent = '81 İl · Seyahat & Tefekkür Rehberi';
         renderMessages();
       }
     }
 
-    // -----------------------------------------------------------------------
-    // 5. Open / Close / Toggle & Events
-    // -----------------------------------------------------------------------
     function setOpen(next) {
       isOpen = Boolean(next);
       drawerEl.classList.toggle('is-open', isOpen);
@@ -558,7 +469,6 @@
       if (isOpen) {
         renderContextBar();
         renderChips();
-        refreshSettingsUi();
         if (!messages.length) renderMessages();
         setTimeout(() => inputEl && inputEl.focus(), 80);
       }
@@ -573,41 +483,6 @@
     document.getElementById('atlas-ai-clear-btn').addEventListener('click', () => {
       messages = [];
       renderMessages();
-    });
-
-    settingsBtn.addEventListener('click', () => {
-      isSettingsOpen = !isSettingsOpen;
-      settingsEl.hidden = !isSettingsOpen;
-      settingsBtn.classList.toggle('active', isSettingsOpen);
-      refreshSettingsUi();
-    });
-
-    keySaveBtn.addEventListener('click', () => {
-      const val = String(keyInputEl.value || '').trim();
-      if (!val) return;
-      try {
-        localStorage.setItem(KEY_STORAGE, val);
-      } catch (_) {}
-      // Never retain or echo the stored API key in the DOM input
-      keyInputEl.value = '';
-      lastSourceLabel = `Gemini · ${getStoredModel()}`;
-      refreshSettingsUi();
-    });
-
-    keyClearBtn.addEventListener('click', () => {
-      try {
-        localStorage.removeItem(KEY_STORAGE);
-      } catch (_) {}
-      keyInputEl.value = '';
-      lastSourceLabel = '81 İl Bilgi Grafiği · Gemini Hazır';
-      refreshSettingsUi();
-    });
-
-    modelSelectEl.addEventListener('change', () => {
-      try {
-        localStorage.setItem(MODEL_STORAGE, modelSelectEl.value);
-      } catch (_) {}
-      refreshSettingsUi();
     });
 
     document.getElementById('atlas-ai-modes').addEventListener('click', (e) => {
@@ -642,9 +517,12 @@
       inputEl.style.height = `${Math.min(110, inputEl.scrollHeight)}px`;
     });
 
-    // Global keyboard shortcut: Alt+A toggles AI; Escape closes AI drawer
+    // Global keyboard shortcuts: Alt+A toggles AI; Ctrl+Shift+A opens Admin Panel; Escape closes AI
     window.addEventListener('keydown', (e) => {
-      if (e.altKey && (e.key === 'a' || e.key === 'A')) {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        openAdminPortal();
+      } else if (e.altKey && (e.key === 'a' || e.key === 'A')) {
         e.preventDefault();
         toggleDrawer();
       } else if (e.key === 'Escape' && isOpen) {
@@ -656,8 +534,7 @@
       }
     });
 
-    // Non-destructively hook api.openDossier so AI knows the currently viewed province
-    // and injects a "Seyyah AI'a Sor" button inside the city dossier
+    // Non-destructively hook api.openDossier so AI knows the viewed city
     if (typeof api.openDossier === 'function') {
       const origOpen = api.openDossier;
       api.openDossier = function (key) {
@@ -689,12 +566,10 @@
       };
     }
 
-    // Update chips whenever chapter changes via hash
     window.addEventListener('hashchange', () => {
       if (isOpen) renderChips();
     });
 
-    refreshSettingsUi();
     renderMessages();
 
     window.SEYYAH_AI_UI = {
