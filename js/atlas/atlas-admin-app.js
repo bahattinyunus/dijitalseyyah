@@ -21,6 +21,7 @@
     theme: 'anadolu_atlas_theme'
   };
 
+  const GH_REPO = 'bahattinyunus/dijitalseyyah';
   const DEFAULT_MODEL = 'gemini-flash-lite-latest';
   const MODEL_OPTIONS = [
     { value: 'gemini-flash-lite-latest', label: 'Gemini Flash Lite (Önerilen)' },
@@ -55,6 +56,7 @@
   } catch (_) {}
 
   let identityUser = null;
+  let serverBackend = false;
   let activeTab = 'overview';
   let contribView = 'kanban'; // 'kanban' | 'list'
   let contribStatusFilter = 'all';
@@ -217,15 +219,60 @@
 
   async function refreshIdentitySession() {
     try {
-      const data = await apiJson('/api/auth/me', { method: 'GET' });
-      identityUser = data.user || null;
-    } catch (_) {
-      identityUser = null;
-    }
+      const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        serverBackend = true;
+        identityUser = data.user || null;
+        return;
+      }
+    } catch (_) {}
+    serverBackend = false;
+    identityUser = null;
   }
 
   async function loadServerQueues() {
     serverQueueError = '';
+    if (!serverBackend) {
+      // 100% Free GitHub Pages mode: load live open/closed GitHub Issues
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GH_REPO}/issues?state=all&per_page=50`);
+        if (res.ok) {
+          const issues = (await res.json()).filter((it) => !it.pull_request);
+          contribItems = issues
+            .filter((it) => !(it.labels || []).some((l) => l.name === 'admin-basvurusu'))
+            .map((it) => ({
+              id: it.number,
+              title: it.title,
+              details: String(it.body || '').slice(0, 500),
+              user_name: (it.user && it.user.login) || 'GitHub',
+              user_email: 'github.com',
+              province_name: 'GitHub Issue',
+              request_type: 'other',
+              status: it.state === 'closed' ? 'approved' : 'pending',
+              votes_count: (it.reactions && it.reactions['+1']) || 0,
+              created_at: it.created_at,
+              html_url: it.html_url
+            }));
+          appItems = issues
+            .filter((it) => (it.labels || []).some((l) => l.name === 'admin-basvurusu') || /admin başvurusu/i.test(it.title))
+            .map((it) => ({
+              id: it.number,
+              user_name: (it.user && it.user.login) || 'Aday',
+              user_email: 'github.com',
+              favorite_region: 'GitHub Başvurusu',
+              experience: String(it.body || '').slice(0, 400),
+              motivation: it.title,
+              status: it.state === 'closed' ? 'approved' : 'pending',
+              created_at: it.created_at,
+              html_url: it.html_url
+            }));
+          return;
+        }
+      } catch (_) {}
+      return;
+    }
+
     if (!identityUser || !identityUser.isAdmin) {
       contribItems = [];
       appItems = [];
@@ -572,7 +619,7 @@
   }
 
   function renderContributionsTab(body) {
-    if (!identityUser || !identityUser.isAdmin) {
+    if (serverBackend && (!identityUser || !identityUser.isAdmin)) {
       renderIdentityPrompt(body);
       return;
     }
@@ -591,9 +638,13 @@
         <div class="adm-kb-meta">${esc(c.province_name)} · ${esc(TYPE_LABELS[c.request_type] || c.request_type)} · ${esc(c.user_name)}</div>
         <p style="line-height:1.45;color:var(--ink-soft);">${esc(c.details)}</p>
         <div class="adm-kb-actions">
-          ${c.status !== 'planned' ? `<button type="button" class="btn btn-sm" data-c-act="planned" data-c-id="${c.id}">Planla</button>` : ''}
-          ${c.status !== 'approved' ? `<button type="button" class="btn btn-sm btn-ink" data-c-act="approved" data-c-id="${c.id}">Yayınla ✓</button>` : ''}
-          ${c.status !== 'rejected' ? `<button type="button" class="btn btn-sm" data-c-act="rejected" data-c-id="${c.id}">Reddet</button>` : ''}
+          ${
+            c.html_url
+              ? `<a href="${esc(c.html_url)}" target="_blank" rel="noopener" class="btn btn-sm btn-ink">GitHub’da İncele ↗</a>`
+              : `${c.status !== 'planned' ? `<button type="button" class="btn btn-sm" data-c-act="planned" data-c-id="${c.id}">Planla</button>` : ''}
+                 ${c.status !== 'approved' ? `<button type="button" class="btn btn-sm btn-ink" data-c-act="approved" data-c-id="${c.id}">Yayınla ✓</button>` : ''}
+                 ${c.status !== 'rejected' ? `<button type="button" class="btn btn-sm" data-c-act="rejected" data-c-id="${c.id}">Reddet</button>` : ''}`
+          }
         </div>
       </article>
     `;
@@ -711,7 +762,7 @@
   }
 
   function renderApplicationsTab(body) {
-    if (!identityUser || !identityUser.isAdmin) {
+    if (serverBackend && (!identityUser || !identityUser.isAdmin)) {
       renderIdentityPrompt(body);
       return;
     }
@@ -743,9 +794,13 @@
                   <p style="font-size:0.83rem;margin-bottom:6px;"><strong>Deneyim:</strong> ${esc(a.experience)}</p>
                   <p style="font-size:0.83rem;margin-bottom:10px;"><strong>Motivasyon:</strong> ${esc(a.motivation)}</p>
                   <div class="adm-row">
-                    <input type="text" class="adm-input" id="adm-anote-${a.id}" placeholder="Adaya not…" value="${esc(a.admin_note || '')}">
-                    <button type="button" class="btn btn-sm btn-ink" data-a-act="approved" data-a-id="${a.id}">Admin Yap &amp; Onayla ✓</button>
-                    <button type="button" class="btn btn-sm" data-a-act="rejected" data-a-id="${a.id}">Reddet ✕</button>
+                    ${
+                      a.html_url
+                        ? `<a href="${esc(a.html_url)}" target="_blank" rel="noopener" class="btn btn-sm btn-ink">GitHub’da İncele / Onayla ↗</a>`
+                        : `<input type="text" class="adm-input" id="adm-anote-${a.id}" placeholder="Adaya not…" value="${esc(a.admin_note || '')}">
+                           <button type="button" class="btn btn-sm btn-ink" data-a-act="approved" data-a-id="${a.id}">Admin Yap &amp; Onayla ✓</button>
+                           <button type="button" class="btn btn-sm" data-a-act="rejected" data-a-id="${a.id}">Reddet ✕</button>`
+                    }
                   </div>
                 </article>`
                   )
@@ -1006,7 +1061,7 @@
       document.documentElement.setAttribute('data-theme', 'dark');
     }
     await refreshIdentitySession();
-    if (identityUser && identityUser.isAdmin) {
+    if (!serverBackend || (identityUser && identityUser.isAdmin)) {
       await loadServerQueues();
     }
     render();

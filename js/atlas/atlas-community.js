@@ -8,6 +8,33 @@
 (function () {
   'use strict';
 
+  const GH_REPO = 'bahattinyunus/dijitalseyyah';
+  const LOCAL_USER_KEY = 'seyyah_member_profile_v1';
+  const LOCAL_CONTRIBS_KEY = 'seyyah_member_contribs_v1';
+  const LOCAL_APPS_KEY = 'seyyah_member_apps_v1';
+
+  function readLocal(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function writeLocal(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+  }
+
+  function buildGithubIssueUrl(title, body, label) {
+    const params = new URLSearchParams({
+      title: String(title || '').slice(0, 140),
+      body: String(body || '').slice(0, 3500),
+      labels: label || 'katki-talebi'
+    });
+    return `https://github.com/${GH_REPO}/issues/new?${params.toString()}`;
+  }
+
   const OAUTH_META = {
     google: {
       label: 'Google ile Devam Et',
@@ -100,6 +127,7 @@
     if (!api || document.getElementById('comm-backdrop')) return;
 
     let currentUser = null;
+    let serverBackend = false; // auto-detected: true on Netlify, false on GitHub Pages (100% free mode)
     let identityMod = null;
     let oauthProviders = [];
     let isModalOpen = false;
@@ -330,16 +358,26 @@
 
     async function refreshSession() {
       try {
-        const data = await apiJson('/api/auth/me', { method: 'GET' });
-        currentUser = data.user || null;
-      } catch (_) {
-        currentUser = null;
-      }
+        const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          serverBackend = true;
+          currentUser = data.user || null;
+          updateHeaderButton();
+          return;
+        }
+      } catch (_) {}
+      // Free GitHub Pages / static fallback mode
+      serverBackend = false;
+      currentUser = readLocal(LOCAL_USER_KEY, null);
       updateHeaderButton();
     }
 
     async function handleLogout() {
-      try { await apiJson('/api/auth/logout', { method: 'POST', body: '{}' }); } catch (_) {}
+      if (serverBackend) {
+        try { await apiJson('/api/auth/logout', { method: 'POST', body: '{}' }); } catch (_) {}
+      }
+      try { localStorage.removeItem(LOCAL_USER_KEY); } catch (_) {}
       currentUser = null;
       myContribs = [];
       myApps = [];
@@ -373,6 +411,35 @@
     }
 
     async function loadCommunityData() {
+      if (!serverBackend) {
+        // 100% Free GitHub Pages mode: read live public GitHub Issues + local user records
+        myContribs = currentUser ? readLocal(LOCAL_CONTRIBS_KEY, []) : [];
+        myApps = currentUser ? readLocal(LOCAL_APPS_KEY, []) : [];
+        try {
+          const res = await fetch(`https://api.github.com/repos/${GH_REPO}/issues?state=all&per_page=25`);
+          if (res.ok) {
+            const issues = await res.json();
+            boardContribs = (Array.isArray(issues) ? issues : [])
+              .filter((it) => !it.pull_request)
+              .map((it) => ({
+                id: it.number,
+                title: it.title,
+                details: String(it.body || '').slice(0, 260),
+                user_name: (it.user && it.user.login) || 'Seyyah',
+                province_name: 'GitHub',
+                request_type: 'other',
+                status: it.state === 'closed' ? 'approved' : 'planned',
+                votes_count: (it.reactions && it.reactions['+1']) || 0,
+                created_at: it.created_at,
+                html_url: it.html_url
+              }));
+            return;
+          }
+        } catch (_) {}
+        boardContribs = [];
+        return;
+      }
+
       try {
         const pub = await apiJson(`/api/contributions?sort=${encodeURIComponent(boardSort)}`, { method: 'GET' });
         boardContribs = Array.isArray(pub.items) ? pub.items : [];
@@ -434,6 +501,13 @@
     }
 
     async function toggleVote(id) {
+      if (!serverBackend) {
+        const item = boardContribs.find((c) => Number(c.id) === Number(id));
+        if (item && item.html_url) {
+          window.open(item.html_url, '_blank', 'noopener');
+        }
+        return;
+      }
       if (!currentUser) {
         openAuthGate('board');
         return;
@@ -582,6 +656,30 @@
         if (authMode === 'signup') payload.name = document.getElementById('comm-name').value;
 
         try {
+          if (!serverBackend) {
+            // Free GitHub Pages member session (stored locally; contributions submit to real GitHub Issues)
+            const cleanEmail = String(payload.email || '').trim().toLowerCase();
+            const cleanName = String(payload.name || cleanEmail.split('@')[0] || 'Seyyah').trim();
+            currentUser = {
+              id: `local-${cleanEmail}`,
+              email: cleanEmail,
+              name: cleanName,
+              roles: ['member'],
+              isAdmin: false
+            };
+            writeLocal(LOCAL_USER_KEY, currentUser);
+            updateHeaderButton();
+            await loadCommunityData();
+            if (pendingIntent) {
+              const target = pendingIntent;
+              pendingIntent = null;
+              openStudio(target);
+            } else {
+              closeModal();
+            }
+            return;
+          }
+
           const endpoint = authMode === 'signup' ? '/api/auth/signup' : '/api/auth/login';
           const res = await apiJson(endpoint, { method: 'POST', body: JSON.stringify(payload) });
           if (res.needsConfirm) {
@@ -667,17 +765,55 @@
         const provSel = document.getElementById('comm-c-prov');
         const opt = provSel.options[provSel.selectedIndex];
 
+        const payload = {
+          request_type: document.getElementById('comm-c-type').value,
+          province_key: provSel.value,
+          province_name: opt ? opt.getAttribute('data-pname') : provSel.value,
+          title: document.getElementById('comm-c-title').value,
+          details: document.getElementById('comm-c-details').value,
+          source_url: document.getElementById('comm-c-url').value
+        };
+
         try {
+          if (!serverBackend) {
+            const issueTitle = `[${payload.province_name}] ${payload.title}`;
+            const issueBody = [
+              `### Açık Kaynak Katkı Talebi`,
+              `- **Gönderen:** ${currentUser ? `${currentUser.name} (${currentUser.email})` : 'Üye'}`,
+              `- **İl:** ${payload.province_name} (\`${payload.province_key}\`)`,
+              `- **Talep Türü:** ${TYPE_LABELS[payload.request_type] || payload.request_type}`,
+              payload.source_url ? `- **Kaynak:** ${payload.source_url}` : '',
+              '',
+              '### Detaylar',
+              payload.details
+            ]
+              .filter(Boolean)
+              .join('\n');
+
+            const ghUrl = buildGithubIssueUrl(issueTitle, issueBody, 'katki-talebi');
+            const localList = readLocal(LOCAL_CONTRIBS_KEY, []);
+            localList.unshift({
+              id: Date.now(),
+              ...payload,
+              status: 'pending',
+              votes_count: 1,
+              created_at: new Date().toISOString(),
+              gh_url: ghUrl
+            });
+            writeLocal(LOCAL_CONTRIBS_KEY, localList.slice(0, 40));
+            myContribs = localList;
+            window.open(ghUrl, '_blank', 'noopener');
+            msgEl.className = 'comm-msg is-ok';
+            msgEl.textContent = 'Talebiniz kaydedildi ve GitHub katkı sayfası yeni sekmede açıldı! "Submit new issue" butonuna basarak doğrudan arşive iletebilirsiniz.';
+            document.getElementById('comm-c-title').value = '';
+            document.getElementById('comm-c-details').value = '';
+            document.getElementById('comm-c-url').value = '';
+            return;
+          }
+
           await apiJson('/api/contributions', {
             method: 'POST',
-            body: JSON.stringify({
-              request_type: document.getElementById('comm-c-type').value,
-              province_key: provSel.value,
-              province_name: opt ? opt.getAttribute('data-pname') : provSel.value,
-              title: document.getElementById('comm-c-title').value,
-              details: document.getElementById('comm-c-details').value,
-              source_url: document.getElementById('comm-c-url').value
-            })
+            body: JSON.stringify(payload)
           });
           await loadCommunityData();
           msgEl.className = 'comm-msg is-ok';
@@ -852,14 +988,44 @@
           msgEl.textContent = '';
           submitBtn.disabled = true;
 
+          const appPayload = {
+            favorite_region: document.getElementById('comm-a-region').value,
+            experience: document.getElementById('comm-a-exp').value,
+            motivation: document.getElementById('comm-a-mot').value
+          };
+
           try {
+            if (!serverBackend) {
+              const issueTitle = `[Admin Başvurusu] ${currentUser ? currentUser.name : 'Üye'} — ${appPayload.favorite_region}`;
+              const issueBody = [
+                `### Editör / Admin Başvurusu`,
+                `- **Aday:** ${currentUser ? `${currentUser.name} (${currentUser.email})` : 'Üye'}`,
+                `- **Hakim Olduğu Bölge:** ${appPayload.favorite_region}`,
+                '',
+                '### Seyahat & Açık Kaynak Deneyimi',
+                appPayload.experience,
+                '',
+                '### Motivasyon',
+                appPayload.motivation
+              ].join('\n');
+              const ghUrl = buildGithubIssueUrl(issueTitle, issueBody, 'admin-basvurusu');
+              const localApps = readLocal(LOCAL_APPS_KEY, []);
+              localApps.unshift({
+                id: Date.now(),
+                ...appPayload,
+                status: 'pending',
+                created_at: new Date().toISOString()
+              });
+              writeLocal(LOCAL_APPS_KEY, localApps.slice(0, 10));
+              myApps = localApps;
+              window.open(ghUrl, '_blank', 'noopener');
+              renderModal();
+              return;
+            }
+
             await apiJson('/api/admin-applications', {
               method: 'POST',
-              body: JSON.stringify({
-                favorite_region: document.getElementById('comm-a-region').value,
-                experience: document.getElementById('comm-a-exp').value,
-                motivation: document.getElementById('comm-a-mot').value
-              })
+              body: JSON.stringify(appPayload)
             });
             await loadCommunityData();
             renderModal();
