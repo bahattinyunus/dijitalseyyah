@@ -16,6 +16,104 @@
   const LOCAL_USER_KEY = 'seyyah_member_profile_v1';
   const LOCAL_CONTRIBS_KEY = 'seyyah_member_contribs_v1';
   const LOCAL_APPS_KEY = 'seyyah_member_apps_v1';
+  const MEMBER_VISITED_KEY = 'seyyah_member_visited_v1';
+  const NOTES_KEY = 'dijital_seyyah_notes_v70';
+  const FAVS_KEY = 'dijital_seyyah_favs_v70';
+
+  function computeMemberRank(count) {
+    if (count >= 81) return { title: 'Evliya Çelebi Nişanı', next: 81 };
+    if (count >= 50) return { title: 'Büyük Seyyah', next: 81 };
+    if (count >= 30) return { title: 'İrfan Yolcusu', next: 50 };
+    if (count >= 15) return { title: 'Menzil Seyyahı', next: 30 };
+    if (count >= 5) return { title: 'Anadolu Kâşifi', next: 15 };
+    return { title: 'Yolcu Adayı', next: 5 };
+  }
+
+  function memberCodeFromEmail(email) {
+    let h = 5381;
+    const s = String(email || 'seyyah');
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return 'SYH-' + String(h % 10000).padStart(4, '0');
+  }
+
+  function downloadMemberCardPng(user, visitedCount, favCount, contribCount) {
+    const c = document.createElement('canvas');
+    c.width = 1200;
+    c.height = 630;
+    const g = c.getContext('2d');
+    if (!g) return;
+
+    // Archival warm paper background + subtle frame
+    g.fillStyle = '#fbfaf4';
+    g.fillRect(0, 0, 1200, 630);
+    g.strokeStyle = '#d8d0c1';
+    g.lineWidth = 2;
+    g.strokeRect(28, 28, 1144, 574);
+    g.strokeStyle = '#9b7832';
+    g.lineWidth = 1;
+    g.strokeRect(38, 38, 1124, 554);
+
+    // Top terracotta bar
+    g.fillStyle = '#b84232';
+    g.fillRect(38, 38, 1124, 8);
+
+    // Eyebrow & Title
+    g.fillStyle = '#9b7832';
+    g.font = '700 18px "Plus Jakarta Sans", sans-serif';
+    g.fillText('DİJİTAL SEYYAH · ANADOLU SEYAHATNAMESİ · ÜYE KİMLİK KARTI', 80, 108);
+
+    g.fillStyle = '#141414';
+    g.font = '700 54px Georgia, serif';
+    g.fillText(String(user.name || 'Anadolu Seyyahı').slice(0, 28), 80, 184);
+
+    const rank = computeMemberRank(visitedCount);
+    g.fillStyle = '#b84232';
+    g.font = '600 26px Georgia, serif';
+    g.fillText(`Rütbe: ${rank.title}  ·  ${memberCodeFromEmail(user.email)}`, 80, 232);
+
+    // Divider
+    g.strokeStyle = '#d8d0c1';
+    g.beginPath();
+    g.moveTo(80, 272);
+    g.lineTo(1120, 272);
+    g.stroke();
+
+    // 3 Stat blocks
+    const stats = [
+      { label: 'GEZİLEN İL', val: `${visitedCount} / 81`, sub: `%${((visitedCount / 81) * 100).toFixed(1)} Anadolu` },
+      { label: 'FAVORİ MENZİL', val: String(favCount), sub: 'Kişisel Arşiv' },
+      { label: 'AÇIK KAYNAK KATKI', val: String(contribCount), sub: 'Topluluk Önerisi' }
+    ];
+    stats.forEach((st, idx) => {
+      const x = 80 + idx * 355;
+      g.fillStyle = '#f3efe5';
+      g.fillRect(x, 304, 325, 165);
+      g.strokeStyle = '#d8d0c1';
+      g.strokeRect(x, 304, 325, 165);
+
+      g.fillStyle = '#6f685c';
+      g.font = '700 16px "Plus Jakarta Sans", sans-serif';
+      g.fillText(st.label, x + 26, 344);
+
+      g.fillStyle = '#141414';
+      g.font = '700 48px Georgia, serif';
+      g.fillText(st.val, x + 26, 408);
+
+      g.fillStyle = '#3f6e5c';
+      g.font = '600 17px "Plus Jakarta Sans", sans-serif';
+      g.fillText(st.sub, x + 26, 444);
+    });
+
+    // Footer colophon
+    g.fillStyle = '#6f685c';
+    g.font = '500 17px "Plus Jakarta Sans", sans-serif';
+    g.fillText('bahattinyunus.github.io/dijitalseyyah  ·  Sefer Der Vatan', 80, 548);
+
+    const link = document.createElement('a');
+    link.download = `seyyah-kart-${memberCodeFromEmail(user.email).toLowerCase()}.png`;
+    link.href = c.toDataURL('image/png');
+    link.click();
+  }
 
   function getGoogleClientId() {
     try {
@@ -240,6 +338,10 @@
           <span class="comm-role-tag ${currentUser.isAdmin ? 'is-admin' : ''}">${currentUser.isAdmin ? 'Yönetici' : 'Üye'}</span>
         </div>
         <div class="hdr-pm-list">
+          <button type="button" class="hdr-pm-item hdr-pm-hub" data-pm-act="hub">
+            <span>🏛</span>
+            <div><strong>Seyyah Üye Panelim</strong><small>Kimlik kartım, 81 il mühürlerim, favoriler &amp; notlar</small></div>
+          </button>
           <button type="button" class="hdr-pm-item" data-pm-act="contrib">
             <span>✎</span>
             <div><strong>Katkı / Düzenleme Öner</strong><small>81 il arşivine yer, lezzet veya düzeltme ekle</small></div>
@@ -327,7 +429,8 @@
               <p>81 il için yeni yer, lezzet veya düzeltme talebi gönder, topluluk önerilerini oyla ya da editör ekibine başvur.</p>
             </div>
             <div class="comm-archive-actions">
-              <button type="button" class="btn btn-ink" data-strip-act="contrib">+ Katkı / Düzenleme Öner</button>
+              <button type="button" class="btn btn-ink" data-strip-act="hub">🏛 Üye Panelim</button>
+              <button type="button" class="btn" data-strip-act="contrib">+ Katkı Öner</button>
               <button type="button" class="btn" data-strip-act="board">Topluluk Panosu</button>
               ${
                 currentUser.isAdmin
@@ -533,18 +636,19 @@
 
     function openStudio(mode, provinceKey) {
       if (provinceKey) preselectedProvinceKey = provinceKey;
-      // Strict gate: contrib & apply require login first!
-      if (!currentUser && (mode === 'contrib' || mode === 'apply')) {
+      // Strict gate: member hub, saved, contrib & apply require login first!
+      if (!currentUser && (mode === 'hub' || mode === 'saved' || mode === 'contrib' || mode === 'apply')) {
         openAuthGate(mode);
         return;
       }
-      modalMode = mode || 'board';
+      modalMode = mode || (currentUser ? 'hub' : 'board');
       isModalOpen = true;
       modalEl.classList.remove('is-compact');
+      modalEl.classList.toggle('is-wide', Boolean(currentUser));
       backdrop.classList.add('open');
       renderModal();
       loadCommunityData().then(() => {
-        if (isModalOpen && (modalMode === 'board' || modalMode === 'apply')) {
+        if (isModalOpen && modalMode !== 'auth') {
           renderModal();
         }
       });
@@ -583,6 +687,7 @@
     // -----------------------------------------------------------------------
     function renderModal() {
       if (modalMode === 'auth') {
+        modalEl.classList.remove('is-wide');
         renderAuthGateModal();
         return;
       }
@@ -591,29 +696,196 @@
         .slice()
         .sort((a, b) => a.plate - b.plate);
 
-      const titles = {
-        contrib: { eye: 'AÇIK KAYNAK KATKI', title: 'Yeni Ekleme / Düzenleme Talebi' },
-        board: { eye: 'TOPLULUK PANOSU', title: 'Öneriler & Taleplerim' },
-        apply: { eye: 'EDİTÖR EKİBİ', title: 'Admin / Editör Başvurusu' }
-      };
-      const meta = titles[modalMode] || titles.board;
+      const memberTabs = currentUser
+        ? `
+          <nav class="comm-tabs comm-hub-tabs" role="tablist">
+            <button type="button" class="comm-tab ${modalMode === 'hub' ? 'active' : ''}" data-hub-tab="hub">🏛 Seyyah Kartım &amp; 81 İl</button>
+            <button type="button" class="comm-tab ${modalMode === 'saved' ? 'active' : ''}" data-hub-tab="saved">★ Favoriler &amp; Defterim</button>
+            <button type="button" class="comm-tab ${modalMode === 'contrib' ? 'active' : ''}" data-hub-tab="contrib">✎ Katkı Öner</button>
+            <button type="button" class="comm-tab ${modalMode === 'board' ? 'active' : ''}" data-hub-tab="board">▲ Topluluk Panosu</button>
+            <button type="button" class="comm-tab ${modalMode === 'apply' ? 'active' : ''}" data-hub-tab="apply">${currentUser.isAdmin ? '⚙ Yönetici' : '🛡 Admin Başvurusu'}</button>
+          </nav>
+        `
+        : '';
+
+      const headAvatar =
+        currentUser && currentUser.picture
+          ? `<img src="${esc(currentUser.picture)}" alt="" class="hub-head-avatar">`
+          : currentUser
+          ? `<span class="comm-avatar-badge hub-head-avatar">${esc(initials(currentUser.name || currentUser.email))}</span>`
+          : '';
 
       modalEl.innerHTML = `
         <header class="comm-head">
-          <div>
-            <p class="comm-eyebrow">${meta.eye}</p>
-            <h3>${meta.title}</h3>
+          <div style="display:flex;align-items:center;gap:12px;">
+            ${headAvatar}
+            <div>
+              <p class="comm-eyebrow">${currentUser ? `SEYYAH ÜYE PANELİ · ${esc(memberCodeFromEmail(currentUser.email))}` : 'AÇIK KAYNAK TOPLULUK PANOSU'}</p>
+              <h3>${currentUser ? esc(currentUser.name) : 'Onaylanan Topluluk Katkıları'}</h3>
+            </div>
           </div>
-          <button type="button" class="comm-close" id="comm-close-btn" aria-label="Kapat">&times;</button>
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${currentUser && currentUser.isAdmin ? '<a href="admin/" class="btn btn-sm btn-ink">Yönetim Paneli ↗</a>' : ''}
+            <button type="button" class="comm-close" id="comm-close-btn" aria-label="Kapat">&times;</button>
+          </div>
         </header>
+        ${memberTabs}
         <div class="comm-body" id="comm-body"></div>
       `;
       document.getElementById('comm-close-btn').addEventListener('click', closeModal);
+      modalEl.querySelectorAll('[data-hub-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          modalMode = btn.getAttribute('data-hub-tab');
+          renderModal();
+        });
+      });
 
       const body = document.getElementById('comm-body');
-      if (modalMode === 'contrib') renderContribBody(body, provinces);
+      if (modalMode === 'hub') renderMemberHubBody(body, provinces);
+      else if (modalMode === 'saved') renderMemberSavedBody(body, provinces);
+      else if (modalMode === 'contrib') renderContribBody(body, provinces);
       else if (modalMode === 'board') renderBoardBody(body);
       else if (modalMode === 'apply') renderApplyBody(body);
+    }
+
+    function renderMemberHubBody(body, provinces) {
+      const visitedSet = new Set(readLocal(MEMBER_VISITED_KEY, []));
+      const favs = readLocal(FAVS_KEY, []);
+      const notesMap = readLocal(NOTES_KEY, {});
+      const notesCount = Object.keys(notesMap).filter((k) => notesMap[k] && String(notesMap[k]).trim()).length;
+      const visitedCount = visitedSet.size;
+      const pct = ((visitedCount / 81) * 100).toFixed(1);
+      const rank = computeMemberRank(visitedCount);
+
+      body.innerHTML = `
+        <div class="hub-hero-card">
+          <div class="hub-hero-top">
+            <div>
+              <span class="hub-rank-pill">${esc(rank.title)}</span>
+              <h4>${esc(currentUser.name)} — Kişisel Anadolu Pasaportu</h4>
+              <p>${esc(currentUser.email)} · ${currentUser.isAdmin ? 'Yönetici Hesabı' : 'Doğrulanmış Üye'}</p>
+            </div>
+            <button type="button" class="btn btn-ink btn-sm" id="hub-dl-card">Seyyah Kartımı İndir (PNG)</button>
+          </div>
+          <div class="hub-kpi-grid">
+            <div class="hub-kpi"><span>Gezdiğim İller</span><strong>${visitedCount} / 81</strong><em>%${pct} · Sonraki hedef: ${rank.next}</em></div>
+            <div class="hub-kpi"><span>Favori İllerim</span><strong>${Array.isArray(favs) ? favs.length : 0}</strong><em>Yıldızlı menziller</em></div>
+            <div class="hub-kpi"><span>Not Defterim</span><strong>${notesCount}</strong><em>Kayıtlı il notu</em></div>
+            <div class="hub-kpi"><span>Katkı Taleplerim</span><strong>${myContribs.length}</strong><em>Açık kaynak öneri</em></div>
+          </div>
+        </div>
+
+        <div class="hub-stamp-head">
+          <div>
+            <h4>Kişisel 01–81 İl Mühür Panon</h4>
+            <p>Kendi gezdiğin illere tıklayarak kişisel seyahat haritanı ve Seyyah Rütbeni anında güncelle.</p>
+          </div>
+          ${visitedCount > 0 ? '<button type="button" class="btn btn-sm" id="hub-clear-stamps">Mühürleri Sıfırla</button>' : ''}
+        </div>
+        <div class="hub-stamp-grid">
+          ${provinces
+            .map((p) => {
+              const on = visitedSet.has(p.key);
+              return `<button type="button" class="hub-stamp ${on ? 'is-on' : ''}" data-stamp-key="${esc(p.key)}" title="${esc(p.name)} (${esc(p.region)})">
+                <b>${String(p.plate).padStart(2, '0')}</b>
+                <span>${esc(p.name)}</span>
+              </button>`;
+            })
+            .join('')}
+        </div>
+      `;
+
+      document.getElementById('hub-dl-card').addEventListener('click', () => {
+        downloadMemberCardPng(currentUser, visitedCount, Array.isArray(favs) ? favs.length : 0, myContribs.length);
+      });
+
+      const clrBtn = document.getElementById('hub-clear-stamps');
+      if (clrBtn) {
+        clrBtn.addEventListener('click', () => {
+          writeLocal(MEMBER_VISITED_KEY, []);
+          renderMemberHubBody(body, provinces);
+        });
+      }
+
+      body.querySelectorAll('[data-stamp-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-stamp-key');
+          const cur = new Set(readLocal(MEMBER_VISITED_KEY, []));
+          if (cur.has(key)) cur.delete(key);
+          else cur.add(key);
+          writeLocal(MEMBER_VISITED_KEY, Array.from(cur));
+          renderMemberHubBody(body, provinces);
+        });
+      });
+    }
+
+    function renderMemberSavedBody(body, provinces) {
+      const favKeys = Array.isArray(readLocal(FAVS_KEY, [])) ? readLocal(FAVS_KEY, []) : [];
+      const notesMap = readLocal(NOTES_KEY, {});
+      const provByKey = Object.fromEntries(provinces.map((p) => [p.key, p]));
+
+      const favItems = favKeys.map((k) => provByKey[k]).filter(Boolean);
+      const noteEntries = Object.entries(notesMap).filter(([, v]) => v && String(v).trim());
+
+      body.innerHTML = `
+        <h4 class="comm-sec-title">Favori İllerim (${favItems.length})</h4>
+        ${
+          favItems.length
+            ? `<div class="hub-fav-grid">${favItems
+                .map(
+                  (p) => `
+                <article class="hub-fav-card">
+                  <img src="${esc(p.banner_rel || 'assets/banner.jpg')}" alt="${esc(p.name)}">
+                  <div class="hub-fav-body">
+                    <strong>${String(p.plate).padStart(2, '0')} · ${esc(p.name)}</strong>
+                    <span>${esc(p.region)}</span>
+                    <div class="hub-fav-actions">
+                      <button type="button" class="btn btn-sm btn-ink" data-open-prov="${esc(p.key)}">Dosyayı Aç</button>
+                      <button type="button" class="btn btn-sm" data-unfav="${esc(p.key)}">Çıkar</button>
+                    </div>
+                  </div>
+                </article>`
+                )
+                .join('')}</div>`
+            : '<p class="comm-empty" style="margin-bottom:16px;">Henüz favori il eklemediniz. Herhangi bir ilin detay dosyasında yıldız simgesine tıklayarak buraya ekleyebilirsiniz.</p>'
+        }
+
+        <h4 class="comm-sec-title" style="margin-top:20px;">Kişisel Seyahat Notlarım (${noteEntries.length})</h4>
+        ${
+          noteEntries.length
+            ? `<div class="comm-cards">${noteEntries
+                .map(([k, txt]) => {
+                  const p = provByKey[k];
+                  return `
+                    <article class="comm-item">
+                      <div class="comm-item-top">
+                        <strong>${p ? `${String(p.plate).padStart(2, '0')} · ${esc(p.name)}` : esc(k)}</strong>
+                        ${p ? `<button type="button" class="btn btn-sm" data-open-prov="${esc(k)}">İl Dosyası →</button>` : ''}
+                      </div>
+                      <p style="margin-top:6px;">${esc(txt)}</p>
+                    </article>`;
+                })
+                .join('')}</div>`
+            : '<p class="comm-empty">Henüz kayıtlı il notunuz yok. İl dosyalarının altındaki kişisel not defterine yazdığınız notlar burada toplanır.</p>'
+        }
+      `;
+
+      body.querySelectorAll('[data-open-prov]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-open-prov');
+          closeModal();
+          if (typeof api.openDossier === 'function') api.openDossier(k);
+        });
+      });
+
+      body.querySelectorAll('[data-unfav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-unfav');
+          const next = favKeys.filter((x) => x !== k);
+          writeLocal(FAVS_KEY, next);
+          renderMemberSavedBody(body, provinces);
+        });
+      });
     }
 
     function renderAuthGateModal() {

@@ -433,3 +433,219 @@
 @media (max-width: 640px) {
   .atlas-top-btn { right: 14px; bottom: 68px; }
 }
+
+
+/* ── 9. Seyyah Member Panel · Personal Passport, 81-Stamp Grid & Favorites (v90) */
+
+.comm-modal.is-wide {
+  max-width: 880px;
+  max-height: 90vh;
+}
+
+.hub-head-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--gold);
+  flex-shrink: 0;
+  font-size: 0.9rem;
+}
+
+.hdr-pm-hub {
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+}
+.hdr-pm-hub:hover {
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+}
+
+.hub-hero-card {
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background:
+    radial-gradient(circle at 96% 8%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 46%),
+    var(--paper-warm);
+  margin-bottom: 18px;
+}
+
+.hub-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.hub-rank-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.hub-hero-top h4 {
+  font-family: var(--serif);
+  font-size: 1.24rem;
+  line-height: 1.2;
+}
+
+.hub-hero-top p {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.hub-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.hub-kpi {
+  padding: 11px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.hub-kpi span {
+  display: block;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hub-kpi strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.hub-kpi em {
+  display: block;
+  font-style: normal;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+}
+
+.hub-stamp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.hub-stamp-head h4 {
+  font-family: var(--serif);
+  font-size: 1.06rem;
+}
+
+.hub-stamp-head p {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.hub-stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 6px;
+}
+
+.hub-stamp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+
+.hub-stamp:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.hub-stamp b {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.68rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.hub-stamp span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hub-stamp.is-on {
+  border-color: var(--green);
+  background: rgba(63, 110, 92, 0.14);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hub-stamp.is-on b {
+  color: var(--green);
+}
+
+.hub-fav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.hub-fav-card {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.hub-fav-card img {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+}
+
+.hub-fav-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hub-fav-body strong { font-size: 0.86rem; }
+.hub-fav-body span { font-size: 0.72rem; color: var(--muted); }
+.hub-fav-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+@media (max-width: 720px) {
+  .hub-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .hub-stamp-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+}
