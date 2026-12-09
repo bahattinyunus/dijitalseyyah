@@ -36,7 +36,7 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="css/anadolu-atlas.css?v=74">
-  <link rel="stylesheet" href="css/anadolu-atlas-ext.css?v=73">
+  <link rel="stylesheet" href="css/anadolu-atlas-ext.css?v=76">
 </head>
 <body>
   <!-- Sticky Archival Header -->
@@ -62,6 +62,7 @@
         <a href="#manifesto">Manifesto &amp; Rütbe</a>
         <a href="#passport">Pasaport &amp; Berat</a>
         <a href="#quiz">Yarışma</a>
+        <a href="#itinerary">5 Gün Planı</a>
         <a href="#route">Rota &amp; Veri</a>
       </nav>
 
@@ -98,6 +99,16 @@
           <div class="map-tabs">
             <button type="button" class="btn active" data-map-tab="svg">81 İl SVG Sınır Haritası</button>
             <button type="button" class="btn" data-map-tab="leaflet">Canlı Harita &amp; Rota (Leaflet)</button>
+          </div>
+          <div class="map-lens-bar" aria-label="Harita Katmanı ve Yakınlaştırma">
+            <button type="button" class="btn btn-sm active" data-map-lens="status">Keşif</button>
+            <button type="button" class="btn btn-sm" data-map-lens="regions">7 Bölge</button>
+            <button type="button" class="btn btn-sm" data-map-lens="monuments">Anıt Yoğunluğu</button>
+            <span class="lens-sep" aria-hidden="true"></span>
+            <button type="button" class="btn btn-sm" id="btn-svg-zout" aria-label="Uzaklaştır">−</button>
+            <span class="svg-zoom-lbl" id="svg-zoom-lbl">100%</span>
+            <button type="button" class="btn btn-sm" id="btn-svg-zin" aria-label="Yakınlaştır">+</button>
+            <button type="button" class="btn btn-sm" id="btn-svg-zreset" aria-label="Haritayı sıfırla">Sıfırla</button>
           </div>
           <div class="map-legend">
             <span><i style="background:var(--svg-visited)"></i>Ziyaret Edildi</span>
@@ -159,8 +170,15 @@
           <button type="button" class="btn active" data-status="all">Tümü</button>
           <button type="button" class="btn" data-status="visited">Gezilen</button>
           <button type="button" class="btn" data-status="pending">Bekleyen</button>
+          <select id="sort-filter" class="select-input" aria-label="Sıralama">
+            <option value="plate">Plaka (01 → 81)</option>
+            <option value="name">Alfabetik (A → Z)</option>
+            <option value="landmarks">En Çok Miras</option>
+            <option value="visited">Gezilenler Önce</option>
+          </select>
         </div>
         <div class="filter-right">
+          <span class="cities-count-badge" id="cities-count-badge">81 il gösteriliyor</span>
           <button type="button" class="btn active" data-view-mode="cards">Fotoğraf Kartları</button>
           <button type="button" class="btn" data-view-mode="ledger">Kayıt Defteri</button>
         </div>
@@ -271,6 +289,18 @@
       <div id="quiz-mount"></div>
     </section>
 
+    <!-- Section 4.11: 5-Day GSB Seyahatsever Itinerary Planner -->
+    <section id="itinerary">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">GSB SEYAHATSEVER · 5 GÜN KURALI</p>
+          <h2>5 Günlük Sefer &amp; Kütüphane Programı</h2>
+        </div>
+        <p>81 ilden herhangi birini seçin; sabah İl Halk Kütüphanesi mesaisi, öğleden sonra miras rotası ve akşam yöresel mutfak programını Markdown olarak indirin.</p>
+      </div>
+      <div id="itinerary-mount"></div>
+    </section>
+
     <!-- Section 5: 2-Opt Route Planner & GPX / GeoJSON Export -->
     <section id="route">
       <div class="section-head">
@@ -333,6 +363,9 @@
   <script src="js/atlas/atlas-passport-certificate.js?v=73"></script>
   <script src="js/atlas/atlas-anatolia-quiz.js?v=73"></script>
   <script src="js/atlas/atlas-library-pomodoro.js?v=73"></script>
-  <script src="js/anadolu-atlas.js?v=75"></script>
+  <script src="js/atlas/atlas-visit-tracker.js?v=76"></script>
+  <script src="js/atlas/atlas-five-day-planner.js?v=76"></script>
+  <script src="js/atlas/atlas-ux-chrome.js?v=76"></script>
+  <script src="js/anadolu-atlas.js?v=76"></script>
 </body>
 </html>

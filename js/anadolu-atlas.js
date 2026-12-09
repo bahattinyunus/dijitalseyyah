@@ -101,12 +101,53 @@
     query: '',
     region: 'all',
     status: 'all',
+    sortBy: 'plate', // 'plate' | 'name' | 'landmarks' | 'visited'
     viewMode: 'cards', // 'cards' | 'ledger'
     monCat: 'all',
+    mapLens: 'status', // 'status' | 'regions' | 'monuments'
+    mapZoom: 1,
+    selectedPlate: null,
     routeOrigin: '04_IcAnadolu/Ankara',
     routeStops: 6,
     leafletMap: null
   };
+
+  const REGION_LENS_COLORS = {
+    '01_Marmara': '#4f7a96',
+    '02_Ege': '#4b8673',
+    '03_Akdeniz': '#c78a3b',
+    '04_IcAnadolu': '#b86b43',
+    '05_Karadeniz': '#3b6e52',
+    '06_DoguAnadolu': '#7b638a',
+    '07_GuneydoguAnadolu': '#b84232'
+  };
+
+  function updateMetricRibbon() {
+    const visitedList = state.list.filter((p) => p.visited);
+    const total = state.list.length || 81;
+    const visited = visitedList.length;
+    const pct = total ? Math.round((visited / total) * 1000) / 10 : 0;
+    const regionsVisited = new Set(visitedList.map((p) => p.region_code)).size;
+    const baseVisited = state.stats.visited_cities || 39;
+    const baseKm = state.stats.estimated_km || 10898;
+    const estKm = visited === baseVisited ? baseKm : Math.round((baseKm / Math.max(1, baseVisited)) * visited);
+    const days = visited * 5;
+
+    const elVis = document.getElementById('m-visited');
+    const elPct = document.getElementById('m-pct');
+    const elKm = document.getElementById('m-km');
+    const elDays = document.getElementById('m-days');
+    const elPhotos = document.getElementById('m-photos');
+    if (elVis) elVis.textContent = `${visited} / ${total}`;
+    if (elPct) {
+      elPct.textContent = `%${pct.toFixed(1)}`;
+      const em = elPct.nextElementSibling;
+      if (em && em.tagName === 'EM') em.textContent = `7 Bölgeden ${regionsVisited}'i`;
+    }
+    if (elKm) elKm.textContent = `${Number(estKm).toLocaleString('tr-TR')}`;
+    if (elDays) elDays.textContent = `${days} gün`;
+    if (elPhotos) elPhotos.textContent = `${(state.stats.total_photos || 162) + state.monuments.length}`;
+  }
 
   function initData() {
     const raw = (typeof TRAVEL_DATA !== 'undefined' ? TRAVEL_DATA : window.TRAVEL_DATA) || {};
@@ -116,7 +157,7 @@
     state.provinces = raw.provinces || {};
     state.stats = raw.stats || {};
     state.list = Object.entries(state.provinces)
-      .map(([key, p]) => ({ key, ...p }))
+      .map(([key, p]) => ({ key, ...p, defaultVisited: Boolean(p.visited) }))
       .sort((a, b) => (a.plate || 0) - (b.plate || 0));
 
     state.monuments = Array.isArray(window.SEYYAH_MONUMENTS_CATALOG)
@@ -134,13 +175,51 @@
       state.routeOrigin = state.list[0].key;
     }
 
-    // Populate Metric Ribbon
-    const s = state.stats;
-    document.getElementById('m-visited').textContent = `${s.visited_cities || 39} / ${s.total_cities || 81}`;
-    document.getElementById('m-pct').textContent = `%${s.progress_pct || 48.1}`;
-    document.getElementById('m-km').textContent = `${Number(s.estimated_km || 0).toLocaleString('tr-TR')}`;
-    document.getElementById('m-days').textContent = `${s.days_on_road || 195} gün`;
-    document.getElementById('m-photos').textContent = `${(s.total_photos || 162) + state.monuments.length}`;
+    updateMetricRibbon();
+  }
+
+  function applySvgLens() {
+    const pane = document.getElementById('svg-pane');
+    const svg = pane && pane.querySelector('svg');
+    if (!svg) return;
+    const byPlate = new Map(state.list.map((p) => [Number(p.plate), p]));
+
+    svg.querySelectorAll('g[data-plakakodu]').forEach((g) => {
+      const plate = Number(g.getAttribute('data-plakakodu'));
+      const prov = byPlate.get(plate);
+      if (!prov) return;
+      g.classList.toggle('visited', Boolean(prov.visited));
+      g.classList.toggle('selected', state.selectedPlate === plate);
+
+      // Reset inline lens colors first
+      const paths = g.querySelectorAll('path, polygon');
+      if (state.mapLens === 'status') {
+        paths.forEach((el) => { el.style.fill = ''; el.style.fillOpacity = ''; });
+      } else if (state.mapLens === 'regions') {
+        const col = REGION_LENS_COLORS[prov.region_code] || '#8b8477';
+        paths.forEach((el) => {
+          el.style.fill = state.selectedPlate === plate ? 'var(--red)' : col;
+          el.style.fillOpacity = prov.visited ? '0.92' : '0.42';
+        });
+      } else if (state.mapLens === 'monuments') {
+        const score = (state.monByKey[prov.key] || []).length * 2 + (prov.landmarks || []).length;
+        const opacity = Math.min(0.95, 0.22 + score * 0.08);
+        paths.forEach((el) => {
+          el.style.fill = state.selectedPlate === plate ? 'var(--red)' : (score >= 7 ? '#8e3226' : score >= 5 ? '#b84232' : '#c89b3c');
+          el.style.fillOpacity = String(opacity.toFixed(2));
+        });
+      }
+    });
+  }
+
+  function applySvgZoom() {
+    const svg = document.querySelector('#svg-pane svg');
+    if (!svg) return;
+    svg.style.transform = `scale(${state.mapZoom})`;
+    svg.style.transformOrigin = 'center center';
+    svg.style.transition = 'transform 0.22s ease';
+    const lbl = document.getElementById('svg-zoom-lbl');
+    if (lbl) lbl.textContent = `${Math.round(state.mapZoom * 100)}%`;
   }
 
   // ── 1. Real 81-Province SVG Map + Live Leaflet Map ──────────────────────
@@ -157,8 +236,13 @@
 
       svg.querySelectorAll('g[data-plakakodu]').forEach((g) => {
         const prov = byPlate.get(Number(g.getAttribute('data-plakakodu')));
-        if (prov && prov.visited) g.classList.add('visited');
+        if (prov) {
+          g.setAttribute('tabindex', '0');
+          g.setAttribute('role', 'button');
+          g.setAttribute('aria-label', `${String(prov.plate).padStart(2, '0')} ${prov.name} — ${prov.visited ? 'Ziyaret Edildi' : 'Keşif Bekliyor'}`);
+        }
       });
+      applySvgLens();
 
       svg.addEventListener('mouseover', (e) => {
         const g = e.target.closest ? e.target.closest('g[data-plakakodu]') : null;
@@ -166,8 +250,9 @@
         const prov = byPlate.get(Number(g.getAttribute('data-plakakodu')));
         if (!prov) return;
         const mc = (state.monByKey[prov.key] || []).length;
+        const lm = (prov.landmarks || []).length;
         tip.hidden = false;
-        tip.innerHTML = `<strong>${String(prov.plate).padStart(2, '0')} · ${esc(prov.name)}</strong><small>${prov.visited ? 'Ziyaret Edildi' : 'Keşif Bekliyor'} · ${esc(prov.region)}${mc ? ` · ${mc} anıt` : ''}</small>`;
+        tip.innerHTML = `<strong>${String(prov.plate).padStart(2, '0')} · ${esc(prov.name)}</strong><small>${prov.visited ? 'Ziyaret Edildi' : 'Keşif Bekliyor'} · ${esc(prov.region)} · ${lm} durak${mc ? ` · ${mc} anıt` : ''}</small>`;
       });
 
       svg.addEventListener('mousemove', (e) => {
@@ -181,8 +266,26 @@
       svg.addEventListener('click', (e) => {
         const g = e.target.closest ? e.target.closest('g[data-plakakodu]') : null;
         if (!g) return;
-        const prov = byPlate.get(Number(g.getAttribute('data-plakakodu')));
-        if (prov) api.openDossier(prov.key);
+        const plate = Number(g.getAttribute('data-plakakodu'));
+        const prov = byPlate.get(plate);
+        if (prov) {
+          state.selectedPlate = plate;
+          applySvgLens();
+          api.openDossier(prov.key);
+        }
+      });
+      svg.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const g = e.target.closest ? e.target.closest('g[data-plakakodu]') : null;
+        if (!g) return;
+        e.preventDefault();
+        const plate = Number(g.getAttribute('data-plakakodu'));
+        const prov = byPlate.get(plate);
+        if (prov) {
+          state.selectedPlate = plate;
+          applySvgLens();
+          api.openDossier(prov.key);
+        }
       });
     } catch (err) {
       pane.innerHTML = '<p style="padding:24px;color:var(--muted);">SVG harita yüklenemedi.</p>';
@@ -228,17 +331,14 @@
 
   // ── 2. 7-Region Destination Cards (tourly showcase) ─────────────────────
   function renderRegions() {
-    const breakdown = (state.stats && state.stats.regional_breakdown) || {};
     const grid = document.getElementById('regions-grid');
+    if (!grid) return;
     grid.innerHTML = REGION_META.map((r) => {
       const regCities = state.list.filter((p) => p.region_code === r.code);
-      const bRaw = breakdown[r.code];
-      const total = bRaw ? bRaw.total : regCities.length;
-      const visited = bRaw ? bRaw.visited : regCities.filter((p) => p.visited).length;
+      const total = regCities.length;
+      const visited = regCities.filter((p) => p.visited).length;
       const pending = Math.max(0, total - visited);
-      const pct = bRaw && typeof bRaw.percentage === 'number'
-        ? bRaw.percentage
-        : (total ? Math.round((visited / total) * 1000) / 10 : 0);
+      const pct = total ? Math.round((visited / total) * 1000) / 10 : 0;
       const pctLabel = `%${pct.toFixed(1)}`;
       return `
         <button type="button" class="region-card" data-pick-region="${r.code}">
@@ -288,6 +388,26 @@
       }
       return true;
     });
+
+    if (state.sortBy === 'name') {
+      filtered.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+    } else if (state.sortBy === 'landmarks') {
+      filtered.sort((a, b) => {
+        const sa = (a.landmarks || []).length + (state.monByKey[a.key] || []).length;
+        const sb = (b.landmarks || []).length + (state.monByKey[b.key] || []).length;
+        return sb - sa || (a.plate - b.plate);
+      });
+    } else if (state.sortBy === 'visited') {
+      filtered.sort((a, b) => (Number(Boolean(b.visited)) - Number(Boolean(a.visited))) || (a.plate - b.plate));
+    } else {
+      filtered.sort((a, b) => (a.plate || 0) - (b.plate || 0));
+    }
+
+    const countEl = document.getElementById('cities-count-badge');
+    if (countEl) {
+      const vCnt = filtered.filter((p) => p.visited).length;
+      countEl.textContent = `${filtered.length} il gösteriliyor (${vCnt} gezildi)`;
+    }
 
     const mount = document.getElementById('cities-mount');
     if (!filtered.length) {
@@ -639,6 +759,27 @@
       state.region = e.target.value;
       renderCities();
     });
+    const sortSel = document.getElementById('sort-filter');
+    if (sortSel) {
+      sortSel.addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        renderCities();
+      });
+    }
+    // SVG Map Lens & Zoom Controls
+    document.querySelectorAll('[data-map-lens]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mapLens = btn.getAttribute('data-map-lens');
+        document.querySelectorAll('[data-map-lens]').forEach((b) => b.classList.toggle('active', b === btn));
+        applySvgLens();
+      });
+    });
+    const btnZoomIn = document.getElementById('btn-svg-zin');
+    const btnZoomOut = document.getElementById('btn-svg-zout');
+    const btnZoomReset = document.getElementById('btn-svg-zreset');
+    if (btnZoomIn) btnZoomIn.addEventListener('click', () => { state.mapZoom = Math.min(2.2, +(state.mapZoom + 0.2).toFixed(2)); applySvgZoom(); });
+    if (btnZoomOut) btnZoomOut.addEventListener('click', () => { state.mapZoom = Math.max(0.8, +(state.mapZoom - 0.2).toFixed(2)); applySvgZoom(); });
+    if (btnZoomReset) btnZoomReset.addEventListener('click', () => { state.mapZoom = 1; applySvgZoom(); });
     document.querySelectorAll('[data-status]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.status = btn.getAttribute('data-status');
@@ -702,6 +843,15 @@
     }, true);
   }
 
+  function recalculateAndRender() {
+    updateMetricRibbon();
+    applySvgLens();
+    renderRegions();
+    renderCities();
+    renderRoutePlanner();
+    window.dispatchEvent(new CustomEvent('anadolu:state-updated', { detail: { state } }));
+  }
+
   const api = {
     state,
     openDossier: (key) => openDossier(key),
@@ -709,7 +859,12 @@
     openLightbox: (src, cap) => openLightbox(src, cap),
     closeLightbox: () => closeLightbox(),
     renderCities: () => renderCities(),
-    renderMonuments: () => renderMonuments()
+    renderRegions: () => renderRegions(),
+    renderMonuments: () => renderMonuments(),
+    renderRoutePlanner: () => renderRoutePlanner(),
+    applySvgLens: () => applySvgLens(),
+    recalculateAndRender: () => recalculateAndRender(),
+    roadKm: (a, b) => roadKm(a, b)
   };
   window.ANADOLU_ATLAS = api;
 
