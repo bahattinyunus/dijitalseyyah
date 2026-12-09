@@ -42,3 +42,7 @@ ENV/
 
 # Logs
 *.log
+
+# Node / Netlify
+node_modules/
+.netlify/

@@ -4,18 +4,6 @@
 [functions]
   directory = "netlify/functions"
 
-[[redirects]]
-  from = "/admin"
-  to = "/#admin"
-  status = 302
-  force = true
-
-[[redirects]]
-  from = "/admin/*"
-  to = "/#admin"
-  status = 302
-  force = true
-
 [[headers]]
   for = "/sw.js"
   [headers.values]
@@ -25,6 +13,12 @@
   for = "/index.html"
   [headers.values]
     Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/admin/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
   for = "/web_data.js"
