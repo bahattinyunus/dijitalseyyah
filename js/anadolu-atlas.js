@@ -228,17 +228,34 @@
     const breakdown = (state.stats && state.stats.regional_breakdown) || {};
     const grid = document.getElementById('regions-grid');
     grid.innerHTML = REGION_META.map((r) => {
-      const b = breakdown[r.code] || { visited: 0, total: 10, percentage: 0 };
+      const regCities = state.list.filter((p) => p.region_code === r.code);
+      const bRaw = breakdown[r.code];
+      const total = bRaw ? bRaw.total : regCities.length;
+      const visited = bRaw ? bRaw.visited : regCities.filter((p) => p.visited).length;
+      const pending = Math.max(0, total - visited);
+      const pct = bRaw && typeof bRaw.percentage === 'number'
+        ? bRaw.percentage
+        : (total ? Math.round((visited / total) * 1000) / 10 : 0);
+      const pctLabel = `%${pct.toFixed(1)}`;
       return `
         <button type="button" class="region-card" data-pick-region="${r.code}">
           <div class="region-card-media">
             <img src="${esc(r.img)}" alt="${esc(r.name)}" loading="lazy" decoding="async">
-            <span class="region-pct-tag">%${b.percentage} · ${b.visited}/${b.total}</span>
+            <span class="region-pct-tag">${pctLabel} · ${visited}/${total} İl</span>
           </div>
           <div class="region-card-body">
-            <h3>${esc(r.name)}</h3>
+            <div class="region-body-top">
+              <h3>${esc(r.name)}</h3>
+              <strong class="region-ratio-val ${visited === 0 ? 'zero' : ''}">${pctLabel}</strong>
+            </div>
             <p>${esc(r.desc)}</p>
-            <div class="reg-progress"><span style="width:${b.percentage}%"></span></div>
+            <div class="reg-progress" aria-label="${esc(r.name)} keşif oranı ${pctLabel}">
+              <span style="width:${pct}%"></span>
+            </div>
+            <div class="region-meta-row">
+              <span><strong>${visited} / ${total}</strong> il gezildi</span>
+              <span>${pending > 0 ? `${pending} bekliyor` : 'Tamamlandı'}</span>
+            </div>
           </div>
         </button>
       `;

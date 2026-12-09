@@ -413,12 +413,15 @@ button, input, select { font: inherit; color: inherit; }
   text-align: left;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  width: 100%;
   transition: transform 0.22s ease, border-color 0.22s ease;
 }
 .region-card:hover { transform: translateY(-3px); border-color: var(--line-strong); }
 
 .region-card-media {
   position: relative;
+  width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--paper-warm);
@@ -437,18 +440,28 @@ button, input, select { font: inherit; color: inherit; }
   position: absolute;
   top: 10px;
   right: 10px;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(20, 20, 20, 0.82);
+  background: rgba(20, 20, 20, 0.86);
   color: #fbfaf4;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .region-card-body {
+  width: 100%;
   padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.region-body-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 8px;
 }
 
@@ -458,21 +471,51 @@ button, input, select { font: inherit; color: inherit; }
   color: var(--ink);
 }
 
+.region-ratio-val {
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.region-ratio-val.zero {
+  color: var(--red);
+}
+
 .region-card-body p {
   font-size: 0.78rem;
   color: var(--muted);
+  flex: 1;
 }
 
 .reg-progress {
-  height: 4px;
+  width: 100%;
+  height: 7px;
   border-radius: 999px;
   background: var(--paper-warm);
+  border: 1px solid var(--line);
   overflow: hidden;
 }
 .reg-progress span {
   display: block;
   height: 100%;
   background: var(--green);
+  border-radius: 999px;
+}
+
+.region-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.region-meta-row strong {
+  color: var(--ink);
 }
 
 /* ── 81 Provinces Filter Bar, Photo Grid & Archival Ledger ──────────────── */
