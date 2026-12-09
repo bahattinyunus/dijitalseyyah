@@ -1,0 +1,670 @@
+/* ==========================================================================
+   Dijital Seyyah — Anadolu Seyahatnamesi (Archival Editorial Travel Atlas)
+   Clean vanilla JS engine combining:
+     - YiweiCreates/journey-atlas (archival atlas, metric ribbon, ledger)
+     - codewithsadee/tourly (editorial region cards, monument photography gallery)
+     - dnomak/svg-turkiye-haritasi (real 81-province SVG polygon map)
+     - thkleinert/travel-map (keyless Esri ArcGIS Leaflet interactive map)
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const REGION_META = [
+    { code: '01_Marmara', name: 'Marmara Bölgesi', img: 'assets/regions/01_Marmara.jpg', desc: 'İmparatorluk başkentleri, boğazlar ve kadim ticaret yolları.' },
+    { code: '02_Ege', name: 'Ege Bölgesi', img: 'assets/regions/02_Ege.jpg', desc: 'Antik kentler, zeytinlikler ve berrak kıyılar.' },
+    { code: '03_Akdeniz', name: 'Akdeniz Bölgesi', img: 'assets/regions/03_Akdeniz.jpg', desc: 'Toroslar, Likya mirası ve güneşli liman şehirleri.' },
+    { code: '04_IcAnadolu', name: 'İç Anadolu Bölgesi', img: 'assets/regions/04_IcAnadolu.jpg', desc: 'Selçuklu başkentleri, kervansaraylar ve bozkırın irfanı.' },
+    { code: '05_Karadeniz', name: 'Karadeniz Bölgesi', img: 'assets/regions/05_Karadeniz.jpg', desc: 'Sisli yaylalar, manastırlar ve hırçın kıyı şeridi.' },
+    { code: '06_DoguAnadolu', name: 'Doğu Anadolu Bölgesi', img: 'assets/regions/06_DoguAnadolu.jpg', desc: 'Yüksek platolar, Urartu kaleleri ve volkanik göller.' },
+    { code: '07_GuneydoguAnadolu', name: 'Güneydoğu Anadolu', img: 'assets/regions/07_GuneydoguAnadolu.jpg', desc: 'Yukarı Mezopotamya, taş konaklar ve insanlık tarihinin şafağı.' }
+  ];
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function normTr(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/İ/g, 'i')
+      .replace(/I/g, 'ı')
+      .toLowerCase()
+      .replace(/ç/g, 'c')
+      .replace(/ğ/g, 'g')
+      .replace(/ı/g, 'i')
+      .replace(/ö/g, 'o')
+      .replace(/ş/g, 's')
+      .replace(/ü/g, 'u')
+      .trim();
+  }
+
+  function roadKm(a, b) {
+    const R = 6371.0;
+    const rad = (d) => (d * Math.PI) / 180;
+    const dLat = rad(b.lat - a.lat);
+    const dLng = rad(b.lng - a.lng);
+    const s =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s)) * 1.35);
+  }
+
+  function twoOpt(stops) {
+    if (stops.length <= 3) return stops;
+    const total = (seq) => {
+      let sum = 0;
+      for (let i = 0; i < seq.length - 1; i++) sum += roadKm(seq[i], seq[i + 1]);
+      return sum;
+    };
+    let best = stops.slice();
+    let bestD = total(best);
+    let improved = true;
+    while (improved) {
+      improved = false;
+      for (let i = 1; i < best.length - 1; i++) {
+        for (let j = i + 1; j < best.length; j++) {
+          const cand = best.slice(0, i).concat(best.slice(i, j + 1).reverse(), best.slice(j + 1));
+          const d = total(cand);
+          if (d + 1 < bestD) { best = cand; bestD = d; improved = true; }
+        }
+      }
+    }
+    return best;
+  }
+
+  function downloadFile(name, text, mime) {
+    const blob = new Blob([text], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+  }
+
+  const state = {
+    provinces: {},
+    list: [],
+    stats: {},
+    monuments: [],
+    monByKey: {},
+    query: '',
+    region: 'all',
+    status: 'all',
+    viewMode: 'cards', // 'cards' | 'ledger'
+    monCat: 'all',
+    routeOrigin: '04_IcAnadolu/Ankara',
+    routeStops: 6,
+    leafletMap: null
+  };
+
+  function initData() {
+    const raw = window.TRAVEL_DATA || {};
+    state.provinces = raw.provinces || {};
+    state.stats = raw.stats || {};
+    state.list = Object.entries(state.provinces)
+      .map(([key, p]) => ({ key, ...p }))
+      .sort((a, b) => (a.plate || 0) - (b.plate || 0));
+
+    state.monuments = Array.isArray(window.SEYYAH_MONUMENTS_CATALOG)
+      ? window.SEYYAH_MONUMENTS_CATALOG
+      : [];
+    state.monByKey = {};
+    state.monuments.forEach((m) => {
+      (m.provinces || []).forEach((pk) => {
+        if (!state.monByKey[pk]) state.monByKey[pk] = [];
+        state.monByKey[pk].push(m);
+      });
+    });
+
+    if (!state.provinces[state.routeOrigin] && state.list.length) {
+      state.routeOrigin = state.list[0].key;
+    }
+
+    // Populate Metric Ribbon
+    const s = state.stats;
+    document.getElementById('m-visited').textContent = `${s.visited_cities || 39} / ${s.total_cities || 81}`;
+    document.getElementById('m-pct').textContent = `%${s.progress_pct || 48.1}`;
+    document.getElementById('m-km').textContent = `${Number(s.estimated_km || 0).toLocaleString('tr-TR')}`;
+    document.getElementById('m-days').textContent = `${s.days_on_road || 195} gün`;
+    document.getElementById('m-photos').textContent = `${(s.total_photos || 162) + state.monuments.length}`;
+  }
+
+  // ── 1. Real 81-Province SVG Map + Live Leaflet Map ──────────────────────
+  async function initSvgMap() {
+    const pane = document.getElementById('svg-pane');
+    const tip = document.getElementById('svg-tip');
+    try {
+      const res = await fetch('assets/svg-turkiye-haritasi.svg');
+      const svgText = await res.text();
+      pane.insertAdjacentHTML('afterbegin', svgText);
+
+      const svg = pane.querySelector('svg');
+      const byPlate = new Map(state.list.map((p) => [Number(p.plate), p]));
+
+      svg.querySelectorAll('g[data-plakakodu]').forEach((g) => {
+        const prov = byPlate.get(Number(g.getAttribute('data-plakakodu')));
+        if (prov && prov.visited) g.classList.add('visited');
+      });
+
+      svg.addEventListener('mouseover', (e) => {
+        const g = e.target.closest ? e.target.closest('g[data-plakakodu]') : null;
+        if (!g) return;
+        const prov = byPlate.get(Number(g.getAttribute('data-plakakodu')));
+        if (!prov) return;
+        const mc = (state.monByKey[prov.key] || []).length;
+        tip.hidden = false;
+        tip.innerHTML = `<strong>${String(prov.plate).padStart(2, '0')} · ${esc(prov.name)}</strong><small>${prov.visited ? 'Ziyaret Edildi' : 'Keşif Bekliyor'} · ${esc(prov.region)}${mc ? ` · ${mc} anıt` : ''}</small>`;
+      });
+
+      svg.addEventListener('mousemove', (e) => {
+        if (tip.hidden) return;
+        const rect = pane.getBoundingClientRect();
+        tip.style.left = `${Math.min(rect.width - 210, Math.max(12, e.clientX - rect.left + 14))}px`;
+        tip.style.top = `${Math.max(12, e.clientY - rect.top - 52)}px`;
+      });
+
+      svg.addEventListener('mouseout', () => { tip.hidden = true; });
+      svg.addEventListener('click', (e) => {
+        const g = e.target.closest ? e.target.closest('g[data-plakakodu]') : null;
+        if (!g) return;
+        const prov = byPlate.get(Number(g.getAttribute('data-plakakodu')));
+        if (prov) openDossier(prov.key);
+      });
+    } catch (err) {
+      pane.innerHTML = '<p style="padding:24px;color:var(--muted);">SVG harita yüklenemedi.</p>';
+    }
+  }
+
+  function ensureLeafletMap() {
+    if (state.leafletMap) {
+      setTimeout(() => state.leafletMap.invalidateSize(), 60);
+      return;
+    }
+    const map = L.map('leaflet-map', { center: [39.0, 35.2], zoom: 6, minZoom: 5, maxZoom: 16 });
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '&copy; Esri, HERE, OpenStreetMap',
+      subdomains: 'abc',
+      maxNativeZoom: 18
+    }).addTo(map);
+
+    const visitedSeq = state.list.filter((p) => p.visited).sort((a, b) => (a.lng - b.lng) || (a.lat - b.lat));
+    if (visitedSeq.length > 1) {
+      L.polyline(visitedSeq.map((p) => [p.lat, p.lng]), {
+        color: '#b84232',
+        weight: 2.2,
+        opacity: 0.78,
+        dashArray: '5, 6'
+      }).addTo(map);
+    }
+
+    state.list.forEach((p) => {
+      const m = L.circleMarker([p.lat, p.lng], {
+        radius: p.visited ? 6.5 : 4.5,
+        fillColor: p.visited ? '#3f6e5c' : '#8b8477',
+        color: '#fbfaf4',
+        weight: 1.5,
+        fillOpacity: p.visited ? 0.95 : 0.65
+      }).addTo(map);
+      m.bindTooltip(`${String(p.plate).padStart(2, '0')} ${p.name}`, { direction: 'top' });
+      m.on('click', () => openDossier(p.key));
+    });
+
+    state.leafletMap = map;
+  }
+
+  // ── 2. 7-Region Destination Cards (tourly showcase) ─────────────────────
+  function renderRegions() {
+    const breakdown = (state.stats && state.stats.regional_breakdown) || {};
+    const grid = document.getElementById('regions-grid');
+    grid.innerHTML = REGION_META.map((r) => {
+      const b = breakdown[r.code] || { visited: 0, total: 10, percentage: 0 };
+      return `
+        <button type="button" class="region-card" data-pick-region="${r.code}">
+          <div class="region-card-media">
+            <img src="${esc(r.img)}" alt="${esc(r.name)}" loading="lazy" decoding="async">
+            <span class="region-pct-tag">%${b.percentage} · ${b.visited}/${b.total}</span>
+          </div>
+          <div class="region-card-body">
+            <h3>${esc(r.name)}</h3>
+            <p>${esc(r.desc)}</p>
+            <div class="reg-progress"><span style="width:${b.percentage}%"></span></div>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-pick-region]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.region = btn.getAttribute('data-pick-region');
+        document.getElementById('region-filter').value = state.region;
+        renderCities();
+        document.getElementById('provinces').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  }
+
+  // ── 3. 81 Provinces Cards & Archival Ledger ─────────────────────────────
+  function renderCities() {
+    const q = normTr(state.query);
+    const filtered = state.list.filter((p) => {
+      if (state.region !== 'all' && p.region_code !== state.region) return false;
+      if (state.status === 'visited' && !p.visited) return false;
+      if (state.status === 'pending' && p.visited) return false;
+      if (q) {
+        const mons = (state.monByKey[p.key] || []).map((m) => m.title).join(' ');
+        const blob = normTr(`${p.name} ${p.plate} ${p.region} ${(p.landmarks || []).join(' ')} ${(p.specialties || []).join(' ')} ${mons}`);
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const mount = document.getElementById('cities-mount');
+    if (!filtered.length) {
+      mount.innerHTML = '<p style="padding:28px;text-align:center;color:var(--muted);">Arama kriterlerine uygun il bulunamadı.</p>';
+      return;
+    }
+
+    if (state.viewMode === 'ledger') {
+      mount.innerHTML = `
+        <div class="ledger-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Plaka</th>
+                <th>İl</th>
+                <th>Bölge</th>
+                <th>Durum</th>
+                <th>Öne Çıkan Miras</th>
+                <th>Kütüphane Ofisi</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered
+                .map(
+                  (p) => `
+                <tr data-open-city="${esc(p.key)}">
+                  <td><strong>${String(p.plate).padStart(2, '0')}</strong></td>
+                  <td><strong>${esc(p.name)}</strong></td>
+                  <td>${esc(p.region)}</td>
+                  <td><span class="pill-dot ${p.visited ? 'visited' : ''}"><i></i>${p.visited ? 'Gezildi' : 'Bekliyor'}</span></td>
+                  <td>${esc((p.landmarks || []).slice(0, 2).join(', '))}</td>
+                  <td>${esc(p.custom_library || p.library || 'İl Halk Kütüphanesi')}</td>
+                </tr>
+              `
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } else {
+      mount.innerHTML = `
+        <div class="cities-grid">
+          ${filtered
+            .map((p) => {
+              const mc = (state.monByKey[p.key] || []).length;
+              const qtxt = (p.custom_quote || p.quote || '').slice(0, 96);
+              return `
+                <article class="city-card" data-open-city="${esc(p.key)}">
+                  <div class="city-card-img">
+                    <img src="${esc(p.banner_rel || 'assets/banner.jpg')}" alt="${esc(p.name)}" loading="lazy" decoding="async">
+                    <span class="city-plate-tag">${String(p.plate).padStart(2, '0')}</span>
+                    <span class="city-status-tag ${p.visited ? 'visited' : ''}">${p.visited ? 'Gezildi' : 'Bekliyor'}</span>
+                  </div>
+                  <div class="city-card-body">
+                    <div class="city-card-region">${esc(p.region)}</div>
+                    <h3>${esc(p.name)}</h3>
+                    <p class="city-card-quote">${esc(qtxt)}${qtxt.length >= 96 ? '…' : ''}</p>
+                    <div class="city-card-foot">
+                      <span>${(p.landmarks || []).length} durak</span>
+                      <span>${mc ? `${mc} anıt fotoğrafı` : 'İl dosyası ➔'}</span>
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    }
+
+    mount.querySelectorAll('[data-open-city]').forEach((el) => {
+      el.addEventListener('click', () => openDossier(el.getAttribute('data-open-city')));
+    });
+  }
+
+  // ── 4. 86 Authentic Monuments Gallery (tourly gallery) ──────────────────
+  function renderMonuments() {
+    const shown = state.monuments.filter(
+      (m) => state.monCat === 'all' || m.category === state.monCat
+    );
+    const grid = document.getElementById('monuments-grid');
+    grid.innerHTML = shown
+      .map(
+        (m) => `
+      <figure class="mon-card" data-lb-src="${esc(m.src)}" data-lb-cap="${esc(`${m.title} — ${m.category}`)}">
+        <img src="${esc(m.src)}" alt="${esc(m.title)}" loading="lazy" decoding="async">
+        <figcaption class="mon-overlay">
+          <div class="mon-cat">${esc(m.category)}</div>
+          <h4>${esc(m.title)}</h4>
+        </figcaption>
+      </figure>
+    `
+      )
+      .join('');
+
+    grid.querySelectorAll('[data-lb-src]').forEach((el) => {
+      el.addEventListener('click', () =>
+        openLightbox(el.getAttribute('data-lb-src'), el.getAttribute('data-lb-cap'))
+      );
+    });
+  }
+
+  // ── 5. 2-Opt Route Planner & GPX / GeoJSON Export ───────────────────────
+  function renderRoutePlanner() {
+    const sel = document.getElementById('route-origin');
+    if (!sel.options.length) {
+      sel.innerHTML = state.list
+        .map(
+          (p) =>
+            `<option value="${esc(p.key)}" ${p.key === state.routeOrigin ? 'selected' : ''}>${String(p.plate).padStart(2, '0')} · ${esc(p.name)}</option>`
+        )
+        .join('');
+    }
+
+    const origin = state.provinces[state.routeOrigin] || state.list[0];
+    const unvisited = state.list.filter((p) => !p.visited && p.key !== state.routeOrigin);
+    let cur = { key: state.routeOrigin, ...origin };
+    const rem = unvisited.slice();
+    const rawSeq = [cur];
+
+    while (rem.length && rawSeq.length <= state.routeStops) {
+      rem.sort((a, b) => roadKm(cur, a) - roadKm(cur, b));
+      const next = rem.shift();
+      rawSeq.push(next);
+      cur = next;
+    }
+
+    const opt = twoOpt(rawSeq);
+    let totalKm = 0;
+    const rows = opt.map((s, idx) => {
+      const seg = idx === 0 ? 0 : roadKm(opt[idx - 1], s);
+      totalKm += seg;
+      return { ...s, seg };
+    });
+
+    document.getElementById('route-summary').innerHTML =
+      `Toplam <strong>${totalKm.toLocaleString('tr-TR')} km</strong> · ${(rows.length - 1) * 5} gün (${rows.length - 1} yeni il)`;
+
+    const grid = document.getElementById('route-grid');
+    grid.innerHTML = rows
+      .map(
+        (r, idx) => `
+      <div class="route-step" data-open-city="${esc(r.key)}">
+        <small>${idx === 0 ? 'Başlangıç' : `${idx}. Durak · +${r.seg} km`}</small>
+        <strong>${String(r.plate).padStart(2, '0')} · ${esc(r.name)}</strong>
+        <span>${esc(r.region)}</span>
+      </div>
+    `
+      )
+      .join('');
+
+    grid.querySelectorAll('[data-open-city]').forEach((el) => {
+      el.addEventListener('click', () => openDossier(el.getAttribute('data-open-city')));
+    });
+
+    document.getElementById('btn-dl-gpx').onclick = () => {
+      const wpts = rows
+        .map((s, i) => `  <wpt lat="${s.lat}" lon="${s.lng}"><name>${i + 1}. ${esc(s.name)}</name></wpt>`)
+        .join('\n');
+      const rtepts = rows
+        .map((s) => `    <rtept lat="${s.lat}" lon="${s.lng}"><name>${esc(s.name)}</name></rtept>`)
+        .join('\n');
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Dijital Seyyah" xmlns="http://www.topografix.com/GPX/1/1">\n${wpts}\n  <rte><name>Anadolu 2-Opt Rota</name>\n${rtepts}\n  </rte>\n</gpx>`;
+      downloadFile('anadolu-2opt-rota.gpx', xml, 'application/gpx+xml;charset=utf-8');
+    };
+
+    document.getElementById('btn-dl-geo').onclick = () => {
+      const fc = {
+        type: 'FeatureCollection',
+        features: state.list.map((p) => ({
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
+          properties: { plate: p.plate, name: p.name, region: p.region, visited: Boolean(p.visited) }
+        }))
+      };
+      downloadFile('anadolu-81-il.geojson', JSON.stringify(fc, null, 2), 'application/geo+json;charset=utf-8');
+    };
+  }
+
+  // ── Editorial City Dossier Modal ────────────────────────────────────────
+  function openDossier(key) {
+    const p = state.provinces[key];
+    if (!p) return;
+
+    const mons = state.monByKey[key] || [];
+    const neighbors = state.list
+      .filter((o) => o.key !== key)
+      .map((o) => ({ ...o, km: roadKm(p, o) }))
+      .sort((a, b) => a.km - b.km)
+      .slice(0, 4);
+
+    const photos = [];
+    if (p.banner_rel) photos.push({ src: p.banner_rel, title: `${p.name} — Kapak` });
+    if (p.gallery_rel) photos.push({ src: p.gallery_rel, title: `${p.name} — Şehir Vitrini` });
+    mons.forEach((m) => photos.push({ src: m.src, title: `${m.title} (${m.category})` }));
+
+    const backdrop = document.getElementById('dossier-backdrop');
+    document.getElementById('dossier-modal').innerHTML = `
+      <div class="dossier-hero">
+        <img src="${esc(p.banner_rel || 'assets/banner.jpg')}" alt="${esc(p.name)}" data-lb-src="${esc(p.banner_rel || 'assets/banner.jpg')}" data-lb-cap="${esc(p.name)}">
+        <div class="dossier-hero-scrim"></div>
+        <button type="button" class="dossier-close" id="btn-dossier-close" aria-label="Kapat">&times;</button>
+        <div class="dossier-hero-text">
+          <span>${String(p.plate).padStart(2, '0')} · ${esc(p.region)} · ${p.visited ? 'Ziyaret Edildi' : 'Keşif Bekliyor'}</span>
+          <h2>${esc(p.name)}</h2>
+        </div>
+      </div>
+      <div class="dossier-body">
+        ${p.custom_quote || p.quote ? `<blockquote class="dossier-quote">"${esc(p.custom_quote || p.quote)}"</blockquote>` : ''}
+
+        <div class="dossier-sec">
+          <h3>Görsel Arşivi (${photos.length} Fotoğraf)</h3>
+          <div class="dossier-photos">
+            ${photos
+              .map(
+                (ph) => `
+              <div class="dossier-photo" data-lb-src="${esc(ph.src)}" data-lb-cap="${esc(ph.title)}">
+                <img src="${esc(ph.src)}" alt="${esc(ph.title)}" loading="lazy" decoding="async">
+                <span>${esc(ph.title)}</span>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        ${p.history ? `<div class="dossier-sec"><h3>Tarihsel Arka Plan</h3><p>${esc(p.history)}</p></div>` : ''}
+
+        ${
+          (p.landmarks || []).length
+            ? `<div class="dossier-sec"><h3>Öne Çıkan Duraklar</h3><div class="chip-list">${p.landmarks.map((l) => `<span class="chip">${esc(l)}</span>`).join('')}</div></div>`
+            : ''
+        }
+
+        ${
+          (p.specialties || []).length
+            ? `<div class="dossier-sec"><h3>Yöresel Lezzetler</h3><div class="chip-list">${p.specialties.map((s) => `<span class="chip">${esc(s)}</span>`).join('')}</div></div>`
+            : ''
+        }
+
+        <div class="dossier-sec">
+          <h3>Kütüphane Ofisi</h3>
+          <p>${esc(p.custom_library || p.library || 'İl Halk Kütüphanesi')}</p>
+        </div>
+
+        ${p.reflection ? `<div class="dossier-sec"><h3>Seyyahın Not Defterinden</h3><p>${esc(p.reflection)}</p></div>` : ''}
+
+        <div class="dossier-sec">
+          <h3>En Yakın 4 Komşu İl</h3>
+          <div class="chip-list">
+            ${neighbors
+              .map(
+                (n) =>
+                  `<button type="button" class="chip btn-chip" data-jump-city="${esc(n.key)}">${String(n.plate).padStart(2, '0')} ${esc(n.name)} (~${n.km} km)</button>`
+              )
+              .join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    backdrop.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    document.getElementById('btn-dossier-close').addEventListener('click', closeDossier);
+    backdrop.querySelectorAll('[data-jump-city]').forEach((b) => {
+      b.addEventListener('click', () => openDossier(b.getAttribute('data-jump-city')));
+    });
+    backdrop.querySelectorAll('[data-lb-src]').forEach((el) => {
+      el.addEventListener('click', () =>
+        openLightbox(el.getAttribute('data-lb-src'), el.getAttribute('data-lb-cap'))
+      );
+    });
+  }
+
+  function closeDossier() {
+    document.getElementById('dossier-backdrop').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function openLightbox(src, cap) {
+    document.getElementById('lb-img').src = src;
+    document.getElementById('lb-cap').textContent = cap || '';
+    document.getElementById('lb-backdrop').classList.add('open');
+  }
+
+  function closeLightbox() {
+    document.getElementById('lb-backdrop').classList.remove('open');
+  }
+
+  function bindUi() {
+    // Map mode switch (81-Province SVG vs Live Leaflet)
+    document.querySelectorAll('[data-map-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-map-tab');
+        document.querySelectorAll('[data-map-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+        document.getElementById('svg-pane').hidden = mode !== 'svg';
+        document.getElementById('leaflet-pane').hidden = mode !== 'leaflet';
+        if (mode === 'leaflet') ensureLeafletMap();
+      });
+    });
+
+    // Theme toggle (Archival Paper Light vs Dark Ink)
+    const themeBtn = document.getElementById('btn-theme');
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      themeBtn.textContent = isDark ? 'Gece Mürekkebi' : 'Arşiv Kâğıdı';
+    });
+
+    // Random city
+    document.getElementById('btn-random').addEventListener('click', () => {
+      if (!state.list.length) return;
+      const pick = state.list[Math.floor(Math.random() * state.list.length)];
+      openDossier(pick.key);
+    });
+
+    // Province filters
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.query = e.target.value;
+      renderCities();
+    });
+    document.getElementById('region-filter').addEventListener('change', (e) => {
+      state.region = e.target.value;
+      renderCities();
+    });
+    document.querySelectorAll('[data-status]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.status = btn.getAttribute('data-status');
+        document.querySelectorAll('[data-status]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderCities();
+      });
+    });
+    document.querySelectorAll('[data-view-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.viewMode = btn.getAttribute('data-view-mode');
+        document.querySelectorAll('[data-view-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderCities();
+      });
+    });
+
+    // Monument category filter
+    document.querySelectorAll('[data-mon-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.monCat = btn.getAttribute('data-mon-cat');
+        document.querySelectorAll('[data-mon-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderMonuments();
+      });
+    });
+
+    // Route controls
+    document.getElementById('route-origin').addEventListener('change', (e) => {
+      state.routeOrigin = e.target.value;
+      renderRoutePlanner();
+    });
+    document.getElementById('route-stops').addEventListener('change', (e) => {
+      state.routeStops = Number(e.target.value);
+      renderRoutePlanner();
+    });
+
+    // Modal & Lightbox dismissal
+    document.getElementById('dossier-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'dossier-backdrop') closeDossier();
+    });
+    document.getElementById('btn-lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('lb-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'lb-backdrop') closeLightbox();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('lb-backdrop').classList.contains('open')) { closeLightbox(); return; }
+        if (document.getElementById('dossier-backdrop').classList.contains('open')) { closeDossier(); return; }
+      } else if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        const inp = document.getElementById('search-input');
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        inp.focus();
+      }
+    });
+
+    document.addEventListener('error', (e) => {
+      if (e.target && e.target.tagName === 'IMG' && !e.target.dataset.fb) {
+        e.target.dataset.fb = '1';
+        e.target.src = 'assets/banner.jpg';
+      }
+    }, true);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initData();
+    initSvgMap();
+    renderRegions();
+    renderCities();
+    renderMonuments();
+    renderRoutePlanner();
+    bindUi();
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  });
+})();

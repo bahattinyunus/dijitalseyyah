@@ -2,12 +2,12 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dijital Seyyah — Anadolu Seyahatnamesi</title>
-  <meta name="description" content="81 il, 7 bölge, 259+ özgün görsel (162 il + 86 anıt ve miras fotoğrafı), gerçek harita, 81 il SVG atlası ve 2-Opt rota planlayıcı.">
-  <meta name="theme-color" content="#0D1117">
+  <meta name="description" content="81 il, 7 bölge, 259+ özgün görsel (162 il + 86 anıt ve miras fotoğrafı), gerçek 81 il SVG sınır atlası, canlı harita ve 2-Opt rota planlayıcı.">
+  <meta name="theme-color" content="#fbfaf4">
   <meta property="og:title" content="Dijital Seyyah — Anadolu Seyahatnamesi">
-  <meta property="og:description" content="81 il, 7 bölge, 259+ özgün fotoğraf ve interaktif Anadolu keşif haritası.">
+  <meta property="og:description" content="81 il, 7 bölge, 259+ özgün fotoğraf ve kartografik Anadolu seyahat atlası.">
   <meta property="og:image" content="assets/og-cover.jpg">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
     "applicationCategory": "TravelApplication",
     "operatingSystem": "Web, PWA",
     "inLanguage": "tr",
-    "description": "81 il, 7 bölge, 259+ özgün görsel, interaktif Leaflet haritası, 81 il SVG sınır atlası ve 2-Opt rota planlayıcı."
+    "description": "81 il, 7 bölge, 259+ özgün fotoğraf, gerçek 81 il Türkiye SVG haritası, canlı Leaflet haritası ve 2-Opt rota planlayıcı."
   }
   </script>
 
@@ -32,155 +32,195 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Leaflet 1.9.4 (Zero-key Esri ArcGIS basemaps) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <!-- Single Clean Map-First Stylesheet (adapted from thkleinert/travel-map MIT) -->
-  <link rel="stylesheet" href="css/travel-map-app.css?v=50">
+  <link rel="stylesheet" href="css/anadolu-atlas.css?v=60">
 </head>
 <body>
-  <div id="app" class="app">
-    <h1 class="sr-only">Dijital Seyyah — Anadolu Seyahatnamesi 81 İl Keşif Haritası</h1>
-
-    <!-- Full-Viewport Interactive Leaflet Map -->
-    <div class="map-container">
-      <div id="map" aria-label="Anadolu 81 İl İnteraktif Haritası"></div>
-    </div>
-
-    <!-- Mobile List Toggle -->
-    <button type="button" class="mobile-list-toggle" id="btn-mobile-list" aria-label="İl Listesini Aç/Kapat">
-      ☰ 81 İl
-    </button>
-
-    <!-- Top-Right Minimal Map Controls (thkleinert/travel-map pattern) -->
-    <div class="map-controls">
-      <button type="button" class="ctrl-btn active" id="btn-toggle-route" title="Sefer Rota Çizgisini Göster/Gizle">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 12.5C5 12.5 5 3.5 8 3.5C11 3.5 11 12.5 13.5 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        <span class="ctrl-lbl">Rota</span>
-      </button>
-
-      <button type="button" class="ctrl-btn" id="btn-open-svg" title="81 İl Gerçek SVG Sınır Haritası">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 4L5.5 2.5L10.5 4.5L14.5 3V12L10.5 13.5L5.5 11.5L1.5 13V4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
-        <span class="ctrl-lbl">81 İl SVG</span>
-      </button>
-
-      <button type="button" class="ctrl-btn" id="btn-open-gallery" title="248 Kare Galeri ve 86 Özgün Anıt">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.8" stroke="currentColor" stroke-width="1.3"/><circle cx="5.8" cy="6.2" r="1.1" fill="currentColor"/><path d="M2.5 11.5L6.2 8.2L9.2 10.8L11.3 8.8L13.5 11.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="ctrl-lbl">248 Kare</span>
-      </button>
-
-      <button type="button" class="ctrl-btn" id="btn-open-route" title="2-Opt Rota Planlayıcı, GPX & GeoJSON">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="4" cy="4" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M6 4H10.5C11.3 4 12 4.7 12 5.5V10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-        <span class="ctrl-lbl">Planla &amp; GPX</span>
-      </button>
-
-      <div class="style-menu">
-        <button type="button" class="ctrl-btn icon-only" id="btn-style-menu" title="Harita Stili (Koyu / Açık / Sokak / Uydu)" aria-label="Harita Stili">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M8 1.5l6.5 3.25L8 8 1.5 4.75 8 1.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
-            <path d="M1.5 8L8 11.25 14.5 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M1.5 11.25L8 14.5l6.5-3.25" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        <div class="style-menu-popover" id="style-menu-popover" role="menu" hidden>
-          <button type="button" class="style-menu-item active" data-style="esri-dark" role="menuitemradio">Koyu Harita</button>
-          <button type="button" class="style-menu-item" data-style="esri-light" role="menuitemradio">Açık Harita</button>
-          <button type="button" class="style-menu-item" data-style="esri-street" role="menuitemradio">Sokak Haritası</button>
-          <button type="button" class="style-menu-item" data-style="esri-satellite" role="menuitemradio">Uydu Görünümü</button>
+  <!-- Sticky Archival Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#atlas" class="brand">
+        <img src="assets/logo.png" alt="Dijital Seyyah" onerror="this.src='assets/logo.svg'">
+        <div>
+          <div class="brand-name">Dijital Seyyah</div>
+          <div class="brand-tag">Anadolu Seyahatnamesi</div>
         </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Ana Menü">
+        <a href="#atlas">Atlas</a>
+        <a href="#regions">7 Bölge</a>
+        <a href="#provinces">81 İl</a>
+        <a href="#monuments">86 Anıt</a>
+        <a href="#route">Rota &amp; GPX</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn" id="btn-random">Rastgele İl</button>
+        <button type="button" class="btn btn-ink" id="btn-theme">Gece Mürekkebi</button>
       </div>
     </div>
+  </header>
 
-    <!-- Custom Zoom Controls (Bottom-Right) -->
-    <div class="zoom-controls">
-      <button type="button" id="btn-zoom-in" aria-label="Yakınlaştır">+</button>
-      <button type="button" id="btn-zoom-out" aria-label="Uzaklaştır">−</button>
-    </div>
-
-    <!-- Floating Left Panel (.lpanel — thkleinert/travel-map layout) -->
-    <aside class="lpanel" id="lpanel" aria-label="81 İl Keşif Listesi">
-      <div class="lpanel-brand">
-        <div class="brand-left">
-          <img src="assets/logo.png" alt="Dijital Seyyah" onerror="this.src='assets/logo.svg'">
-          <div>
-            <div class="brand-title">Dijital Seyyah</div>
-            <div class="brand-sub">Anadolu Seyahatnamesi</div>
-          </div>
+  <main class="atlas-shell">
+    <!-- Section 1: Editorial Hero, Metric Ribbon & Dual Interactive Map Stage -->
+    <section id="atlas">
+      <div class="hero-top">
+        <div>
+          <p class="eyebrow">ANADOLU SEYAHATNAMESİ · 81 İL ARŞİVİ</p>
+          <h1>Anadolu'nun 81 İli,<br>Tek Bir Kartografik Atlas.</h1>
         </div>
+        <p class="hero-lead">
+          Türkiye'nin yedi coğrafi bölgesinde 5 Gün Kuralı ve İl Halk Kütüphaneleri ekseninde tutulan açık kaynaklı seyahat günlüğü. Gerçek 81 il haritası, 162 şehir karesi ve 86 özgün anıt fotoğrafı.
+        </p>
       </div>
 
-      <div class="lpanel-head">
-        <div class="lph-stats">
-          <div class="lph-stat">
-            <div class="lph-stat-v" id="stat-visited">39/81</div>
-            <div class="lph-stat-l">İl</div>
+      <div class="metric-ribbon" aria-label="Seyahat İstatistikleri">
+        <div class="metric-cell"><span>Ziyaret Edilen</span><strong id="m-visited">39 / 81</strong><em>Anadolu İli</em></div>
+        <div class="metric-cell"><span>Keşif Oranı</span><strong id="m-pct">%48.1</strong><em>7 Bölgeden 6'sı</em></div>
+        <div class="metric-cell"><span>Seyahat İzi</span><strong id="m-km">12.000</strong><em>Tahmini km</em></div>
+        <div class="metric-cell"><span>Yolculuk Süresi</span><strong id="m-days">195 gün</strong><em>5 Gün Kuralı</em></div>
+        <div class="metric-cell"><span>Özgün Arşiv</span><strong id="m-photos">248</strong><em>162 İl + 86 Anıt</em></div>
+      </div>
+
+      <div class="map-stage-card">
+        <div class="map-stage-bar">
+          <div class="map-tabs">
+            <button type="button" class="btn active" data-map-tab="svg">81 İl SVG Sınır Haritası</button>
+            <button type="button" class="btn" data-map-tab="leaflet">Canlı Harita &amp; Rota (Leaflet)</button>
           </div>
-          <div class="lph-stat">
-            <div class="lph-stat-v" id="stat-pct">%48.1</div>
-            <div class="lph-stat-l">Oran</div>
+          <div class="map-legend">
+            <span><i style="background:var(--svg-visited)"></i>Ziyaret Edildi</span>
+            <span><i style="background:var(--svg-pending);border:1px solid var(--line)"></i>Keşif Bekliyor</span>
+            <span><i style="background:var(--red)"></i>Seçili İl</span>
           </div>
-          <div class="lph-stat">
-            <div class="lph-stat-v" id="stat-days">195</div>
-            <div class="lph-stat-l">Gün</div>
+        </div>
+        <div class="map-canvas-wrap">
+          <div class="svg-pane" id="svg-pane">
+            <div class="svg-float-tip" id="svg-tip" hidden></div>
           </div>
-          <div class="lph-stat">
-            <div class="lph-stat-v" id="stat-km">12k</div>
-            <div class="lph-stat-l">Km</div>
+          <div class="leaflet-pane-wrap" id="leaflet-pane" hidden>
+            <div id="leaflet-map"></div>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="lfilters">
-        <div class="lfilter-row">
-          <input type="search" id="search-input" class="lfilter-search" placeholder="İl, plaka, anıt ara… (/)" aria-label="İl veya anıt ara">
-          <select id="region-select" class="lfilter-select" aria-label="Bölge filtresi">
-            <option value="all">7 Bölge</option>
+    <!-- Section 2: 7-Region Curated Destination Showcase -->
+    <section id="regions">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">COĞRAFİ BÖLGELER</p>
+          <h2>Yedi Bölge, Yedi İklim</h2>
+        </div>
+        <p>Herhangi bir bölge kartına tıklayarak o bölgeye ait illeri aşağıda anında süzebilirsiniz.</p>
+      </div>
+      <div class="regions-grid" id="regions-grid"></div>
+    </section>
+
+    <!-- Section 3: 81 Provinces Editorial Cards & Archival Ledger -->
+    <section id="provinces">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">81 İL KATALOĞU &amp; KAYIT DEFTERİ</p>
+          <h2>Bütün Menziller</h2>
+        </div>
+        <p>İl adı, plaka, tarihî eser, lezzet veya anıt adıyla arama yapın; kart veya arşiv tablosu görünümünde inceleyin.</p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-left">
+          <input type="search" id="search-input" class="search-input" placeholder="İl, plaka, anıt veya lezzet ara… (/)" aria-label="İl veya anıt ara">
+          <select id="region-filter" class="select-input" aria-label="Bölge seç">
+            <option value="all">Tüm Bölgeler (81)</option>
             <option value="01_Marmara">Marmara</option>
             <option value="02_Ege">Ege</option>
             <option value="03_Akdeniz">Akdeniz</option>
             <option value="04_IcAnadolu">İç Anadolu</option>
             <option value="05_Karadeniz">Karadeniz</option>
-            <option value="06_DoguAnadolu">Doğu</option>
-            <option value="07_GuneydoguAnadolu">Güneydoğu</option>
+            <option value="06_DoguAnadolu">Doğu Anadolu</option>
+            <option value="07_GuneydoguAnadolu">Güneydoğu Anadolu</option>
           </select>
+          <button type="button" class="btn active" data-status="all">Tümü</button>
+          <button type="button" class="btn" data-status="visited">Gezilen</button>
+          <button type="button" class="btn" data-status="pending">Bekleyen</button>
         </div>
-        <div class="status-pills">
-          <button type="button" class="spill active" data-status="all">Tümü</button>
-          <button type="button" class="spill" data-status="visited">Gezilen</button>
-          <button type="button" class="spill" data-status="pending">Bekleyen</button>
+        <div class="filter-right">
+          <button type="button" class="btn active" data-view-mode="cards">Fotoğraf Kartları</button>
+          <button type="button" class="btn" data-view-mode="ledger">Kayıt Defteri</button>
         </div>
       </div>
 
-      <div class="jscroll" id="cities-scroll"></div>
-    </aside>
+      <div id="cities-mount"></div>
+    </section>
 
-    <!-- Right City Dossier Sheet -->
-    <section class="city-sheet" id="city-sheet" aria-label="İl Detay Dosyası"></section>
-
-    <!-- Clean Modal (SVG Map / 248 Gallery / Route & GPX) -->
-    <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
-      <div class="modal-box">
-        <div class="modal-head">
-          <h2 id="modal-title">Başlık</h2>
-          <button type="button" class="modal-close" id="btn-modal-close" aria-label="Kapat">&times;</button>
+    <!-- Section 4: 86 Authentic Monuments & Heritage Gallery -->
+    <section id="monuments">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">ÖZGÜN MİRAS ARŞİVİ</p>
+          <h2>86 Anıt, Kervansaray &amp; Tabiat Harikası</h2>
         </div>
-        <div class="modal-body" id="modal-body"></div>
+        <div class="filter-right">
+          <button type="button" class="btn active" data-mon-cat="all">Tümü (86)</button>
+          <button type="button" class="btn" data-mon-cat="UNESCO">UNESCO</button>
+          <button type="button" class="btn" data-mon-cat="Mimari">Mimari</button>
+          <button type="button" class="btn" data-mon-cat="Kervansaray">Kervansaray</button>
+          <button type="button" class="btn" data-mon-cat="Doğa & Termal">Doğa &amp; Termal</button>
+        </div>
       </div>
-    </div>
+      <div class="monuments-grid" id="monuments-grid"></div>
+    </section>
 
-    <!-- Fullscreen Photo Lightbox -->
-    <div class="lb-backdrop" id="lb-backdrop" role="dialog" aria-modal="true" aria-label="Fotoğraf Önizleme">
-      <button type="button" class="lb-close" id="btn-lb-close" aria-label="Kapat">&times;</button>
-      <img class="lb-img" id="lb-img" src="" alt="Önizleme">
-      <div class="lb-caption" id="lb-caption"></div>
-    </div>
+    <!-- Section 5: 2-Opt Route Planner & GPX / GeoJSON Export -->
+    <section id="route">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">SEFER MÜHENDİSLİĞİ</p>
+          <h2>2-Opt Rota Planlayıcı &amp; Veri İhracı</h2>
+        </div>
+        <p>Kalkış ilinizi seçin; ziyaret edilmemiş iller için 2-Opt en kısa rotayı hesaplayıp GPX 1.1 veya GeoJSON indirin.</p>
+      </div>
+      <div class="route-box">
+        <div class="route-bar">
+          <select id="route-origin" class="select-input" aria-label="Kalkış ili"></select>
+          <select id="route-stops" class="select-input" aria-label="Durak sayısı">
+            <option value="4">4 Yeni Durak</option>
+            <option value="6" selected>6 Yeni Durak</option>
+            <option value="8">8 Yeni Durak</option>
+            <option value="10">10 Yeni Durak</option>
+          </select>
+          <button type="button" class="btn btn-ink" id="btn-dl-gpx">GPX 1.1 İndir</button>
+          <button type="button" class="btn" id="btn-dl-geo">81 İl GeoJSON İndir</button>
+          <div class="route-summary" id="route-summary"></div>
+        </div>
+        <div class="route-grid" id="route-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <strong>Dijital Seyyah — Anadolu Seyahatnamesi</strong> · Açık Kaynak (MIT) ·
+    Mimari İlham: <strong>YiweiCreates/journey-atlas</strong>, <strong>codewithsadee/tourly</strong>, <strong>dnomak/svg-turkiye-haritasi</strong> &amp; <strong>thkleinert/travel-map</strong>
+  </footer>
+
+  <!-- Editorial City Dossier Modal -->
+  <div class="dossier-backdrop" id="dossier-backdrop" role="dialog" aria-modal="true" aria-label="İl Detay Dosyası">
+    <div class="dossier-modal" id="dossier-modal"></div>
   </div>
 
-  <!-- Minimal, Fast Production Scripts -->
+  <!-- Fullscreen Lightbox -->
+  <div class="lb-backdrop" id="lb-backdrop" role="dialog" aria-modal="true" aria-label="Fotoğraf Önizleme">
+    <button type="button" class="lb-close" id="btn-lb-close" aria-label="Kapat">&times;</button>
+    <img class="lb-img" id="lb-img" src="" alt="Önizleme">
+    <div class="lb-cap" id="lb-cap"></div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="web_data.js?v=50"></script>
-  <script src="js/monuments-catalog.js?v=50"></script>
-  <script src="js/travel-map-app.js?v=50"></script>
+  <script src="web_data.js?v=60"></script>
+  <script src="js/monuments-catalog.js?v=60"></script>
+  <script src="js/anadolu-atlas.js?v=60"></script>
 </body>
 </html>
