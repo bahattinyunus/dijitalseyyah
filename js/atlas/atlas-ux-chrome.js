@@ -64,6 +64,23 @@
       });
       window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
     }
+
+    // 3. Refined Scroll-to-Top Floating Button (sits cleanly above Seyyah AI FAB)
+    if (!document.getElementById('atlas-top-btn')) {
+      const topBtn = document.createElement('button');
+      topBtn.type = 'button';
+      topBtn.id = 'atlas-top-btn';
+      topBtn.className = 'atlas-top-btn';
+      topBtn.title = 'Yukarı Çık';
+      topBtn.setAttribute('aria-label', 'Sayfa başına dön');
+      topBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>';
+      topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      document.body.appendChild(topBtn);
+
+      const syncTop = () => topBtn.classList.toggle('is-visible', window.scrollY > 380);
+      window.addEventListener('scroll', syncTop, { passive: true });
+      syncTop();
+    }
   }
 
   window.ANADOLU_ATLAS_EXT = window.ANADOLU_ATLAS_EXT || {};

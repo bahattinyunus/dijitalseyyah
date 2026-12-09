@@ -370,3 +370,66 @@
 }
 
 .comm-oauth-card svg { flex-shrink: 0; }
+
+
+/* ── 8. Floating Scroll-to-Top & Footer Shortcut Polish (v89) ────────────── */
+
+.atlas-top-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 78px;
+  z-index: 84;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(20, 20, 20, 0.14);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.2s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.atlas-top-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.atlas-top-btn:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.footer-shortcuts {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.footer-shortcuts kbd {
+  font-family: var(--sans);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+  color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .atlas-top-btn { right: 14px; bottom: 68px; }
+}

@@ -9,6 +9,7 @@
   'use strict';
 
   const GH_REPO = 'bahattinyunus/dijitalseyyah';
+  const OWNER_EMAIL = 'bahattinyunuscetin1@gmail.com';
   const GOOGLE_CLIENT_ID_KEY = 'seyyah_google_client_id';
   // Public Google OAuth Web Client ID for Official Google Identity Services Sign-In
   const DEFAULT_GOOGLE_CLIENT_ID = '292892535270-10720ulhm7r70qgqtk425n7cmolac7oq.apps.googleusercontent.com';
@@ -226,9 +227,12 @@
     function openProfileMenu() {
       if (!currentUser || !profileMenuEl) return;
       isMenuOpen = true;
+      const avatarHtml = currentUser.picture
+        ? `<img src="${esc(currentUser.picture)}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--line);">`
+        : `<span class="comm-avatar-badge" style="width:32px;height:32px;">${esc(initials(currentUser.name || currentUser.email))}</span>`;
       profileMenuEl.innerHTML = `
         <div class="hdr-pm-head">
-          <span class="comm-avatar-badge">${esc(initials(currentUser.name || currentUser.email))}</span>
+          ${avatarHtml}
           <div class="hdr-pm-meta">
             <strong>${esc(currentUser.name)}</strong>
             <span>${esc(currentUser.email)}</span>
@@ -711,14 +715,15 @@
               callback: async (response) => {
                 const claims = decodeJwtPayload(response && response.credential);
                 if (!claims || !claims.email) return;
+                const isOwner = String(claims.email || '').trim().toLowerCase() === OWNER_EMAIL;
                 currentUser = {
                   id: `google-${claims.sub || claims.email}`,
                   email: claims.email,
                   name: claims.name || claims.email.split('@')[0],
                   picture: claims.picture || '',
                   provider: 'google',
-                  roles: ['member'],
-                  isAdmin: false
+                  roles: isOwner ? ['member', 'admin'] : ['member'],
+                  isAdmin: isOwner
                 };
                 writeLocal(LOCAL_USER_KEY, currentUser);
                 updateHeaderButton();
@@ -764,12 +769,13 @@
             // Free GitHub Pages member session (stored locally; contributions submit to real GitHub Issues)
             const cleanEmail = String(payload.email || '').trim().toLowerCase();
             const cleanName = String(payload.name || cleanEmail.split('@')[0] || 'Seyyah').trim();
+            const isOwner = cleanEmail === OWNER_EMAIL;
             currentUser = {
               id: `local-${cleanEmail}`,
               email: cleanEmail,
               name: cleanName,
-              roles: ['member'],
-              isAdmin: false
+              roles: isOwner ? ['member', 'admin'] : ['member'],
+              isAdmin: isOwner
             };
             writeLocal(LOCAL_USER_KEY, currentUser);
             updateHeaderButton();
