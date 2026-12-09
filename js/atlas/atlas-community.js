@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Dijital Seyyah — Topluluk Girişi, Açık Kaynak Katkı Panosu & Admin Başvurusu (v83)
-   Synthesized from:
-     - getfider/fider (community contribution board, upvoting, status lifecycle)
-     - sveltia/sveltia-cms (editorial workflow: pending -> planned -> approved)
-     - Netlify Identity + Netlify Postgres (@netlify/identity, @netlify/database)
+   Dijital Seyyah — Strict Auth Gate, Profile Dropdown & Contribution Studio (v84)
+   - Guest clicks "Giriş Yap" -> opens ONLY a clean, focused Login / Signup gate.
+   - Logged-in member clicks Avatar Pill -> opens a sleek Header Profile Dropdown.
+   - Each action (Katkı Gönder, Topluluk Panosu, Admin Başvurusu) opens its own
+     focused studio modal — zero clutter, strict auth-first UX.
    ========================================================================== */
 (function () {
   'use strict';
@@ -82,94 +82,194 @@
     let currentUser = null;
     let identityMod = null;
     let oauthProviders = [];
-    let isOpen = false;
-    let activeTab = 'board'; // 'board' | 'contrib' | 'mine' | 'apply' | 'auth'
-    let boardSort = 'top'; // 'top' | 'newest'
+    let isModalOpen = false;
+    let isMenuOpen = false;
+    let modalMode = 'auth'; // 'auth' | 'contrib' | 'board' | 'apply'
+    let pendingIntent = null; // remembered target mode after login
+    let boardView = 'public'; // 'public' | 'mine'
+    let boardSort = 'top';
     let authMode = 'login';
     let preselectedProvinceKey = '';
     let myContribs = [];
     let boardContribs = [];
     let myApps = [];
 
-    // 1. Header Account / Contribute Pill
+    // -----------------------------------------------------------------------
+    // 1. Header Auth Button + Signed-In Profile Dropdown
+    // -----------------------------------------------------------------------
     const headerActions = document.querySelector('.header-actions');
-    let hdrBtn = document.getElementById('btn-header-account');
-    if (headerActions && !hdrBtn) {
-      hdrBtn = document.createElement('button');
-      hdrBtn.type = 'button';
-      hdrBtn.id = 'btn-header-account';
-      hdrBtn.className = 'btn-hdr-account';
-      hdrBtn.title = 'Giriş Yap veya Katkı Gönder';
-      hdrBtn.innerHTML =
-        '<span class="comm-avatar-dot" id="btn-header-avatar" aria-hidden="true">' +
-        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
-        '</span>' +
-        '<span id="btn-header-account-label">Giriş / Katkı</span>';
-      hdrBtn.addEventListener('click', () => openModal(currentUser ? 'board' : 'auth'));
+    let accountWrap = document.getElementById('hdr-account-wrap');
+    if (headerActions && !accountWrap) {
+      accountWrap = document.createElement('div');
+      accountWrap.id = 'hdr-account-wrap';
+      accountWrap.className = 'hdr-account-wrap';
+      accountWrap.innerHTML = `
+        <button type="button" id="btn-header-account" class="btn-hdr-account" aria-haspopup="true" aria-expanded="false" title="Giriş Yap">
+          <span class="comm-avatar-dot" id="btn-header-avatar" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+          <span id="btn-header-account-label">Giriş Yap</span>
+        </button>
+        <div class="hdr-profile-menu" id="hdr-profile-menu" role="menu" hidden></div>
+      `;
       const aiBtn = document.getElementById('btn-header-ai');
       if (aiBtn && aiBtn.nextSibling) {
-        headerActions.insertBefore(hdrBtn, aiBtn.nextSibling);
+        headerActions.insertBefore(accountWrap, aiBtn.nextSibling);
       } else {
-        headerActions.insertBefore(hdrBtn, headerActions.firstChild);
+        headerActions.insertBefore(accountWrap, headerActions.firstChild);
       }
     }
 
-    // 2. Prominent Open-Source Community Callout on Fasıl I (#atlas) + Fasıl VI (#analytics)
-    const atlasSec = document.getElementById('atlas');
-    if (atlasSec && !document.getElementById('comm-home-banner')) {
-      const homeBanner = document.createElement('div');
-      homeBanner.id = 'comm-home-banner';
-      homeBanner.className = 'comm-archive-banner';
-      homeBanner.innerHTML = `
-        <div>
-          <span class="comm-eyebrow">AÇIK KAYNAK TOPLULUK · ÜYELİK &amp; KATKI</span>
-          <h3>Giriş Yap, 81 İl Arşivine Katkıda Bulun veya Admin Başvurusu Yap</h3>
-          <p>Üye olduktan sonra yeni yer, lezzet, kütüphane veya düzeltme talebi gönderebilir; topluluk önerilerini oylayabilir ya da editör/admin ekibine başvurabilirsiniz.</p>
-        </div>
-        <div class="comm-archive-actions">
-          <button type="button" class="btn btn-ink" id="btn-home-auth">Giriş Yap / Kayıt Ol</button>
-          <button type="button" class="btn" id="btn-home-contrib">+ Katkı / Düzenleme Talebi</button>
-          <button type="button" class="btn" id="btn-home-apply">Admin Başvurusu</button>
-          <button type="button" class="btn" id="btn-home-board">Topluluk Panosu</button>
-        </div>
-      `;
-      atlasSec.appendChild(homeBanner);
-      document.getElementById('btn-home-auth').addEventListener('click', () => openModal(currentUser ? 'board' : 'auth'));
-      document.getElementById('btn-home-contrib').addEventListener('click', () => openModal(currentUser ? 'contrib' : 'auth'));
-      document.getElementById('btn-home-apply').addEventListener('click', () => openModal(currentUser ? 'apply' : 'auth'));
-      document.getElementById('btn-home-board').addEventListener('click', () => openModal('board'));
+    const hdrBtn = document.getElementById('btn-header-account');
+    const profileMenuEl = document.getElementById('hdr-profile-menu');
+
+    function closeProfileMenu() {
+      isMenuOpen = false;
+      if (profileMenuEl) profileMenuEl.hidden = true;
+      if (hdrBtn) hdrBtn.setAttribute('aria-expanded', 'false');
     }
 
-    const analyticsSec = document.getElementById('analytics');
-    if (analyticsSec && !document.getElementById('comm-archive-banner')) {
-      const banner = document.createElement('div');
-      banner.id = 'comm-archive-banner';
-      banner.className = 'comm-archive-banner';
-      banner.innerHTML = `
-        <div>
-          <span class="comm-eyebrow">AÇIK KAYNAK TOPLULUK · 81 İL ARŞİVİ</span>
-          <h3>Anadolu Seyahatnamesi’ne Katkıda Bulunun</h3>
-          <p>Üye olarak 81 il için yeni yer, lezzet, kütüphane veya düzeltme talebi gönderin, topluluk önerilerini oylayın ya da editör ekibine başvurun.</p>
+    function openProfileMenu() {
+      if (!currentUser || !profileMenuEl) return;
+      isMenuOpen = true;
+      profileMenuEl.innerHTML = `
+        <div class="hdr-pm-head">
+          <span class="comm-avatar-badge">${esc(initials(currentUser.name || currentUser.email))}</span>
+          <div class="hdr-pm-meta">
+            <strong>${esc(currentUser.name)}</strong>
+            <span>${esc(currentUser.email)}</span>
+          </div>
+          <span class="comm-role-tag ${currentUser.isAdmin ? 'is-admin' : ''}">${currentUser.isAdmin ? 'Yönetici' : 'Üye'}</span>
         </div>
-        <div class="comm-archive-actions">
-          <button type="button" class="btn btn-ink" id="btn-banner-contrib">Katkı / Düzenleme Öner</button>
-          <button type="button" class="btn" id="btn-banner-board">Topluluk Panosu</button>
-          <button type="button" class="btn" id="btn-banner-apply">Editör / Admin Başvurusu</button>
+        <div class="hdr-pm-list">
+          <button type="button" class="hdr-pm-item" data-pm-act="contrib">
+            <span>✎</span>
+            <div><strong>Katkı / Düzenleme Öner</strong><small>81 il arşivine yer, lezzet veya düzeltme ekle</small></div>
+          </button>
+          <button type="button" class="hdr-pm-item" data-pm-act="board">
+            <span>▲</span>
+            <div><strong>Topluluk Panosu &amp; Taleplerim</strong><small>Önerileri oyla, kendi taleplerini takip et</small></div>
+          </button>
+          ${
+            currentUser.isAdmin
+              ? `<a href="admin/" class="hdr-pm-item hdr-pm-admin">
+                   <span>⚙</span>
+                   <div><strong>Yönetim Paneli ↗</strong><small>Onay kuyruğu, admin başvuruları &amp; AI</small></div>
+                 </a>`
+              : `<button type="button" class="hdr-pm-item" data-pm-act="apply">
+                   <span>★</span>
+                   <div><strong>Editör / Admin Başvurusu</strong><small>Arşiv ekibine katılmak için başvur</small></div>
+                 </button>`
+          }
+        </div>
+        <div class="hdr-pm-foot">
+          <button type="button" class="hdr-pm-logout" id="hdr-pm-logout">Çıkış Yap</button>
         </div>
       `;
-      analyticsSec.appendChild(banner);
-      document.getElementById('btn-banner-contrib').addEventListener('click', () => openModal(currentUser ? 'contrib' : 'auth'));
-      document.getElementById('btn-banner-board').addEventListener('click', () => openModal('board'));
-      document.getElementById('btn-banner-apply').addEventListener('click', () => openModal(currentUser ? 'apply' : 'auth'));
+
+      profileMenuEl.querySelectorAll('[data-pm-act]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-pm-act');
+          closeProfileMenu();
+          openStudio(target);
+        });
+      });
+
+      document.getElementById('hdr-pm-logout').addEventListener('click', async () => {
+        closeProfileMenu();
+        await handleLogout();
+      });
+
+      profileMenuEl.hidden = false;
+      if (hdrBtn) hdrBtn.setAttribute('aria-expanded', 'true');
     }
 
-    // 3. Modal DOM
+    if (hdrBtn) {
+      hdrBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!currentUser) {
+          // STRICT AUTH GATE: Guest clicking profile/login ONLY sees the Login/Signup dialog!
+          openAuthGate();
+          return;
+        }
+        if (isMenuOpen) closeProfileMenu();
+        else openProfileMenu();
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (isMenuOpen && accountWrap && !accountWrap.contains(e.target)) {
+        closeProfileMenu();
+      }
+    });
+
+    // -----------------------------------------------------------------------
+    // 2. Refined Editorial Invitation Strip (Fasıl I & Fasıl VI)
+    // -----------------------------------------------------------------------
+    function renderEditorialStrips() {
+      const mounts = [
+        { parentId: 'atlas', id: 'comm-home-banner' },
+        { parentId: 'analytics', id: 'comm-archive-banner' }
+      ];
+      mounts.forEach(({ parentId, id }) => {
+        const parent = document.getElementById(parentId);
+        if (!parent) return;
+        let el = document.getElementById(id);
+        if (!el) {
+          el = document.createElement('div');
+          el.id = id;
+          el.className = 'comm-archive-banner';
+          parent.appendChild(el);
+        }
+        if (currentUser) {
+          el.innerHTML = `
+            <div>
+              <span class="comm-eyebrow">AÇIK KAYNAK TOPLULUK · HOŞ GELDİN, ${esc(currentUser.name).toUpperCase()}</span>
+              <h3>Anadolu Seyahatnamesi’ne Katkıda Bulun</h3>
+              <p>81 il için yeni yer, lezzet veya düzeltme talebi gönder, topluluk önerilerini oyla ya da editör ekibine başvur.</p>
+            </div>
+            <div class="comm-archive-actions">
+              <button type="button" class="btn btn-ink" data-strip-act="contrib">+ Katkı / Düzenleme Öner</button>
+              <button type="button" class="btn" data-strip-act="board">Topluluk Panosu</button>
+              ${
+                currentUser.isAdmin
+                  ? '<a href="admin/" class="btn">Yönetim Paneli ↗</a>'
+                  : '<button type="button" class="btn" data-strip-act="apply">Admin Başvurusu</button>'
+              }
+            </div>
+          `;
+        } else {
+          el.innerHTML = `
+            <div>
+              <span class="comm-eyebrow">AÇIK KAYNAK TOPLULUK · 81 İL ARŞİVİ</span>
+              <h3>Seyyah Topluluğuna Katıl</h3>
+              <p>Giriş yaparak 81 il arşivine ekleme ve düzenleme talepleri gönderebilir, önerileri oylayabilir ve editör/admin başvurusu yapabilirsiniz.</p>
+            </div>
+            <div class="comm-archive-actions">
+              <button type="button" class="btn btn-ink" data-strip-act="auth">Giriş Yap / Üye Ol</button>
+              <button type="button" class="btn" data-strip-act="board">Onaylanan Katkılar</button>
+            </div>
+          `;
+        }
+        el.querySelectorAll('[data-strip-act]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const act = btn.getAttribute('data-strip-act');
+            if (act === 'auth') openAuthGate();
+            else openStudio(act);
+          });
+        });
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. Modal Shell (Adapts compactly for Auth Gate vs Studio Views)
+    // -----------------------------------------------------------------------
     const backdrop = document.createElement('div');
     backdrop.id = 'comm-backdrop';
     backdrop.className = 'comm-backdrop';
     backdrop.setAttribute('role', 'dialog');
     backdrop.setAttribute('aria-modal', 'true');
-    backdrop.setAttribute('aria-label', 'Seyyah Topluluk & Katkı Merkezi');
+    backdrop.setAttribute('aria-label', 'Dijital Seyyah Üyelik ve Katkı');
     backdrop.innerHTML = '<div class="comm-modal" id="comm-modal"></div>';
     document.body.appendChild(backdrop);
 
@@ -180,7 +280,10 @@
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isOpen) closeModal();
+      if (e.key === 'Escape') {
+        if (isMenuOpen) closeProfileMenu();
+        if (isModalOpen) closeModal();
+      }
     });
 
     function updateHeaderButton() {
@@ -189,19 +292,20 @@
       if (!lbl || !hdrBtn || !av) return;
       if (currentUser) {
         const shortName = String(currentUser.name || currentUser.email || 'Üye').split(' ')[0].slice(0, 14);
-        lbl.textContent = shortName;
+        lbl.textContent = `${shortName} ▾`;
         av.textContent = initials(currentUser.name || currentUser.email);
         av.classList.add('is-initials');
         hdrBtn.classList.add('is-signed-in');
-        hdrBtn.title = `${currentUser.name} — Katkı Panosu & Profil`;
+        hdrBtn.title = `${currentUser.name} — Hesap Menüsü`;
       } else {
-        lbl.textContent = 'Giriş / Katkı';
+        lbl.textContent = 'Giriş Yap';
         av.classList.remove('is-initials');
         av.innerHTML =
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
         hdrBtn.classList.remove('is-signed-in');
-        hdrBtn.title = 'Giriş Yap veya Katkı Gönder';
+        hdrBtn.title = 'Giriş Yap veya Kayıt Ol';
       }
+      renderEditorialStrips();
     }
 
     async function refreshSession() {
@@ -212,6 +316,15 @@
         currentUser = null;
       }
       updateHeaderButton();
+    }
+
+    async function handleLogout() {
+      try { await apiJson('/api/auth/logout', { method: 'POST', body: '{}' }); } catch (_) {}
+      currentUser = null;
+      myContribs = [];
+      myApps = [];
+      updateHeaderButton();
+      closeModal();
     }
 
     async function initNetlifyIdentityClient() {
@@ -265,31 +378,43 @@
       }
     }
 
-    function openModal(tab, provinceKey) {
+    function openAuthGate(afterMode) {
+      pendingIntent = afterMode || null;
+      modalMode = 'auth';
+      authMode = 'login';
+      isModalOpen = true;
+      modalEl.classList.add('is-compact');
+      backdrop.classList.add('open');
+      renderModal();
+    }
+
+    function openStudio(mode, provinceKey) {
       if (provinceKey) preselectedProvinceKey = provinceKey;
-      activeTab = tab || (currentUser ? 'board' : 'auth');
-      if (!currentUser && (activeTab === 'contrib' || activeTab === 'mine' || activeTab === 'apply')) {
-        activeTab = 'auth';
+      // Strict gate: contrib & apply require login first!
+      if (!currentUser && (mode === 'contrib' || mode === 'apply')) {
+        openAuthGate(mode);
+        return;
       }
-      isOpen = true;
+      modalMode = mode || 'board';
+      isModalOpen = true;
+      modalEl.classList.remove('is-compact');
       backdrop.classList.add('open');
       renderModal();
       loadCommunityData().then(() => {
-        if (isOpen && (activeTab === 'board' || activeTab === 'mine' || activeTab === 'apply')) {
+        if (isModalOpen && (modalMode === 'board' || modalMode === 'apply')) {
           renderModal();
         }
       });
     }
 
     function closeModal() {
-      isOpen = false;
+      isModalOpen = false;
       backdrop.classList.remove('open');
     }
 
     async function toggleVote(id) {
       if (!currentUser) {
-        activeTab = 'auth';
-        renderModal();
+        openAuthGate('board');
         return;
       }
       try {
@@ -303,149 +428,45 @@
       } catch (_) {}
     }
 
+    // -----------------------------------------------------------------------
+    // 4. Focused Modal Renderers
+    // -----------------------------------------------------------------------
     function renderModal() {
+      if (modalMode === 'auth') {
+        renderAuthGateModal();
+        return;
+      }
+
       const provinces = (api.state && api.state.list ? api.state.list : [])
         .slice()
         .sort((a, b) => a.plate - b.plate);
 
-      const userBar = currentUser
-        ? `
-          <div class="comm-user-bar">
-            <div class="comm-user-info">
-              <span class="comm-avatar-badge">${esc(initials(currentUser.name || currentUser.email))}</span>
-              <strong>${esc(currentUser.name)}</strong>
-              <span>${esc(currentUser.email)}</span>
-              <span class="comm-role-tag ${currentUser.isAdmin ? 'is-admin' : ''}">${currentUser.isAdmin ? 'Yönetici' : 'Üye'}</span>
-            </div>
-            <div class="comm-user-actions">
-              ${currentUser.isAdmin ? '<a href="admin/" class="btn btn-sm btn-ink">Yönetim Paneli ↗</a>' : ''}
-              <button type="button" class="btn btn-sm" id="comm-logout-btn">Çıkış</button>
-            </div>
-          </div>
-        `
-        : '';
-
-      const tabsHtml = currentUser
-        ? `
-          <nav class="comm-tabs" role="tablist">
-            <button type="button" class="comm-tab ${activeTab === 'board' ? 'active' : ''}" data-comm-tab="board">Topluluk Panosu (${boardContribs.length})</button>
-            <button type="button" class="comm-tab ${activeTab === 'contrib' ? 'active' : ''}" data-comm-tab="contrib">+ Katkı Öner</button>
-            <button type="button" class="comm-tab ${activeTab === 'mine' ? 'active' : ''}" data-comm-tab="mine">Taleplerim (${myContribs.length})</button>
-            <button type="button" class="comm-tab ${activeTab === 'apply' ? 'active' : ''}" data-comm-tab="apply">Admin Başvurusu</button>
-          </nav>
-        `
-        : `
-          <nav class="comm-tabs" role="tablist">
-            <button type="button" class="comm-tab ${activeTab === 'auth' ? 'active' : ''}" data-comm-tab="auth">Giriş / Kayıt</button>
-            <button type="button" class="comm-tab ${activeTab === 'board' ? 'active' : ''}" data-comm-tab="board">Topluluk Panosu (${boardContribs.length})</button>
-          </nav>
-        `;
+      const titles = {
+        contrib: { eye: 'AÇIK KAYNAK KATKI', title: 'Yeni Ekleme / Düzenleme Talebi' },
+        board: { eye: 'TOPLULUK PANOSU', title: 'Öneriler & Taleplerim' },
+        apply: { eye: 'EDİTÖR EKİBİ', title: 'Admin / Editör Başvurusu' }
+      };
+      const meta = titles[modalMode] || titles.board;
 
       modalEl.innerHTML = `
         <header class="comm-head">
           <div>
-            <p class="comm-eyebrow">AÇIK KAYNAK TOPLULUK · ANADOLU SEYAHATNAMESİ</p>
-            <h3>Seyyah Katkı &amp; Üyelik Merkezi</h3>
+            <p class="comm-eyebrow">${meta.eye}</p>
+            <h3>${meta.title}</h3>
           </div>
           <button type="button" class="comm-close" id="comm-close-btn" aria-label="Kapat">&times;</button>
         </header>
-        ${userBar}
-        ${tabsHtml}
         <div class="comm-body" id="comm-body"></div>
       `;
-
       document.getElementById('comm-close-btn').addEventListener('click', closeModal);
-      const logoutBtn = document.getElementById('comm-logout-btn');
-      if (logoutBtn) {
-        logoutBtn.addEventListener('click', async () => {
-          try { await apiJson('/api/auth/logout', { method: 'POST', body: '{}' }); } catch (_) {}
-          currentUser = null;
-          myContribs = [];
-          myApps = [];
-          updateHeaderButton();
-          activeTab = 'auth';
-          renderModal();
-        });
-      }
-
-      modalEl.querySelectorAll('[data-comm-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeTab = btn.getAttribute('data-comm-tab');
-          renderModal();
-          if (activeTab === 'board' || activeTab === 'mine' || activeTab === 'apply') {
-            loadCommunityData().then(() => { if (isOpen) renderModal(); });
-          }
-        });
-      });
 
       const body = document.getElementById('comm-body');
-      if (activeTab === 'auth' || (!currentUser && activeTab !== 'board')) {
-        renderAuthTab(body);
-      } else if (activeTab === 'board') {
-        renderBoardTab(body);
-      } else if (activeTab === 'contrib') {
-        renderContribTab(body, provinces);
-      } else if (activeTab === 'mine') {
-        renderMineTab(body);
-      } else if (activeTab === 'apply') {
-        renderApplyTab(body);
-      }
+      if (modalMode === 'contrib') renderContribBody(body, provinces);
+      else if (modalMode === 'board') renderBoardBody(body);
+      else if (modalMode === 'apply') renderApplyBody(body);
     }
 
-    function renderBoardTab(body) {
-      body.innerHTML = `
-        <div class="comm-board-bar">
-          <div class="comm-subtabs" style="margin:0;">
-            <button type="button" class="btn btn-sm ${boardSort === 'top' ? 'btn-ink' : ''}" data-bsort="top">En Çok Oy Alanlar</button>
-            <button type="button" class="btn btn-sm ${boardSort === 'newest' ? 'btn-ink' : ''}" data-bsort="newest">En Yeniler</button>
-          </div>
-          <button type="button" class="btn btn-sm btn-ink" id="comm-board-new">+ Yeni Katkı Öner</button>
-        </div>
-        <div class="comm-cards">
-          ${
-            boardContribs.length
-              ? boardContribs
-                  .map(
-                    (c) => `
-                  <article class="comm-board-card">
-                    <button type="button" class="comm-vote-btn ${c.user_voted ? 'is-voted' : ''}" data-vote-id="${c.id}" title="Desteklemek için oy ver">
-                      <span class="comm-vote-arrow">▲</span>
-                      <strong>${Number(c.votes_count) || 0}</strong>
-                    </button>
-                    <div class="comm-board-content">
-                      <div class="comm-item-top">
-                        <strong>${esc(c.title)}</strong>
-                        ${statusBadge(c.status)}
-                      </div>
-                      <div class="comm-item-meta">${esc(c.province_name)} · ${esc(TYPE_LABELS[c.request_type] || c.request_type)} · ${esc(c.user_name)} · ${esc(formatDate(c.created_at))}</div>
-                      <p>${esc(c.details)}</p>
-                    </div>
-                  </article>`
-                  )
-                  .join('')
-              : '<p class="comm-empty">Henüz topluluk panosunda yayınlanmış katkı yok. İlk öneriyi siz gönderebilirsiniz!</p>'
-          }
-        </div>
-      `;
-
-      body.querySelectorAll('[data-bsort]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          boardSort = btn.getAttribute('data-bsort');
-          loadCommunityData().then(() => { if (isOpen) renderModal(); });
-        });
-      });
-
-      document.getElementById('comm-board-new').addEventListener('click', () => {
-        activeTab = currentUser ? 'contrib' : 'auth';
-        renderModal();
-      });
-
-      body.querySelectorAll('[data-vote-id]').forEach((btn) => {
-        btn.addEventListener('click', () => toggleVote(btn.getAttribute('data-vote-id')));
-      });
-    }
-
-    function renderAuthTab(body) {
+    function renderAuthGateModal() {
       const oauthHtml = oauthProviders.length
         ? `
           <div class="comm-oauth-row">
@@ -460,48 +481,63 @@
         `
         : '';
 
-      body.innerHTML = `
-        <p class="comm-lead">
-          Üye olarak 81 il için yeni yer, lezzet, kütüphane veya düzeltme talebi gönderebilir, topluluk önerilerini oylayabilir ve editör ekibine başvurabilirsiniz.
-        </p>
-        ${oauthHtml}
-        <div class="comm-subtabs">
-          <button type="button" class="btn btn-sm ${authMode === 'login' ? 'btn-ink' : ''}" data-auth-mode="login">Giriş Yap</button>
-          <button type="button" class="btn btn-sm ${authMode === 'signup' ? 'btn-ink' : ''}" data-auth-mode="signup">Kayıt Ol</button>
-        </div>
-        <form id="comm-auth-form" class="comm-form">
-          ${
-            authMode === 'signup'
-              ? `
+      const intentHint =
+        pendingIntent === 'contrib'
+          ? 'Katkı / düzenleme talebi göndermek için önce giriş yapın.'
+          : pendingIntent === 'apply'
+          ? 'Admin / editör başvurusu yapmak için önce giriş yapın.'
+          : 'Dijital Seyyah hesabınızla giriş yapın veya ücretsiz üye olun.';
+
+      modalEl.innerHTML = `
+        <header class="comm-head comm-head-auth">
+          <div>
+            <p class="comm-eyebrow">DİJİTAL SEYYAH HESABI</p>
+            <h3>${authMode === 'signup' ? 'Yeni Hesap Oluştur' : 'Giriş Yap'}</h3>
+          </div>
+          <button type="button" class="comm-close" id="comm-close-btn" aria-label="Kapat">&times;</button>
+        </header>
+        <div class="comm-body">
+          <p class="comm-lead">${esc(intentHint)}</p>
+          ${oauthHtml}
+          <div class="comm-segmented" role="tablist">
+            <button type="button" class="${authMode === 'login' ? 'active' : ''}" data-auth-mode="login">Giriş Yap</button>
+            <button type="button" class="${authMode === 'signup' ? 'active' : ''}" data-auth-mode="signup">Kayıt Ol</button>
+          </div>
+          <form id="comm-auth-form" class="comm-form">
+            ${
+              authMode === 'signup'
+                ? `
+              <label class="comm-label">
+                <span>Ad Soyad</span>
+                <input type="text" id="comm-name" class="comm-input" placeholder="Örn. Ahmet Yılmaz" required>
+              </label>`
+                : ''
+            }
             <label class="comm-label">
-              <span>Ad Soyad</span>
-              <input type="text" id="comm-name" class="comm-input" placeholder="Örn. Ahmet Yılmaz" required>
-            </label>`
-              : ''
-          }
-          <label class="comm-label">
-            <span>E-posta</span>
-            <input type="email" id="comm-email" class="comm-input" placeholder="ornek@eposta.com" autocomplete="email" required>
-          </label>
-          <label class="comm-label">
-            <span>Parola</span>
-            <input type="password" id="comm-pass" class="comm-input" placeholder="En az 6 karakter" autocomplete="${authMode === 'signup' ? 'new-password' : 'current-password'}" minlength="6" required>
-          </label>
-          <div class="comm-msg" id="comm-auth-msg"></div>
-          <button type="submit" class="btn btn-ink" id="comm-auth-submit" style="width:100%;">
-            ${authMode === 'signup' ? 'Hesap Oluştur' : 'Giriş Yap'}
-          </button>
-        </form>
+              <span>E-posta</span>
+              <input type="email" id="comm-email" class="comm-input" placeholder="ornek@eposta.com" autocomplete="email" required>
+            </label>
+            <label class="comm-label">
+              <span>Parola</span>
+              <input type="password" id="comm-pass" class="comm-input" placeholder="En az 6 karakter" autocomplete="${authMode === 'signup' ? 'new-password' : 'current-password'}" minlength="6" required>
+            </label>
+            <div class="comm-msg" id="comm-auth-msg"></div>
+            <button type="submit" class="btn btn-ink" id="comm-auth-submit" style="width:100%;height:42px;">
+              ${authMode === 'signup' ? 'Ücretsiz Hesap Oluştur' : 'Giriş Yap'}
+            </button>
+          </form>
+        </div>
       `;
 
-      body.querySelectorAll('[data-auth-mode]').forEach((btn) => {
+      document.getElementById('comm-close-btn').addEventListener('click', closeModal);
+      modalEl.querySelectorAll('[data-auth-mode]').forEach((btn) => {
         btn.addEventListener('click', () => {
           authMode = btn.getAttribute('data-auth-mode');
-          renderAuthTab(body);
+          renderAuthGateModal();
         });
       });
 
-      body.querySelectorAll('[data-oauth]').forEach((btn) => {
+      modalEl.querySelectorAll('[data-oauth]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const provider = btn.getAttribute('data-oauth');
           if (identityMod && typeof identityMod.oauthLogin === 'function') {
@@ -537,8 +573,13 @@
           if (!currentUser) await refreshSession();
           updateHeaderButton();
           await loadCommunityData();
-          activeTab = 'contrib';
-          renderModal();
+          if (pendingIntent) {
+            const target = pendingIntent;
+            pendingIntent = null;
+            openStudio(target);
+          } else {
+            closeModal();
+          }
         } catch (err) {
           msgEl.className = 'comm-msg is-err';
           msgEl.textContent = err.message || 'Giriş yapılamadı.';
@@ -547,11 +588,11 @@
       });
     }
 
-    function renderContribTab(body, provinces) {
+    function renderContribBody(body, provinces) {
       const selectedKey = preselectedProvinceKey || (provinces[0] && provinces[0].key) || '';
       body.innerHTML = `
         <p class="comm-lead">
-          Açık kaynak ruhuyla 81 il arşivine katkıda bulunun. Gönderdiğiniz talepler editör onayından geçtikten sonra topluluk panosunda ve arşivde yayınlanır.
+          81 il arşivine yeni bir mekân, lezzet, kütüphane notu veya düzeltme önerin. Editör onayından sonra topluluk panosunda ve arşivde yayınlanır.
         </p>
         <form id="comm-contrib-form" class="comm-form">
           <div class="comm-grid-2">
@@ -586,10 +627,14 @@
             <input type="url" id="comm-c-url" class="comm-input" placeholder="https://…">
           </label>
           <div class="comm-msg" id="comm-c-msg"></div>
-          <button type="submit" class="btn btn-ink" id="comm-c-submit">Katkı Talebini Gönder</button>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn" id="comm-c-cancel">Vazgeç</button>
+            <button type="submit" class="btn btn-ink" id="comm-c-submit">Katkı Talebini Gönder</button>
+          </div>
         </form>
       `;
 
+      document.getElementById('comm-c-cancel').addEventListener('click', closeModal);
       document.getElementById('comm-contrib-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const msgEl = document.getElementById('comm-c-msg');
@@ -615,7 +660,7 @@
           });
           await loadCommunityData();
           msgEl.className = 'comm-msg is-ok';
-          msgEl.textContent = 'Talebiniz alındı! Durumunu "Taleplerim" sekmesinden canlı takip edebilirsiniz.';
+          msgEl.textContent = 'Talebiniz alındı! Durumunu "Topluluk Panosu & Taleplerim" ekranından takip edebilirsiniz.';
           document.getElementById('comm-c-title').value = '';
           document.getElementById('comm-c-details').value = '';
           document.getElementById('comm-c-url').value = '';
@@ -628,36 +673,94 @@
       });
     }
 
-    function renderMineTab(body) {
+    function renderBoardBody(body) {
+      const showMine = currentUser && boardView === 'mine';
       body.innerHTML = `
-        <h4 class="comm-sec-title">Gönderdiğim Talepler (${myContribs.length})</h4>
-        ${
-          myContribs.length
-            ? `<div class="comm-cards">${myContribs
-                .map(
-                  (c) => `
-                <article class="comm-item">
-                  <div class="comm-item-top">
-                    <strong>${esc(c.title)}</strong>
-                    ${statusBadge(c.status)}
-                  </div>
-                  <div class="comm-item-meta">${esc(c.province_name)} · ${esc(TYPE_LABELS[c.request_type] || c.request_type)} · ▲ ${Number(c.votes_count) || 0} oy · ${esc(formatDate(c.created_at))}</div>
-                  <p>${esc(c.details)}</p>
-                  ${c.admin_note ? `<div class="comm-admin-note"><strong>Editör Notu:</strong> ${esc(c.admin_note)}</div>` : ''}
-                </article>`
-                )
-                .join('')}</div>`
-            : '<p class="comm-empty">Henüz bir ekleme veya düzenleme talebi göndermediniz.</p>'
-        }
+        <div class="comm-board-bar">
+          <div class="comm-subtabs" style="margin:0;">
+            <button type="button" class="btn btn-sm ${!showMine ? 'btn-ink' : ''}" data-bview="public">Onaylananlar (${boardContribs.length})</button>
+            ${currentUser ? `<button type="button" class="btn btn-sm ${showMine ? 'btn-ink' : ''}" data-bview="mine">Taleplerim (${myContribs.length})</button>` : ''}
+          </div>
+          <div class="comm-subtabs" style="margin:0;">
+            ${
+              !showMine
+                ? `<button type="button" class="btn btn-sm ${boardSort === 'top' ? 'btn-ink' : ''}" data-bsort="top">Popüler</button>
+                   <button type="button" class="btn btn-sm ${boardSort === 'newest' ? 'btn-ink' : ''}" data-bsort="newest">Yeni</button>`
+                : ''
+            }
+            <button type="button" class="btn btn-sm btn-ink" id="comm-board-new">+ Katkı Öner</button>
+          </div>
+        </div>
+        <div class="comm-cards">
+          ${
+            showMine
+              ? myContribs.length
+                ? myContribs
+                    .map(
+                      (c) => `
+                    <article class="comm-item">
+                      <div class="comm-item-top">
+                        <strong>${esc(c.title)}</strong>
+                        ${statusBadge(c.status)}
+                      </div>
+                      <div class="comm-item-meta">${esc(c.province_name)} · ${esc(TYPE_LABELS[c.request_type] || c.request_type)} · ▲ ${Number(c.votes_count) || 0} oy · ${esc(formatDate(c.created_at))}</div>
+                      <p>${esc(c.details)}</p>
+                      ${c.admin_note ? `<div class="comm-admin-note"><strong>Editör Notu:</strong> ${esc(c.admin_note)}</div>` : ''}
+                    </article>`
+                    )
+                    .join('')
+                : '<p class="comm-empty">Henüz gönderdiğiniz bir talep yok.</p>'
+              : boardContribs.length
+              ? boardContribs
+                  .map(
+                    (c) => `
+                  <article class="comm-board-card">
+                    <button type="button" class="comm-vote-btn ${c.user_voted ? 'is-voted' : ''}" data-vote-id="${c.id}" title="Desteklemek için oy ver">
+                      <span class="comm-vote-arrow">▲</span>
+                      <strong>${Number(c.votes_count) || 0}</strong>
+                    </button>
+                    <div class="comm-board-content">
+                      <div class="comm-item-top">
+                        <strong>${esc(c.title)}</strong>
+                        ${statusBadge(c.status)}
+                      </div>
+                      <div class="comm-item-meta">${esc(c.province_name)} · ${esc(TYPE_LABELS[c.request_type] || c.request_type)} · ${esc(c.user_name)} · ${esc(formatDate(c.created_at))}</div>
+                      <p>${esc(c.details)}</p>
+                    </div>
+                  </article>`
+                  )
+                  .join('')
+              : '<p class="comm-empty">Henüz topluluk panosunda yayınlanmış katkı yok. İlk öneriyi siz gönderebilirsiniz!</p>'
+          }
+        </div>
       `;
+
+      body.querySelectorAll('[data-bview]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          boardView = btn.getAttribute('data-bview');
+          renderBoardBody(body);
+        });
+      });
+
+      body.querySelectorAll('[data-bsort]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          boardSort = btn.getAttribute('data-bsort');
+          loadCommunityData().then(() => { if (isModalOpen && modalMode === 'board') renderModal(); });
+        });
+      });
+
+      document.getElementById('comm-board-new').addEventListener('click', () => openStudio('contrib'));
+      body.querySelectorAll('[data-vote-id]').forEach((btn) => {
+        btn.addEventListener('click', () => toggleVote(btn.getAttribute('data-vote-id')));
+      });
     }
 
-    function renderApplyTab(body) {
+    function renderApplyBody(body) {
       if (currentUser && currentUser.isAdmin) {
         body.innerHTML = `
           <div class="comm-admin-box">
             <h4>Yönetici Yetkiniz Aktif</h4>
-            <p>Dijital Seyyah editör/yönetici ekibindesiniz. Gelen katkı taleplerini ve yeni admin başvurularını Yönetim Panelinden inceleyebilirsiniz.</p>
+            <p>Dijital Seyyah editör/yönetici ekibindesiniz. Gelen talepleri Yönetim Panelinden inceleyebilirsiniz.</p>
             <a href="admin/" class="btn btn-ink">Yönetim Panelini Aç ↗</a>
           </div>
         `;
@@ -668,11 +771,11 @@
 
       body.innerHTML = `
         <p class="comm-lead">
-          Anadolu Seyahatnamesi’nin 81 il arşivini güncel tutmak, gelen katkıları incelemek ve editör/yönetici olarak görev almak için başvurabilirsiniz.
+          81 il arşivini güncel tutmak, topluluk katkılarını incelemek ve editör/admin olarak görev almak için başvurun.
         </p>
         ${
           hasPending
-            ? '<div class="comm-msg is-ok" style="margin-bottom:12px;">İncelemede olan bir yönetici başvurunuz mevcut. Sonuçlandığında aşağıda görüntülenecektir.</div>'
+            ? '<div class="comm-msg is-ok" style="margin-bottom:12px;">İncelemede olan bir yönetici başvurunuz bulunuyor. Sonuçlandığında burada görünecektir.</div>'
             : `
           <form id="comm-apply-form" class="comm-form">
             <label class="comm-label">
@@ -764,7 +867,7 @@
             btn.innerHTML = '✎ Katkı / Düzenleme Öner';
             btn.addEventListener('click', () => {
               api.closeDossier();
-              openModal(currentUser ? 'contrib' : 'auth', key);
+              openStudio('contrib', key);
             });
             heroText.appendChild(btn);
           }
@@ -773,11 +876,13 @@
       };
     }
 
+    renderEditorialStrips();
     refreshSession();
     initNetlifyIdentityClient();
 
     window.SEYYAH_COMMUNITY = {
-      open: openModal,
+      openAuth: openAuthGate,
+      open: openStudio,
       close: closeModal,
       getUser: () => currentUser
     };

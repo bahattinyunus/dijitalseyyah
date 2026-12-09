@@ -393,7 +393,7 @@ def test_pwa_manifest_shortcuts_and_sw_sync(engine):
     assert "259+" in manifest["description"]
     assert len(manifest.get("shortcuts", [])) >= 4
     sw_text = (engine.repo_root / "sw.js").read_text(encoding="utf-8")
-    assert "dijital-seyyah-v83" in sw_text
+    assert "dijital-seyyah-v84" in sw_text
     assert "anadolu-atlas.css" in sw_text
     assert "anadolu-atlas-ext.css" in sw_text
     svg_path = engine.repo_root / "assets" / "svg-turkiye-haritasi.svg"
@@ -403,6 +403,7 @@ def test_pwa_manifest_shortcuts_and_sw_sync(engine):
     assert catalog_text.count('"assets/monuments/') == 86
     assert (engine.repo_root / "css" / "anadolu-atlas.css").exists()
     assert (engine.repo_root / "css" / "anadolu-atlas-ext.css").exists()
+    assert (engine.repo_root / "css" / "anadolu-atlas-masterpiece.css").exists()
     assert (engine.repo_root / "js" / "anadolu-atlas.js").exists()
     for mod_name in [
         "atlas-playback-poster.js",
