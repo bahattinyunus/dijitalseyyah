@@ -28,6 +28,10 @@
       .replace(/'/g, '&#39;');
   }
 
+  function mdInline(str) {
+    return esc(str).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+
   function normTr(str) {
     if (!str) return '';
     return String(str)
@@ -491,7 +495,19 @@
           </div>
         </div>
 
-        ${p.history ? `<div class="dossier-sec"><h3>Tarihsel Arka Plan</h3><p>${esc(p.history)}</p></div>` : ''}
+        ${p.history ? `<div class="dossier-sec"><h3>Tarihsel Arka Plan</h3><p>${mdInline(p.history)}</p></div>` : ''}
+
+        ${
+          (p.spiritual_figures || []).length
+            ? `<div class="dossier-sec"><h3>Manevi Mimarlar &amp; İrfan İzleri</h3><ul class="ax-dossier-list">${p.spiritual_figures.map((f) => `<li>${mdInline(f)}</li>`).join('')}</ul></div>`
+            : ''
+        }
+
+        ${
+          (p.five_day_plan || []).length
+            ? `<div class="dossier-sec"><h3>5 Günlük Seyahatsever Keşif Planı</h3><ul class="ax-dossier-list">${p.five_day_plan.map((d) => `<li>${mdInline(d)}</li>`).join('')}</ul></div>`
+            : ''
+        }
 
         ${
           (p.landmarks || []).length
@@ -510,7 +526,19 @@
           <p>${esc(p.custom_library || p.library || 'İl Halk Kütüphanesi')}</p>
         </div>
 
-        ${p.reflection ? `<div class="dossier-sec"><h3>Seyyahın Not Defterinden</h3><p>${esc(p.reflection)}</p></div>` : ''}
+        ${
+          (p.literary_quotes || []).length
+            ? `<div class="dossier-sec"><h3>Edebî İktibaslar</h3>${p.literary_quotes.map((q) => `<blockquote class="dossier-quote" style="margin-bottom:8px;font-size:0.98rem;">${mdInline(q)}</blockquote>`).join('')}</div>`
+            : ''
+        }
+
+        ${p.reflection ? `<div class="dossier-sec"><h3>Seyyahın Not Defterinden</h3><p>${mdInline(p.reflection)}</p></div>` : ''}
+
+        ${
+          p.readme_rel
+            ? `<div class="dossier-sec"><a class="btn" href="https://github.com/bahattinyunus/dijitalseyyah/blob/main/${esc(p.readme_rel)}" target="_blank" rel="noopener">📄 GitHub Kaynak Dosyasını Oku (${esc(p.readme_rel)}) ↗</a></div>`
+            : ''
+        }
 
         <div class="dossier-sec">
           <h3>En Yakın 4 Komşu İl</h3>
@@ -686,6 +714,28 @@
         }
       }
     });
+
+    const LEGACY_HASH_MAP = {
+      '#unesco': '#monuments',
+      '#caravanserai': '#monuments',
+      '#architecture': '#monuments',
+      '#natureWonders': '#monuments',
+      '#gastronomy': '#culture',
+      '#libraries': '#culture',
+      '#irfanAtlas': '#manifesto',
+      '#mesopotamia': '#regions',
+      '#analytics': '#analytics'
+    };
+
+    function resolveLegacyHash() {
+      const targetId = LEGACY_HASH_MAP[window.location.hash];
+      if (targetId) {
+        const el = document.querySelector(targetId);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+    window.addEventListener('hashchange', resolveLegacyHash);
+    setTimeout(resolveLegacyHash, 250);
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

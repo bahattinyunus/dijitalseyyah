@@ -183,12 +183,12 @@
       <sub>Mezopotamya (0/9) Özel Sefer & 9 İl Dosyası</sub>
     </td>
     <td align="center" width="33%">
-      <a href="https://bahattinyunus.github.io/dijitalseyyah/#irfanAtlas"><img src="assets/visuals/irfan-hero.jpg" alt="İrfan ve Tefekkür Stüdyoları" style="border-radius: 10px;" /></a><br/>
+      <a href="https://bahattinyunus.github.io/dijitalseyyah/#manifesto"><img src="assets/visuals/irfan-hero.jpg" alt="İrfan ve Tefekkür Stüdyoları" style="border-radius: 10px;" /></a><br/>
       <strong>🕌 İrfan & Tefekkür Külliyatı</strong><br/>
-      <sub>Selçuklu Hendesesi, Halvet & Hikmet Meclisi</sub>
+      <sub>Seyyah Manifestosu, Rütbeler & 7 Makale</sub>
     </td>
     <td align="center" width="33%">
-      <a href="https://bahattinyunus.github.io/dijitalseyyah/#gastronomy"><img src="assets/visuals/gastronomy-hero.jpg" alt="Anadolu Lezzet Atlası" style="border-radius: 10px;" /></a><br/>
+      <a href="https://bahattinyunus.github.io/dijitalseyyah/#culture"><img src="assets/visuals/gastronomy-hero.jpg" alt="Anadolu Lezzet Atlası" style="border-radius: 10px;" /></a><br/>
       <strong>🍽️ Anadolu Lezzet & Kütüphane Atlası</strong><br/>
       <sub>300+ Yöresel Lezzet & 81 Kütüphane Ofisi</sub>
     </td>

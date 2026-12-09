@@ -905,3 +905,179 @@ g.is-current path {
     break-inside: avoid;
   }
 }
+
+/* --------------------------------------------------------------------------
+   11. Manifesto, Rank, Badges, Dossier Lists & 7 Essays Reader (v71)
+   -------------------------------------------------------------------------- */
+.ax-dossier-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ax-dossier-list li {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  padding-left: 14px;
+  position: relative;
+}
+
+.ax-dossier-list li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--red);
+  font-weight: 700;
+}
+
+.ax-manifesto-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ax-rank-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.ax-rank-head h3 {
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  color: var(--ink);
+}
+
+.ax-next-rank {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+  font-size: 0.76rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ax-next-rank small { color: var(--muted); text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.06em; }
+.ax-next-rank strong { color: var(--ink); }
+.ax-next-rank span { color: var(--red); font-weight: 700; }
+
+.ax-badges-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ax-badge-card {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  opacity: 0.68;
+}
+
+.ax-badge-card.unlocked {
+  opacity: 1;
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 7%, var(--surface));
+}
+
+.ax-badge-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+}
+
+.ax-badge-top small {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.ax-badge-card p {
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.ax-essays-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ax-essay-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.ax-essay-row:hover {
+  border-color: var(--line-strong);
+  background: var(--paper-warm);
+}
+
+.ax-essay-num {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--red);
+  min-width: 22px;
+}
+
+.ax-essay-title {
+  flex: 1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ax-essay-tag {
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--paper-warm);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ax-essay-reader h2,
+.ax-essay-reader h3,
+.ax-essay-reader h4 {
+  font-family: var(--serif);
+  color: var(--ink);
+  margin-top: 8px;
+}
+
+.ax-essay-reader p {
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 900px) {
+  .ax-manifesto-grid,
+  .ax-badges-grid {
+    grid-template-columns: 1fr;
+  }
+}

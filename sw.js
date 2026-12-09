@@ -6,14 +6,14 @@
      - Cache-first for static assets (CSS, SVG, images, fonts, manifest)
    ========================================================================== */
 
-const CACHE_VERSION = 'dijital-seyyah-v70';
+const CACHE_VERSION = 'dijital-seyyah-v71';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
-  './css/anadolu-atlas.css?v=70',
-  './css/anadolu-atlas-ext.css?v=70',
-  './js/anadolu-atlas.js?v=70',
+  './css/anadolu-atlas.css?v=71',
+  './css/anadolu-atlas-ext.css?v=71',
+  './js/anadolu-atlas.js?v=71',
   './js/monuments-catalog.js?v=70',
   './js/atlas/atlas-playback-poster.js?v=70',
   './js/atlas/atlas-spotlight.js?v=70',
@@ -24,6 +24,7 @@ const PRECACHE_ASSETS = [
   './js/atlas/atlas-compare-matrix.js?v=70',
   './js/atlas/atlas-analytics-ledger.js?v=70',
   './js/atlas/atlas-data-studio.js?v=70',
+  './js/atlas/atlas-manifesto-rank.js?v=71',
   './manifest.json',
   './assets/svg-turkiye-haritasi.svg',
   './assets/logo.svg',
