@@ -10,8 +10,8 @@
 
   const GH_REPO = 'bahattinyunus/dijitalseyyah';
   const GOOGLE_CLIENT_ID_KEY = 'seyyah_google_client_id';
-  // Paste your public Google OAuth Web Client ID (xxxx.apps.googleusercontent.com) here for all visitors:
-  const DEFAULT_GOOGLE_CLIENT_ID = '';
+  // Public Google OAuth Web Client ID for Official Google Identity Services Sign-In
+  const DEFAULT_GOOGLE_CLIENT_ID = '292892535270-10720ulhm7r70qgqtk425n7cmolac7oq.apps.googleusercontent.com';
   const LOCAL_USER_KEY = 'seyyah_member_profile_v1';
   const LOCAL_CONTRIBS_KEY = 'seyyah_member_contribs_v1';
   const LOCAL_APPS_KEY = 'seyyah_member_apps_v1';
