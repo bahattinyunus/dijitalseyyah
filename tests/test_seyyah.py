@@ -388,34 +388,20 @@ def test_export_geojson_all_and_visited(engine):
 
 
 def test_pwa_manifest_shortcuts_and_sw_sync(engine):
-    """manifest.json kısayollarını ve sw.js önbellek sürümünü doğrular."""
+    """manifest.json kısayollarını, sw.js önbellek sürümünü ve temiz Map-First çekirdeğini doğrular."""
     manifest = json.loads((engine.repo_root / "manifest.json").read_text(encoding="utf-8"))
     assert "259+" in manifest["description"]
     assert len(manifest.get("shortcuts", [])) >= 4
     sw_text = (engine.repo_root / "sw.js").read_text(encoding="utf-8")
-    assert "dijital-seyyah-v43" in sw_text
-    assert "wave10-ux-polish.css" in sw_text
-    assert "wave11-futuristic-hud.css" in sw_text
-    assert "editorial-clean-system.css" in sw_text
+    assert "dijital-seyyah-v50" in sw_text
+    assert "travel-map-app.css" in sw_text
     svg_path = engine.repo_root / "assets" / "svg-turkiye-haritasi.svg"
     assert svg_path.exists()
     assert svg_path.read_text(encoding="utf-8").count("data-plakakodu=") >= 81
-    nav_text = (engine.repo_root / "js" / "modern-nav-shell.js").read_text(encoding="utf-8")
-    assert "holoGlobe" in nav_text
-    assert "fogReplay" in nav_text
-    assert "missionControl" in nav_text
-    assert "storyMap" in nav_text
     catalog_text = (engine.repo_root / "js" / "monuments-catalog.js").read_text(encoding="utf-8")
     assert catalog_text.count('"assets/monuments/') == 86
-    cmd_text = (engine.repo_root / "js" / "command-palette.js").read_text(encoding="utf-8")
-    assert "SEYYAH_MONUMENTS_CATALOG" in cmd_text
-    assert "fogReplay" in cmd_text
-    assert "holoGlobe" in cmd_text
-    assert "missionControl" in cmd_text
-    assert (engine.repo_root / "js" / "fog-of-war-replay.js").exists()
-    assert (engine.repo_root / "js" / "holo-globe-3d.js").exists()
-    assert (engine.repo_root / "js" / "futuristic-fx-engine.js").exists()
-    assert (engine.repo_root / "js" / "mission-control-hud.js").exists()
+    assert (engine.repo_root / "css" / "travel-map-app.css").exists()
+    assert (engine.repo_root / "js" / "travel-map-app.js").exists()
 
 
 def test_index_html_jsonld_structured_data(engine):

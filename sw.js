@@ -6,31 +6,19 @@
      - Cache-first for static assets (CSS, SVG, images, fonts, manifest)
    ========================================================================== */
 
-const CACHE_VERSION = 'dijital-seyyah-v43';
+const CACHE_VERSION = 'dijital-seyyah-v50';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=33',
-  './css/modules.css?v=32',
-  './css/modules-v2.css?v=32',
-  './css/awwwards-polish.css?v=32',
-  './css/nextgen-v4.css?v=32',
-  './css/wave5-masterpiece.css?v=32',
-  './css/wave6-architecture.css?v=32',
-  './css/wave7-irfan-aesthetic.css?v=32',
-  './css/wave8-magnum-opus.css?v=32',
-  './css/wave9-encyclopedia.css?v=32',
-  './css/wave10-ux-polish.css?v=42',
-  './css/wave11-futuristic-hud.css?v=41',
-  './css/editorial-clean-system.css?v=43',
-  './css/mobile-responsive-fix.css?v=32',
+  './css/travel-map-app.css?v=50',
+  './js/travel-map-app.js?v=50',
+  './js/monuments-catalog.js?v=50',
   './manifest.json',
   './assets/svg-turkiye-haritasi.svg',
   './assets/logo.svg',
   './assets/logo.png',
   './assets/favicon.png',
-  './assets/banner.svg',
   './assets/banner.jpg',
   './assets/og-cover.jpg'
 ];

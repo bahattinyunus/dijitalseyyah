@@ -2,15 +2,13 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Anadolu Seyahatnamesi - Dijital Seyyah Seyir Defteri</title>
-  <meta name="description" content="81 il, 7 bölge, 259+ özgün görsel (162 il + 86 anıt ve miras fotoğrafı), kütüphane ofisleri, 2-opt rota optimizasyonu ve modern seyyahın interaktif seyahat günlüğü.">
-  <meta name="theme-color" content="#0a0f1d">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Dijital Seyyah — Anadolu Seyahatnamesi</title>
+  <meta name="description" content="81 il, 7 bölge, 259+ özgün görsel (162 il + 86 anıt ve miras fotoğrafı), gerçek harita, 81 il SVG atlası ve 2-Opt rota planlayıcı.">
+  <meta name="theme-color" content="#0D1117">
   <meta property="og:title" content="Dijital Seyyah — Anadolu Seyahatnamesi">
-  <meta property="og:description" content="81 il, 7 bölge, 259+ özgün fotoğraf, 2-Opt TSP rota planlayıcı, başarım rozetleri ve interaktif keşif haritası.">
+  <meta property="og:description" content="81 il, 7 bölge, 259+ özgün fotoğraf ve interaktif Anadolu keşif haritası.">
   <meta property="og:image" content="assets/og-cover.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="assets/og-cover.jpg">
@@ -23,372 +21,166 @@
     "applicationCategory": "TravelApplication",
     "operatingSystem": "Web, PWA",
     "inLanguage": "tr",
-    "description": "81 il, 7 bölge, 259+ özgün görsel, 3D Hologram Küre, Fog of War & Bezier Sefer Replay, Sefer Komuta Merkezi ve 2-Opt rota optimizasyonu sunan interaktif Anadolu seyahatnamesi."
+    "description": "81 il, 7 bölge, 259+ özgün görsel, interaktif Leaflet haritası, 81 il SVG sınır atlası ve 2-Opt rota planlayıcı."
   }
   </script>
 
-  <!-- Favicon, Manifest & Fonts -->
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon.png" type="image/png" sizes="64x64">
   <link rel="apple-touch-icon" href="assets/logo-192.png">
   <link rel="manifest" href="manifest.json">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- CSS Stylesheets -->
-  <link rel="stylesheet" href="style.css?v=33">
-  <link rel="stylesheet" href="css/modules.css?v=32">
-  <link rel="stylesheet" href="css/modules-v2.css?v=32">
-  <link rel="stylesheet" href="css/awwwards-polish.css?v=32">
-  <link rel="stylesheet" href="css/nextgen-v4.css?v=32">
-  <link rel="stylesheet" href="css/wave5-masterpiece.css?v=32">
-  <link rel="stylesheet" href="css/wave6-architecture.css?v=32">
-  <link rel="stylesheet" href="css/wave7-irfan-aesthetic.css?v=32">
-  <link rel="stylesheet" href="css/wave8-magnum-opus.css?v=32">
-  <link rel="stylesheet" href="css/wave9-encyclopedia.css?v=32">
-  <link rel="stylesheet" href="css/wave10-ux-polish.css?v=42">
-  <link rel="stylesheet" href="css/wave11-futuristic-hud.css?v=41">
-  <link rel="stylesheet" href="css/mobile-responsive-fix.css?v=32">
-  <link rel="stylesheet" href="css/editorial-clean-system.css?v=43">
+  <!-- Leaflet 1.9.4 (Zero-key Esri ArcGIS basemaps) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <!-- Single Clean Map-First Stylesheet (adapted from thkleinert/travel-map MIT) -->
+  <link rel="stylesheet" href="css/travel-map-app.css?v=50">
 </head>
 <body>
-  <div class="app-container">
-    <!-- Header Section -->
-    <header class="glass">
-      <div class="header-left">
-        <button class="btn btn-outline mobile-menu-btn" id="btn-mobile-sidebar" aria-label="Şehir Listesini Aç">
-          ☰ <span class="mobile-menu-label">İller</span>
-        </button>
+  <div id="app" class="app">
+    <h1 class="sr-only">Dijital Seyyah — Anadolu Seyahatnamesi 81 İl Keşif Haritası</h1>
 
-        <div class="logo-section" id="logo-section" title="Genel Bakışa Dön">
-          <div class="logo-icon">
-            <img src="assets/logo.png" alt="Dijital Seyyah Amblemi" class="brand-logo-img" width="44" height="44" onerror="this.src='assets/logo.svg'" />
-          </div>
-          <div class="logo-text">
-            <h1>DİJİTAL SEYYAH</h1>
-            <p>Anadolu Seyahatnamesi • Sefer Der Vatan</p>
-          </div>
-        </div>
-      </div>
+    <!-- Full-Viewport Interactive Leaflet Map -->
+    <div class="map-container">
+      <div id="map" aria-label="Anadolu 81 İl İnteraktif Haritası"></div>
+    </div>
 
-      <!-- Center Spotlight Search Trigger -->
-      <button class="header-spotlight-btn" id="btn-cmd-palette" title="Hızlı Komut & Arama Paleti (Ctrl+K)">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <span class="spotlight-placeholder">81 il, miras, lezzet veya stüdyo ara...</span>
-        <kbd class="cmd-kbd">Ctrl K</kbd>
+    <!-- Mobile List Toggle -->
+    <button type="button" class="mobile-list-toggle" id="btn-mobile-list" aria-label="İl Listesini Aç/Kapat">
+      ☰ 81 İl
+    </button>
+
+    <!-- Top-Right Minimal Map Controls (thkleinert/travel-map pattern) -->
+    <div class="map-controls">
+      <button type="button" class="ctrl-btn active" id="btn-toggle-route" title="Sefer Rota Çizgisini Göster/Gizle">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 12.5C5 12.5 5 3.5 8 3.5C11 3.5 11 12.5 13.5 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span class="ctrl-lbl">Rota</span>
       </button>
 
-      <div class="header-actions">
-        <!-- Live Progress Indicator -->
-        <div class="header-progress-group">
-          <span class="header-progress-pct" id="stats-pct">%0.0</span>
-          <span style="font-size: 0.75rem; color: var(--text-muted);" id="stats-count">(0/81)</span>
-          <div class="mini-progress-bar">
-            <div class="mini-progress-fill" id="stats-progress-bar" style="width: 0%;"></div>
-          </div>
+      <button type="button" class="ctrl-btn" id="btn-open-svg" title="81 İl Gerçek SVG Sınır Haritası">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 4L5.5 2.5L10.5 4.5L14.5 3V12L10.5 13.5L5.5 11.5L1.5 13V4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        <span class="ctrl-lbl">81 İl SVG</span>
+      </button>
+
+      <button type="button" class="ctrl-btn" id="btn-open-gallery" title="248 Kare Galeri ve 86 Özgün Anıt">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.8" stroke="currentColor" stroke-width="1.3"/><circle cx="5.8" cy="6.2" r="1.1" fill="currentColor"/><path d="M2.5 11.5L6.2 8.2L9.2 10.8L11.3 8.8L13.5 11.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="ctrl-lbl">248 Kare</span>
+      </button>
+
+      <button type="button" class="ctrl-btn" id="btn-open-route" title="2-Opt Rota Planlayıcı, GPX & GeoJSON">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="4" cy="4" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M6 4H10.5C11.3 4 12 4.7 12 5.5V10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <span class="ctrl-lbl">Planla &amp; GPX</span>
+      </button>
+
+      <div class="style-menu">
+        <button type="button" class="ctrl-btn icon-only" id="btn-style-menu" title="Harita Stili (Koyu / Açık / Sokak / Uydu)" aria-label="Harita Stili">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 1.5l6.5 3.25L8 8 1.5 4.75 8 1.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M1.5 8L8 11.25 14.5 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M1.5 11.25L8 14.5l6.5-3.25" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="style-menu-popover" id="style-menu-popover" role="menu" hidden>
+          <button type="button" class="style-menu-item active" data-style="esri-dark" role="menuitemradio">Koyu Harita</button>
+          <button type="button" class="style-menu-item" data-style="esri-light" role="menuitemradio">Açık Harita</button>
+          <button type="button" class="style-menu-item" data-style="esri-street" role="menuitemradio">Sokak Haritası</button>
+          <button type="button" class="style-menu-item" data-style="esri-satellite" role="menuitemradio">Uydu Görünümü</button>
         </div>
-
-        <button class="btn btn-primary" id="btn-map" title="İnteraktif Folium Haritasını Aç">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
-          <span class="btn-label">Harita</span>
-        </button>
-
-        <button class="btn btn-outline" id="btn-random" title="Rastgele Bir Menzil Keşfet">
-          🎲 <span class="btn-label">Keşfet</span>
-        </button>
-
-        <div class="ambient-menu-wrap" id="ambient-menu-wrap">
-          <button class="btn btn-sound" id="btn-ambient" title="Tefekkür & Kütüphane Sesleri" aria-haspopup="true" aria-expanded="false">
-            🎧
-          </button>
-          <div class="ambient-popover" id="ambient-popover" role="dialog" aria-label="Tefekkür Ses Kontrolü">
-            <div class="ambient-popover-header">
-              <span>🎧 Tefekkür &amp; Kütüphane Sesleri</span>
-              <button class="ambient-stop-mini" id="btn-ambient-stop" title="Sesi Kapat">🔇 Kapat</button>
-            </div>
-            <div class="ambient-presets-list" id="ambient-presets-list">
-              <button class="ambient-preset-btn" data-sound-id="ney">
-                <span>🎶 Tasavvufi Ney Taksimi</span>
-                <span class="ambient-preset-tag">Gerçek Kayıt</span>
-              </button>
-              <button class="ambient-preset-btn" data-sound-id="rain">
-                <span>🌧️ Kütüphane Yağmuru</span>
-                <span class="ambient-preset-tag">Odak</span>
-              </button>
-              <button class="ambient-preset-btn" data-sound-id="wind">
-                <span>🌬️ Anadolu Bozkır Esintisi</span>
-                <span class="ambient-preset-tag">Tefekkür</span>
-              </button>
-              <button class="ambient-preset-btn" data-sound-id="waves">
-                <span>🌊 Ege &amp; Karadeniz Dalgaları</span>
-                <span class="ambient-preset-tag">Huzur</span>
-              </button>
-            </div>
-            <div class="ambient-vol-row">
-              <span style="font-size: 0.78rem; color: var(--text-secondary);">🔈 Ses</span>
-              <input type="range" id="ambient-volume-slider" class="ambient-vol-slider" min="0" max="100" value="55" aria-label="Ses Seviyesi" />
-              <span id="ambient-volume-val" style="font-size: 0.75rem; font-weight: 700; color: var(--accent-cyan); min-width: 34px; text-align: right;">%55</span>
-            </div>
-            <button class="btn btn-outline ambient-studio-link" id="btn-open-sound-studio">
-              🎚️ 5 Kanallı Ses Stüdyosunu Aç ➔
-            </button>
-          </div>
-        </div>
-
-        <button class="btn btn-outline" id="btn-quote" title="Günün Tefekkür Hikmeti">
-          📜
-        </button>
-
-        <button class="btn btn-outline" id="btn-theme" title="Gece / Gündüz Teması Değiştir" aria-label="Tema Değiştir">
-          ☀️
-        </button>
-
-        <button class="btn btn-outline" id="btn-export" title="Seyahatnameyi Markdown E-Kitap Olarak İndir">
-          📥
-        </button>
-
-        <button class="btn btn-outline" id="btn-data-vault" title="Veri Kasası: Yedekle / Geri Yükle / GeoJSON (Alt+B)" aria-label="Veri Kasası" onclick="window.SEYYAH_MODULES && window.SEYYAH_MODULES.dataVault && window.SEYYAH_MODULES.dataVault.open()">
-          🗄️
-        </button>
       </div>
-    </header>
+    </div>
 
-    <!-- Mobile Sidebar Backdrop -->
-    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <!-- Custom Zoom Controls (Bottom-Right) -->
+    <div class="zoom-controls">
+      <button type="button" id="btn-zoom-in" aria-label="Yakınlaştır">+</button>
+      <button type="button" id="btn-zoom-out" aria-label="Uzaklaştır">−</button>
+    </div>
 
-    <!-- Secondary Interactive Modules Navigation Strip -->
-    <nav class="module-nav-strip" aria-label="Keşif Modülleri">
-      <button class="module-nav-btn active" data-view="dashboard">🏠 Genel Bakış</button>
-      <button class="module-nav-btn" data-view="holoGlobe">🌐 3D Hologram Küre</button>
-      <button class="module-nav-btn" data-view="fogReplay">🌫️ Fog of War &amp; Replay</button>
-      <button class="module-nav-btn" data-view="missionControl">🎛️ Sefer Komuta</button>
-      <button class="module-nav-btn" data-view="cinematicTour">🎬 Sinematik Tur</button>
-      <button class="module-nav-btn" data-view="atlas">🗺️ Vektör Atlas</button>
-      <button class="module-nav-btn" data-view="route">🧭 Rota &amp; GPX</button>
-      <button class="module-nav-btn" data-view="radar">📡 Menzil Radarı</button>
-      <button class="module-nav-btn" data-view="advisor">✨ Seyyah Rehberi</button>
-      <button class="module-nav-btn" data-view="aiPlanner">🧠 AI Planlayıcı</button>
-      <button class="module-nav-btn" data-view="pomodoro">🍅 Kütüphane Odak</button>
-      <button class="module-nav-btn" data-view="achievements">🏆 Başarımlar</button>
-      <button class="module-nav-btn" data-view="bucketList">🎯 Hedefler</button>
-      <button class="module-nav-btn" data-view="photoWall">🖼️ 248 Mozaik</button>
-      <button class="module-nav-btn" data-view="deepStats">📈 İleri Analitik</button>
-      <button class="module-nav-btn" data-view="passport">🛂 Pasaport</button>
-      <button class="module-nav-btn" data-view="unesco">🏛️ UNESCO (21)</button>
-      <button class="module-nav-btn" data-view="regions">🌍 7 Bölge</button>
-      <button class="module-nav-btn" data-view="gallery">📸 Galeri (162)</button>
-      <button class="module-nav-btn" data-view="compare">⚖️ Karşılaştır</button>
-      <button class="module-nav-btn" data-view="gastronomy">🍽️ Lezzetler</button>
-      <button class="module-nav-btn" data-view="landmarks">🕌 Miras (373)</button>
-      <button class="module-nav-btn" data-view="libraries">📚 Kütüphaneler</button>
-      <button class="module-nav-btn" data-view="quiz">🎯 Bilgi Yarışması</button>
-      <button class="module-nav-btn" data-view="distanceGame">🎮 Mesafe Düellosu</button>
-      <button class="module-nav-btn" data-view="analytics">📊 81 Plaka</button>
-      <button class="module-nav-btn" data-view="timeline">⏳ Kronoloji</button>
-      <button class="module-nav-btn" data-view="seasons">🌤️ Mevsimler</button>
-      <button class="module-nav-btn" data-view="postcard">📮 Kartpostal</button>
-      <button class="module-nav-btn" data-view="sound">🎧 Ses Stüdyosu</button>
-      <button class="module-nav-btn" data-view="packing">🎒 Sırt Çantası</button>
-      <button class="module-nav-btn" data-view="budget">💰 Bütçe</button>
-      <button class="module-nav-btn" data-view="reader">📖 Makaleler</button>
-      <button class="module-nav-btn" data-view="journal">📝 Seyir Defterim</button>
-    </nav>
-
-    <!-- Main Workspace Layout -->
-    <div class="main-layout">
-      <!-- Left Sidebar (Search & City Explorer) -->
-      <aside class="sidebar" id="city-sidebar">
-        <!-- Mobile Sidebar Header -->
-        <div class="sidebar-mobile-header">
-          <span>🗺️ 81 İl Keşif Rehberi</span>
-          <button class="modal-close-btn" id="btn-close-sidebar" aria-label="Listeyi Kapat">&times;</button>
-        </div>
-
-        <!-- Search Box -->
-        <div class="sidebar-search-box">
-          <div class="search-input-wrapper">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="search-input" class="search-input" placeholder="İl, plaka, lezzet veya miras ara... (/)">
+    <!-- Floating Left Panel (.lpanel — thkleinert/travel-map layout) -->
+    <aside class="lpanel" id="lpanel" aria-label="81 İl Keşif Listesi">
+      <div class="lpanel-brand">
+        <div class="brand-left">
+          <img src="assets/logo.png" alt="Dijital Seyyah" onerror="this.src='assets/logo.svg'">
+          <div>
+            <div class="brand-title">Dijital Seyyah</div>
+            <div class="brand-sub">Anadolu Seyahatnamesi</div>
           </div>
         </div>
+      </div>
 
-        <!-- Filter Pills -->
-        <div class="filter-pills">
-          <button class="filter-pill active" data-filter="all" id="pill-all">Tümü (81)</button>
-          <button class="filter-pill" data-filter="visited" id="pill-visited">✅ Gezildi</button>
-          <button class="filter-pill" data-filter="unvisited" id="pill-unvisited">⏳ Bekliyor</button>
-          <button class="filter-pill" data-filter="favorites" id="pill-favorites">⭐ Favori (0)</button>
+      <div class="lpanel-head">
+        <div class="lph-stats">
+          <div class="lph-stat">
+            <div class="lph-stat-v" id="stat-visited">39/81</div>
+            <div class="lph-stat-l">İl</div>
+          </div>
+          <div class="lph-stat">
+            <div class="lph-stat-v" id="stat-pct">%48.1</div>
+            <div class="lph-stat-l">Oran</div>
+          </div>
+          <div class="lph-stat">
+            <div class="lph-stat-v" id="stat-days">195</div>
+            <div class="lph-stat-l">Gün</div>
+          </div>
+          <div class="lph-stat">
+            <div class="lph-stat-v" id="stat-km">12k</div>
+            <div class="lph-stat-l">Km</div>
+          </div>
         </div>
+      </div>
 
-        <!-- Region & Sort Controls -->
-        <div class="region-filter-wrapper sidebar-selects-row">
-          <select id="region-select" class="region-select">
-            <option value="all">Tüm Bölgeler (7 Bölge)</option>
-          </select>
-          <select id="sort-select" class="region-select sort-select" aria-label="Sıralama">
-            <option value="name">A → Z</option>
-            <option value="plate">Plaka 01→81</option>
-            <option value="visited">Gezilenler Önce</option>
+      <div class="lfilters">
+        <div class="lfilter-row">
+          <input type="search" id="search-input" class="lfilter-search" placeholder="İl, plaka, anıt ara… (/)" aria-label="İl veya anıt ara">
+          <select id="region-select" class="lfilter-select" aria-label="Bölge filtresi">
+            <option value="all">7 Bölge</option>
+            <option value="01_Marmara">Marmara</option>
+            <option value="02_Ege">Ege</option>
+            <option value="03_Akdeniz">Akdeniz</option>
+            <option value="04_IcAnadolu">İç Anadolu</option>
+            <option value="05_Karadeniz">Karadeniz</option>
+            <option value="06_DoguAnadolu">Doğu</option>
+            <option value="07_GuneydoguAnadolu">Güneydoğu</option>
           </select>
         </div>
-
-        <!-- Scrollable Cities List -->
-        <div class="cities-list" id="cities-list">
-          <!-- Rendered dynamically by app.js -->
+        <div class="status-pills">
+          <button type="button" class="spill active" data-status="all">Tümü</button>
+          <button type="button" class="spill" data-status="visited">Gezilen</button>
+          <button type="button" class="spill" data-status="pending">Bekleyen</button>
         </div>
-      </aside>
+      </div>
 
-      <!-- Central Content Viewport -->
-      <main class="content-viewport" id="viewport-content">
-        <!-- Rendered dynamically by app.js -->
-      </main>
+      <div class="jscroll" id="cities-scroll"></div>
+    </aside>
+
+    <!-- Right City Dossier Sheet -->
+    <section class="city-sheet" id="city-sheet" aria-label="İl Detay Dosyası"></section>
+
+    <!-- Clean Modal (SVG Map / 248 Gallery / Route & GPX) -->
+    <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h2 id="modal-title">Başlık</h2>
+          <button type="button" class="modal-close" id="btn-modal-close" aria-label="Kapat">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Fullscreen Photo Lightbox -->
+    <div class="lb-backdrop" id="lb-backdrop" role="dialog" aria-modal="true" aria-label="Fotoğraf Önizleme">
+      <button type="button" class="lb-close" id="btn-lb-close" aria-label="Kapat">&times;</button>
+      <img class="lb-img" id="lb-img" src="" alt="Önizleme">
+      <div class="lb-caption" id="lb-caption"></div>
     </div>
   </div>
 
-  <!-- Interactive Map Modal Overlay -->
-  <div class="modal-overlay" id="map-modal" role="dialog" aria-modal="true" aria-label="İnteraktif Keşif Haritası">
-    <div class="modal-content" style="width: 95%; max-width: 1240px; height: 90vh;">
-      <div class="modal-header">
-        <div style="font-family: var(--font-heading); font-weight: 700; font-size: 1.1rem; color: var(--accent-cyan); display: flex; align-items: center; gap: 8px;">
-          🗺️ İnteraktif Folium / Leaflet Keşif Haritası
-        </div>
-        <button class="modal-close-btn" aria-label="Kapat">&times;</button>
-      </div>
-      <div class="modal-body" style="height: 100%;">
-        <iframe id="map-iframe" src="travel_map.html?v=32" style="width: 100%; height: 100%; border: none;" title="Seyahat Haritası"></iframe>
-      </div>
-    </div>
-  </div>
-
-  <!-- Hikmet / Quote Modal Overlay -->
-  <div class="modal-overlay" id="quote-modal" role="dialog" aria-modal="true" aria-label="Günün Tefekkür Hikmeti">
-    <div class="modal-content quote-modal-content">
-      <div class="modal-header">
-        <div style="font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; color: var(--accent-gold); display: flex; align-items: center; gap: 8px;">
-          📜 Günün Tefekkür Hikmeti
-        </div>
-        <button class="modal-close-btn" aria-label="Kapat">&times;</button>
-      </div>
-      <div class="modal-body quote-modal-body">
-        <blockquote class="quote-modal-text" id="quote-modal-text"></blockquote>
-        <div class="quote-modal-author" id="quote-modal-author"></div>
-        <div class="quote-modal-actions">
-          <button class="btn btn-primary" id="btn-next-quote">✨ Yeni Hikmet Getir</button>
-          <button class="btn btn-outline" id="btn-copy-quote">📋 Kopyala</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Photo Gallery Lightbox Modal Overlay -->
-  <div class="modal-overlay lightbox-overlay" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Fotoğraf Galerisi Önizleme">
-    <div class="lightbox-content">
-      <button class="lightbox-close-btn modal-close-btn" id="lightbox-close-btn" aria-label="Kapat">&times;</button>
-      <button class="lightbox-nav-btn lightbox-prev" id="lightbox-prev-btn" aria-label="Önceki Fotoğraf">&#10094;</button>
-      <figure class="lightbox-figure">
-        <img id="lightbox-img" src="" alt="Menzil Fotoğrafı" />
-        <figcaption class="lightbox-caption" id="lightbox-caption"></figcaption>
-      </figure>
-      <button class="lightbox-nav-btn lightbox-next" id="lightbox-next-btn" aria-label="Sonraki Fotoğraf">&#10095;</button>
-    </div>
-  </div>
-
-  <!-- Toast Notification Container -->
-  <div class="toast-container" id="toast-container" aria-live="polite"></div>
-
-  <!-- Data Module, Interactive Feature Modules & SPA Application Engine -->
-  <script src="web_data.js?v=32"></script>
-  <script src="js/monuments-catalog.js?v=37"></script>
-  <script src="js/ai-core.js?v=32"></script>
-  <script src="js/command-palette.js?v=43"></script>
-  <script src="js/city-compare.js?v=32"></script>
-  <script src="js/gastronomy-atlas.js?v=32"></script>
-  <script src="js/library-directory.js?v=32"></script>
-  <script src="js/anatolia-quiz.js?v=32"></script>
-  <script src="js/analytics-charts.js?v=32"></script>
-  <script src="js/travel-journal.js?v=32"></script>
-  <script src="js/route-tools.js?v=32"></script>
-  <script src="js/pwa-ux.js?v=32"></script>
-  <script src="js/turkey-svg-atlas.js?v=32"></script>
-  <script src="js/packing-checklist.js?v=32"></script>
-  <script src="js/postcard-studio.js?v=32"></script>
-  <script src="js/heritage-timeline.js?v=32"></script>
-  <script src="js/sound-mixer.js?v=32"></script>
-  <script src="js/weather-season-guide.js?v=32"></script>
-  <script src="js/landmark-explorer.js?v=32"></script>
-  <script src="js/reading-companion.js?v=32"></script>
-  <script src="js/budget-planner.js?v=32"></script>
-  <script src="js/cinematic-tour.js?v=32"></script>
-  <script src="js/seyyah-passport.js?v=32"></script>
-  <script src="js/radar-explorer.js?v=32"></script>
-  <script src="js/seyyah-advisor.js?v=32"></script>
-  <script src="js/unesco-showcase.js?v=34"></script>
-  <script src="js/distance-game.js?v=32"></script>
-  <script src="js/region-dossier.js?v=32"></script>
-  <script src="js/ambient-motion.js?v=32"></script>
-  <script src="js/dashboard-v3.js?v=32"></script>
-  <script src="js/admin-panel.js?v=32"></script>
-  <script src="js/floating-ai-copilot.js?v=32"></script>
-  <script src="js/ai-city-concierge.js?v=32"></script>
-  <script src="js/live-weather-prayer.js?v=32"></script>
-  <script src="js/smart-route-ai.js?v=32"></script>
-  <script src="js/interactive-3d-cards.js?v=32"></script>
-  <script src="js/voice-narrator.js?v=32"></script>
-  <script src="js/story-reels.js?v=32"></script>
-  <script src="js/keyboard-hud.js?v=32"></script>
-  <script src="js/share-card-studio.js?v=32"></script>
-  <script src="js/mobile-ux-polish.js?v=32"></script>
-  <script src="js/pomodoro-library.js?v=32"></script>
-  <script src="js/achievement-engine.js?v=32"></script>
-  <script src="js/photo-map-wall.js?v=37"></script>
-  <script src="js/bucket-list.js?v=32"></script>
-  <script src="js/stats-deep-analytics.js?v=32"></script>
-  <script src="js/daily-hikmet-banner.js?v=32"></script>
-  <script src="js/accessibility-pwa-pro.js?v=32"></script>
-  <script src="js/modern-nav-shell.js?v=43"></script>
-  <script src="js/ai-mood-discovery.js?v=32"></script>
-  <script src="js/ai-journal-writer.js?v=32"></script>
-  <script src="js/ai-city-vs-battle.js?v=32"></script>
-  <script src="js/ai-smart-quiz.js?v=32"></script>
-  <script src="js/ai-semantic-search.js?v=32"></script>
-  <script src="js/ai-gastronomy-chef.js?v=32"></script>
-  <script src="js/ai-telemetry-hud.js?v=32"></script>
-  <script src="js/sufi-atlas-irfan.js?v=32"></script>
-  <script src="js/seven-valleys-sefer.js?v=32"></script>
-  <script src="js/tefekkur-zen-mode.js?v=32"></script>
-  <script src="js/philosophy-dialogues.js?v=32"></script>
-  <script src="js/city-soul-inscriptions.js?v=32"></script>
-  <script src="js/dashboard-philosophy-ribbon.js?v=32"></script>
-  <script src="js/nomad-ethos-manifesto.js?v=32"></script>
-  <script src="js/civilization-layers.js?v=32"></script>
-  <script src="js/dashboard-orchestrator.js?v=32"></script>
-  <script src="js/constellation-sky-map.js?v=32"></script>
-  <script src="js/karavansaray-network.js?v=34"></script>
-  <script src="js/anadolu-poetry-divan.js?v=32"></script>
-  <script src="js/library-work-log.js?v=32"></script>
-  <script src="js/city-breadcrumb-nav.js?v=32"></script>
-  <script src="js/expedition-certificate.js?v=32"></script>
-  <script src="js/anadolu-dialect-proverbs.js?v=32"></script>
-  <script src="js/thermal-nature-wonders.js?v=34"></script>
-  <script src="js/artisan-crafts-bazaar.js?v=32"></script>
-  <script src="js/expedition-logbook-timeline.js?v=32"></script>
-  <script src="js/mezopotamya-planner.js?v=32"></script>
-  <script src="js/anadolu-music-makam.js?v=32"></script>
-  <script src="js/architectural-wonders.js?v=34"></script>
-  <script src="js/city-quick-preview-modal.js?v=32"></script>
-  <script src="js/reading-highlights-notes.js?v=32"></script>
-  <script src="js/monument-lightbox-ux.js?v=35"></script>
-  <script src="js/data-vault-sync.js?v=35"></script>
-  <script src="js/reading-ux-pro.js?v=36"></script>
-  <script src="js/city-monuments-bridge.js?v=37"></script>
-  <script src="js/daily-featured-showcase.js?v=42"></script>
-  <script src="js/fog-of-war-replay.js?v=39"></script>
-  <script src="js/holo-globe-3d.js?v=40"></script>
-  <script src="js/mission-control-hud.js?v=41"></script>
-  <script src="js/futuristic-fx-engine.js?v=43"></script>
-  <script src="js/real-turkey-map-hero.js?v=43"></script>
-  <script src="js/editorial-storymap.js?v=43"></script>
-  <script src="app.js?v=43"></script>
+  <!-- Minimal, Fast Production Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="web_data.js?v=50"></script>
+  <script src="js/monuments-catalog.js?v=50"></script>
+  <script src="js/travel-map-app.js?v=50"></script>
 </body>
 </html>
