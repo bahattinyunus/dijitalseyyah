@@ -11,6 +11,42 @@
   const AUTH_SALT = 'dijital-seyyah-v15-salt';
   const AUTH_DIGEST = 'f395248b5e6e762e29e4a39072cd95c978ac5525eff489ae71bdf86e801f6f7f';
   const SESSION_KEY = 'dijital_seyyah_admin_auth_ok';
+  const OWNER_EMAIL = 'bahattinyunuscetin1@gmail.com';
+  const DEFAULT_GOOGLE_CLIENT_ID = '292892535270-10720ulhm7r70qgqtk425n7cmolac7oq.apps.googleusercontent.com';
+  const LOCAL_MEMBER_KEY = 'seyyah_member_profile_v1';
+
+  function decodeJwtPayload(token) {
+    try {
+      const part = String(token || '').split('.')[1];
+      if (!part) return null;
+      const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      const json = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      return JSON.parse(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  let gisPromise = null;
+  function loadGoogleGisScript() {
+    if (window.google && window.google.accounts && window.google.accounts.id) return Promise.resolve(true);
+    if (gisPromise) return gisPromise;
+    gisPromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve(Boolean(window.google && window.google.accounts && window.google.accounts.id));
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+    return gisPromise;
+  }
 
   const KEYS = {
     geminiKey: 'dijital_seyyah_gemini_api_key',
@@ -229,6 +265,23 @@
       }
     } catch (_) {}
     serverBackend = false;
+    // Auto-recognize verified Google owner session from main site (seamless SSO)
+    const savedMember = readJson(LOCAL_MEMBER_KEY, null);
+    if (
+      savedMember &&
+      savedMember.provider === 'google' &&
+      String(savedMember.email || '').trim().toLowerCase() === OWNER_EMAIL
+    ) {
+      identityUser = {
+        id: savedMember.id || 'google-owner',
+        email: savedMember.email,
+        name: savedMember.name || 'Bahattin Yunus',
+        picture: savedMember.picture || '',
+        roles: ['member', 'admin'],
+        isAdmin: true
+      };
+      return;
+    }
     identityUser = null;
   }
 
@@ -401,6 +454,7 @@
       try {
         sessionStorage.removeItem(SESSION_KEY);
         localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(LOCAL_MEMBER_KEY);
         await apiJson('/api/auth/logout', { method: 'POST', body: '{}' });
       } catch (_) {}
       toast('Oturum kapatıldı.');
@@ -443,9 +497,11 @@
           </div>
         </header>
         <section class="adm-gate">
-          <div class="adm-gate-eyebrow">YETKİLİ GİRİŞİ · NETLIFY IDENTITY &amp; SHA-256</div>
+          <div class="adm-gate-eyebrow">YETKİLİ GİRİŞİ · GOOGLE YÖNETİCİ &amp; SHA-256</div>
           <h2>Yönetim Paneline Giriş</h2>
-          <p>Netlify Identity yönetici e-postanızla veya yerel yönetici parolanızla giriş yapabilirsiniz.</p>
+          <p>Yönetici Google hesabınızla tek tıkla veya yerel yönetici parolanızla giriş yapabilirsiniz.</p>
+          <div id="adm-google-gis-btn" style="display:flex;justify-content:center;min-height:42px;margin-bottom:14px;"></div>
+          <div style="text-align:center;font-size:0.72rem;color:var(--muted);margin-bottom:12px;">veya parola ile</div>
           <form id="adm-login-form">
             <div class="adm-field">
               <label for="adm-user">Yönetici E-posta veya Kullanıcı Adı</label>
@@ -466,6 +522,51 @@
     `;
 
     document.getElementById('adm-theme-btn').addEventListener('click', toggleTheme);
+
+    // Official Google Sign-In button directly on Admin Login Gate
+    const gisSlot = document.getElementById('adm-google-gis-btn');
+    const googleCid = (localStorage.getItem(KEYS.googleClientId) || '').trim() || DEFAULT_GOOGLE_CLIENT_ID;
+    if (gisSlot && googleCid) {
+      loadGoogleGisScript().then((ok) => {
+        if (!ok || !document.getElementById('adm-google-gis-btn')) return;
+        try {
+          window.google.accounts.id.initialize({
+            client_id: googleCid,
+            callback: async (response) => {
+              const claims = decodeJwtPayload(response && response.credential);
+              const email = String((claims && claims.email) || '').trim().toLowerCase();
+              const errEl = document.getElementById('adm-err');
+              if (email !== OWNER_EMAIL) {
+                if (errEl) errEl.textContent = 'Bu Google hesabının yönetici yetkisi bulunmuyor.';
+                return;
+              }
+              identityUser = {
+                id: `google-${claims.sub || email}`,
+                email,
+                name: claims.name || 'Bahattin Yunus',
+                picture: claims.picture || '',
+                roles: ['member', 'admin'],
+                isAdmin: true
+              };
+              writeJson(LOCAL_MEMBER_KEY, { ...identityUser, provider: 'google' });
+              await loadServerQueues();
+              toast('Google yönetici oturumu açıldı!');
+              render();
+            }
+          });
+          window.google.accounts.id.renderButton(gisSlot, {
+            type: 'standard',
+            theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'filled_black' : 'outline',
+            size: 'large',
+            text: 'continue_with',
+            shape: 'pill',
+            locale: 'tr',
+            width: 340
+          });
+        } catch (_) {}
+      });
+    }
+
     document.getElementById('adm-login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const u = document.getElementById('adm-user').value.trim();
