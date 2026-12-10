@@ -1,0 +1,421 @@
+/* ==========================================================================
+   Dijital Seyyah & Bahattin Yunus Külliyatı — v110 Noble Flagship Stylesheet
+   "Obsidian, Warm Limestone & Antique Gold" institutional polish layer.
+   Unifies surfaces, typography, wing workbench tabs, signature crests,
+   350-repo GitHub matrix, HQ dossiers, and full Light / Dark parity.
+   ========================================================================== */
+
+:root {
+  --noble-gold: #9a7426;
+  --noble-gold-soft: rgba(154, 116, 38, 0.14);
+  --noble-gold-line: rgba(154, 116, 38, 0.34);
+  --noble-obsidian: #11141c;
+  --noble-ivory: #fbf9f3;
+  --noble-shadow-sm: 0 4px 14px rgba(17, 20, 28, 0.05);
+  --noble-shadow-lg: 0 20px 50px rgba(17, 20, 28, 0.08);
+}
+
+:root[data-theme="dark"] {
+  --noble-gold: #d8b566;
+  --noble-gold-soft: rgba(216, 181, 102, 0.12);
+  --noble-gold-line: rgba(216, 181, 102, 0.28);
+  --noble-obsidian: #090c12;
+  --noble-ivory: #121722;
+  --noble-shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.36);
+  --noble-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.56);
+}
+
+/* ── 1. Global Editorial Precision & Glass Masthead ──────────────────────── */
+
+body {
+  font-feature-settings: "kern" 1, "liga" 1;
+  text-rendering: optimizeLegibility;
+}
+
+.metric-value,
+.uto-gh-kpi strong,
+.uto-gh-star,
+.noble-wing-num,
+.redesign-cmd-kpis strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.site-masthead {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid color-mix(in srgb, var(--noble-gold) 22%, var(--line));
+}
+
+.eyebrow,
+.comm-eyebrow {
+  letter-spacing: 0.14em;
+  color: var(--noble-gold);
+}
+
+/* ── 2. Elevated Hero Stage & Hairline Brass Accents ───────────────────── */
+
+.redesign-hero-main {
+  position: relative;
+  border-color: color-mix(in srgb, var(--noble-gold) 26%, var(--line));
+  box-shadow: var(--noble-shadow-lg);
+}
+
+.redesign-hero-main::after,
+.redesign-cmd-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--noble-gold), transparent);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.redesign-cmd-card {
+  position: relative;
+  background:
+    radial-gradient(circle at 88% 12%, var(--noble-gold-soft), transparent 46%),
+    var(--surface);
+  border-color: color-mix(in srgb, var(--noble-gold) 30%, var(--line));
+  box-shadow: var(--noble-shadow-lg);
+}
+
+/* Soften card accent bars into a unified antique-gold hairline */
+.uto-card::after {
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, var(--noble-gold) 30%, var(--red) 70%, transparent 100%);
+  opacity: 0.55;
+}
+
+.uto-card,
+.map-stage-card,
+.metric-ribbon {
+  box-shadow: var(--noble-shadow-sm);
+  border-color: color-mix(in srgb, var(--line) 82%, var(--noble-gold) 18%);
+}
+
+/* ── 3. Signature Külliyat Crest Bar ────────────────────────────────────── */
+
+.noble-wing-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 18px 0 18px;
+}
+
+.noble-crest-bar {
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--noble-gold-line);
+  background:
+    linear-gradient(135deg, var(--noble-gold-soft) 0%, transparent 55%),
+    var(--surface);
+  box-shadow: var(--noble-shadow-sm);
+}
+
+.noble-crest-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.noble-crest-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--noble-gold);
+}
+
+.noble-crest-note {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.noble-crest-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+
+.noble-crest-card {
+  text-align: left;
+  padding: 12px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.noble-crest-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--noble-gold);
+  box-shadow: 0 8px 20px rgba(154, 116, 38, 0.12);
+}
+
+.noble-crest-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.noble-crest-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--noble-gold);
+  letter-spacing: 0.05em;
+}
+
+.noble-crest-tag {
+  font-size: 0.64rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--noble-gold-soft);
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.noble-crest-card strong {
+  font-family: var(--serif);
+  font-size: 0.92rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.noble-crest-slug {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 4. Aristocratic 3-Wing Workbench Tabs ─────────────────────────────── */
+
+.noble-wing-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+}
+
+.noble-wing-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.noble-wing-btn:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+.noble-wing-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--noble-gold-line);
+  box-shadow: 0 4px 12px rgba(17, 20, 28, 0.08);
+}
+
+.noble-wing-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--noble-gold-soft);
+  color: var(--noble-gold);
+  flex-shrink: 0;
+}
+
+.noble-wing-btn.active .noble-wing-num {
+  background: var(--noble-gold);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .noble-wing-btn.active .noble-wing-num {
+  color: #090c12;
+}
+
+.noble-wing-panel.is-wing-hidden {
+  display: none !important;
+}
+
+.noble-wing-panel:not(.is-wing-hidden) {
+  animation: utoRevealUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── 5. 350-Repo GitHub Matrix & HQ Dossier Polish ─────────────────────── */
+
+.uto-gh-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.uto-cat-cnt {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.14);
+  font-weight: 700;
+}
+
+.uto-gh-cat.active .uto-cat-cnt {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.uto-gh-baked,
+.hq-dc-baked {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+  color: var(--green);
+  border: 1px solid color-mix(in srgb, var(--green) 28%, transparent);
+}
+
+.hq-dc-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.uto-gh-repo,
+.hq-dossier-card {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.uto-gh-repo:hover,
+.hq-dossier-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--noble-gold-line);
+  box-shadow: var(--noble-shadow-sm);
+}
+
+/* Crisp Editorial Typography inside the In-Site README Reader */
+.hq-readme-box {
+  line-height: 1.72;
+  font-size: 0.91rem;
+}
+
+.hq-readme-box h1,
+.hq-readme-box h2,
+.hq-readme-box h3 {
+  font-family: var(--serif);
+  color: var(--ink);
+  border-bottom: 1px solid color-mix(in srgb, var(--noble-gold) 22%, var(--line));
+  padding-bottom: 6px;
+  margin-top: 18px;
+}
+
+.hq-readme-box blockquote {
+  border-left: 3px solid var(--noble-gold);
+  background: var(--noble-gold-soft);
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+}
+
+.hq-readme-box code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--paper-warm);
+  border: 1px solid var(--line);
+}
+
+/* ── 6. Minimal Bottom-Left Scroll Compass ─────────────────────────────── */
+
+.noble-compass-fab {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  z-index: 84;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--noble-gold-line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  box-shadow: var(--noble-shadow-sm);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.18s ease;
+}
+
+.noble-compass-fab.visible {
+  opacity: 0.94;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.noble-compass-fab:hover {
+  border-color: var(--noble-gold);
+  color: var(--noble-gold);
+}
+
+/* ── 7. Responsive Noble Layout ────────────────────────────────────────── */
+
+@media (max-width: 1120px) {
+  .noble-crest-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 780px) {
+  .noble-wing-nav {
+    grid-template-columns: 1fr;
+  }
+  .noble-crest-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .noble-crest-grid {
+    grid-template-columns: 1fr;
+  }
+  .noble-compass-fab {
+    left: 14px;
+    bottom: 14px;
+  }
+}

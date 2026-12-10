@@ -6,7 +6,7 @@
      - Cache-first for static assets (CSS, SVG, images, fonts, manifest)
    ========================================================================== */
 
-const CACHE_VERSION = 'dijital-seyyah-v105';
+const CACHE_VERSION = 'dijital-seyyah-v110';
 
 const PRECACHE_ASSETS = [
   './',
@@ -16,6 +16,7 @@ const PRECACHE_ASSETS = [
   './css/anadolu-atlas-masterpiece.css?v=92',
   './css/anadolu-atlas-utopia.css?v=104',
   './css/anadolu-atlas-redesign.css?v=105',
+  './css/anadolu-atlas-noble.css?v=110',
   './web_data.js?v=75',
   './js/anadolu-atlas.js?v=77',
   './js/monuments-catalog.js?v=70',
@@ -51,13 +52,15 @@ const PRECACHE_ASSETS = [
   './js/atlas/utopia-postcard-studio.js?v=100',
   './js/atlas/utopia-expedition-sim.js?v=100',
   './js/atlas/utopia-cursor-kinematics.js?v=100',
-  './js/github-portfolio-data.js?v=101',
-  './js/repo-deep-archive.js?v=102',
-  './js/repo-full-readmes.js?v=104',
-  './js/atlas/utopia-github-ecosystem.js?v=104',
-  './js/atlas/utopia-architect-hq.js?v=104',
+  './js/github-portfolio-data.js?v=110',
+  './js/repo-deep-archive.js?v=110',
+  './js/repo-full-readmes.js?v=110',
+  './js/repo-extended-readmes.js?v=110',
+  './js/atlas/utopia-github-ecosystem.js?v=110',
+  './js/atlas/utopia-architect-hq.js?v=110',
   './js/atlas/utopia-curriculum-lab.js?v=105',
   './js/atlas/utopia-vision-orchestrator.js?v=103',
+  './js/atlas/utopia-noble-stage.js?v=110',
   './manifest.json',
   './assets/svg-turkiye-haritasi.svg',
   './assets/logo.svg',

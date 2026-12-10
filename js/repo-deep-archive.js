@@ -1,7 +1,7 @@
 /* ==========================================================================
    Dijital Seyyah — Bahattin Yunus Verified Deep Repo Dossiers & Academic Matrix
    Synthesized directly from the live README.md contents of @bahattinyunus's
-   25 flagship public repositories on GitHub (428 total public repos).
+   flagship public repositories on GitHub (428 total / 350 original repos).
    ========================================================================== */
 window.BAHAT_REPO_DOSSIERS = {
   architect: {
@@ -39,43 +39,43 @@ window.BAHAT_REPO_DOSSIERS = {
         id: 'ai',
         code: '01 · EDGE AI & VISION',
         title: 'Bilgisayarlı Görü, Yapay Zekâ & Etik',
-        summary: 'CMOS sensör fiziği ve ISP boru hattından 3D stereo derinlik, Deepfake savunması, LSTM yaratıcı tuval ve EU AI Act / KVKK denetimine kadar uçtan uca yapay zekâ sistemleri.',
-        repos: ['VisionMaster', 'NeuroPaint', 'smart_autonomous_farm', 'ai_ethics', 'btk_atolye_trabzon_ai_multimedya_guvenligi', 'ai_courses']
+        summary: 'CMOS sensör fiziği, LLM & Transformer mimarileri (Vaswani, H100 kümesi), Post-AI Software Engineering, 3D stereo derinlik, Deepfake savunması ve etik yönetişim.',
+        repos: ['VisionMaster', 'post-ai-swe', 'dil-modelleri-kulliyati', 'Nvidia-H100-Yapay-Zeka-Altyapisi-Arastirmasi', 'attention-is-all-you-need-study', 'Nizam-AI', 'NeuroPaint', 'smart_autonomous_farm', 'ai_ethics', 'btk_atolye_trabzon_ai_multimedya_guvenligi', 'ai_courses']
       },
       {
         id: 'defense',
         code: '02 · SAVUNMA, İHA & UZAY',
         title: 'Bilişsel Elektronik Harp, Sürü İHA & Havacılık',
-        summary: 'TEKNOFEST 2026 Bilişsel Elektronik Harp (30 MHz–6 GHz), GPS-siz Visual SLAM otonom İHA sürüsü, TUA/KAAN/Kızılelma uzay arşivi ve kestirimci denizcilik zekâsı.',
-        repos: ['arat_elektronik_harp', 'decentralized-uav-grid', 'FezaArsivi', 'PoseidonEye']
+        summary: 'TEKNOFEST 2026 Bilişsel Elektronik Harp (KIZAGAN & Arat), SANCAR Hava Savunma, GPS-siz Visual SLAM İHA sürüsü, Denizaltı Akademisi, TUA/KAAN uzay arşivi ve PoseidonEye.',
+        repos: ['arat_elektronik_harp', 'KIZAGAN-Cognitive-Electronic-Warfare', 'teknofest_hava_savunma', 'decentralized-uav-grid', 'denizalti-akademisi', 'FezaArsivi', 'PoseidonEye', 'ai-direction-finder-corrector', 'formula_student_autonomous_stack']
       },
       {
         id: 'security',
         code: '03 · SİBER & VERİ MERKEZİ',
         title: 'Ulusal Siber Savunma & EN 50600 Mimarisi',
-        summary: 'Red/Blue Team, eBPF çalışma zamanı güvenliği, Post-Quantum Cryptography (Kyber-1024) ve CENELEC EN 50600 4-zonlu (Defense-in-Depth) veri merkezi mühendisliği.',
-        repos: ['cyber_security_btk_t3A', 'EN50600-Architect-Hub']
+        summary: 'Red/Blue Team, eBPF çalışma zamanı güvenliği, Post-Quantum Kriptografi (Kyber-1024), Dijital Telsiz (Kiyamet-Hatti) ve CENELEC EN 50600 4-zonlu veri merkezi mühendisliği.',
+        repos: ['cyber_security_btk_t3A', 'EN50600-Architect-Hub', 'Kiyamet-Hatti', 'E-VIZOR', 'Project-Neptune-Alpha']
       },
       {
         id: 'systems',
         code: '04 · SİLİKON & SİSTEM',
-        title: 'Assembly, FPGA/RISC-V & Verimlilik',
-        summary: 'x86-64 NASM & 16-bit BIOS bootloader, Verilog/VHDL, 5-aşama RISC-V çekirdeği, RTL-to-GDSII ASIC notları ve NixOS/Neovim tabanlı sıfır gecikme mühendisliği.',
-        repos: ['Assembly-Learning-Journey', 'engineering-yan-defter', 'Computer-Efficiency-Mastery', 'NovaChat-Real-Time-Messaging-App']
+        title: 'Assembly, FPGA/RISC-V, Batarya & Verimlilik',
+        summary: 'x86-64 NASM & BIOS bootloader, Anka Silikon Dinamikleri, Verilog/VHDL, RISC-V, Batarya Sistemleri (BMS Academy) ve NixOS/Neovim sıfır gecikme mühendisliği.',
+        repos: ['Assembly-Learning-Journey', 'Anka-Silicon-Dynamics', 'batarya-sistemleri-muhendisligi', 'engineering-yan-defter', 'Computer-Efficiency-Mastery', 'NovaChat-Real-Time-Messaging-App', 'dev-cephaneligi']
       },
       {
         id: 'academy',
         code: '05 · AKADEMİ & MÜHENDİSLİK',
         title: 'Evrensel Akademik İşletim Sistemi & BTK',
-        summary: '21 Tematik Fakülte / 374 Disiplin / 2.618 Modül içeren Polimat Bilgi İşletim Sistemi, TÜBİTAK 4001–1512 başvuru arşivi, BABOK İş Analizi ve BTK Python/C++ külliyatı.',
-        repos: ['university-courses', 'btk-python-courses', 'btk-cpp-course', 'gelistirme_araclari', 'TUBITAK-Projects', 'Business-Analysis-Mastery-Repo', 'freelance-starter-pack']
+        summary: '21 Tematik Fakülte / 374 Disiplin içeren Polimat İşletim Sistemi, AkademikRadar, TÜBİTAK arşivi, Sermaye Haritası, BABOK İş Analizi ve BTK Python/C++ külliyatı.',
+        repos: ['university-courses', 'AkademikRadar', 'btk-python-courses', 'btk-cpp-course', 'sermaye-haritasi', 'gelistirme_araclari', 'TUBITAK-Projects', 'Business-Analysis-Mastery-Repo', 'freelance-starter-pack']
       },
       {
         id: 'civilization',
         code: '06 · MEDENİYET & FELSEFE',
-        title: 'Kutadgu Bilig & Anadolu Seyahatnamesi',
-        summary: '1069 Karahanlı siyasetnamesi Kutadgu Bilig (6.645 Beyit, 85 Bab, 13 Monografi) ile 81 il Anadolu Seyahatnamesi’ni aynı dijital beşerî bilimler çizgisinde buluşturan kültür külliyatı.',
-        repos: ['kutadgu-bilig', 'dijitalseyyah']
+        title: 'Kutadgu Bilig, Davud-u Kayseri & Anadolu Kültürü',
+        summary: 'Kutadgu Bilig (6.645 Beyit), Davud-u Kayseri Enerji Felsefesi, DedeKorkutNLP, İstanbul’un Sözleri, İlmü’n-Nefs ve 81 il Anadolu Seyahatnamesi kültür külliyatı.',
+        repos: ['kutadgu-bilig', 'anadolu-irfaninin-mimari-davudu-kayserinin-hayati-ve-enerji-felsefesi', 'DedeKorkutNLP', 'words-of-istanbul', 'the-Human-Spec', 'dijitalseyyah']
       }
     ]
   },
@@ -339,6 +339,156 @@ window.BAHAT_REPO_DOSSIERS = {
       stack: ['React', 'Node.js', 'Socket.IO', 'MongoDB', 'Redis', 'Docker'],
       highlights: [
         'Gerçek zamanlı presence/bildirim akışı, MongoDB kalıcılığı ve tam Dockerize geliştirme ortamı.'
+      ]
+    },
+    'post-ai-swe': {
+      domain: 'ai',
+      subtitle: 'PAISE INSTITUTE — The School of Post-AI Software Engineering',
+      motto: '“Mimari bir vizyondur; kod ise bu vizyonun otonom bir yansımasıdır.”',
+      metrics: ['Post-AI Paradigm', 'Agentic Orchestration', 'Specification-Driven', 'System Verification'],
+      stack: ['LLM Agents', 'Spec-Driven Dev', 'Verification Loops', 'Architecture'],
+      highlights: [
+        'Geleneksel sözdizimi yazımından otonom sistem orkestrasyonuna geçiş müfredatı ve akademik manifesto.'
+      ]
+    },
+    'Nvidia-H100-Yapay-Zeka-Altyapisi-Arastirmasi': {
+      domain: 'ai',
+      subtitle: 'Nvidia H100 Tensor Core & Büyük Ölçekli LLM Altyapı Araştırması',
+      motto: '“Silikon düzeyinde bellek bant genişliğinden çoklu düğümlü InfiniBand LLM kümelerine.”',
+      metrics: ['h100_estimator.py', 'NVLink / HBM3', 'VRAM Hesaplama', 'Küme Topolojisi'],
+      stack: ['Python', 'GPU Cluster Math', 'FP8 / BF16', 'InfiniBand'],
+      highlights: [
+        'Transformer parametre boyutu, KV-cache ve eğitim/çıkarım GPU kümesi boyutlandırma tahmin aracı.'
+      ]
+    },
+    'dil-modelleri-kulliyati': {
+      domain: 'ai',
+      subtitle: 'Dil Modelleri Külliyatı — Açık & Kapalı Ağırlıklı LLM Ansiklopedisi',
+      motto: '“Transformer mimarisinden RAG, Fine-Tuning ve ajan sistemlerine Türkçe teknik kaynak merkezi.”',
+      metrics: ['Açık Ağırlıklar', 'Tokenizer Analizi', 'RLHF / DPO', 'Türkçe LLM Rehberi'],
+      stack: ['Transformers', 'PyTorch', 'LoRA / QLoRA', 'GGUF'],
+      highlights: [
+        'Modern büyük dil modellerinin karşılaştırmalı mimarisi, açık kaynak ekosistem haritası ve mühendislik notları.'
+      ]
+    },
+    'Nizam-AI': {
+      domain: 'ai',
+      subtitle: 'Nizam-AI — Küresel Dijital Özgürleşme ve Yerel Yapay Zekâ Bildirgesi',
+      motto: '“Bilgi tekellerine karşı egemen, denetlenebilir ve topluluk mülkiyetli yapay zekâ altyapısı.”',
+      metrics: ['Egemen AI', 'Yerel Çıkarım', 'Açık Ağırlıklar', 'Etik Protokol'],
+      stack: ['Local LLM', 'Privacy-First', 'Inference Stack'],
+      highlights: [
+        'Bulut bağımlılığı olmadan yerel donanımda çalışabilen egemen yapay zekâ doktrini ve mimari çerçeve.'
+      ]
+    },
+    'KIZAGAN-Cognitive-Electronic-Warfare': {
+      domain: 'defense',
+      subtitle: 'KIZAGAN — v10.0 Bilişsel Elektronik Harp & SDR Donanım Soyutlama',
+      motto: '“Gerçek zamanlı spektrum algılama, SDR HAL ve adaptif karıştırma/savunma zekâsı.”',
+      metrics: ['SDR HAL v10.0', 'Cognitive Sensing', 'FFT / Waterfall', 'RF Sınıflandırma'],
+      stack: ['C++ / Python', 'SDR', 'DSP / RF', 'Electronic Warfare'],
+      highlights: [
+        'SDR donanım soyutlama katmanı (HAL) ve bilişsel spektrum sezme (v4.5) ile düşük gecikmeli RF analizi.'
+      ]
+    },
+    'teknofest_hava_savunma': {
+      domain: 'defense',
+      subtitle: 'SANCAR AI — Hava Savunma Doktrini ve Global Harp Ansiklopedisi',
+      motto: '“Çok katmanlı hava savunma kinematiği, hedef önceliklendirme ve füze güdüm arşivi.”',
+      metrics: ['SANCAR Doktrini', 'Katmanlı Savunma', 'Radar Kesit Analizi', 'TEKNOFEST'],
+      stack: ['Air Defense', 'Trajectory Math', 'Radar / Tracking'],
+      highlights: [
+        'Küresel hava savunma yarışmaları, teknik rakip analizi ve otonom angajman stratejileri külliyatı.'
+      ]
+    },
+    'denizalti-akademisi': {
+      domain: 'defense',
+      subtitle: 'Denizaltı Akademisi — TRL Odaklı Su Altı Teknolojileri & Savunma Hafızası',
+      motto: '“Akustik stealth, AIP itki sistemleri ve su altı otonom platformlarının açık mühendislik arşivi.”',
+      metrics: ['TRL Endeksli', 'Sonar & Akustik', 'AIP Sistemleri', 'ROV / AUV'],
+      stack: ['Naval Systems', 'Hydrodynamics', 'Sonar DSP'],
+      highlights: [
+        'Platform kıyaslamaları, su altı tahrik teknolojileri ve açık kaynak deniz savunma literatürü.'
+      ]
+    },
+    'Anka-Silicon-Dynamics': {
+      domain: 'systems',
+      subtitle: 'Anka Silicon Dynamics — Silikon Temelli Zekâ ve Donanım Simülasyonu',
+      motto: '“Foton ve transistörden hesaplama mimarisine yerli silikon tasarım laboratuvarı.”',
+      metrics: ['RTL Tasarım', 'Simülasyon Hattı', 'Silikon Doktrini', 'Sistem Mühendisliği'],
+      stack: ['Verilog', 'Python', 'Hardware Architecture'],
+      highlights: [
+        'Donanım düzeyinde hızlandırıcı tasarımı, veri yolu optimizasyonu ve silikon temelli hesaplama araştırması.'
+      ]
+    },
+    'batarya-sistemleri-muhendisligi': {
+      domain: 'systems',
+      subtitle: 'BMS Academy — Batarya Sistemleri & Hücre Yönetimi Mühendisliği',
+      motto: '“Elektrokimyasal modellemeden termal kaçak korumasına yüksek voltajlı enerji depolama.”',
+      metrics: ['SoC / SoH Tahmini', 'Hücre Dengeleme', 'Termal Yönetim', 'CAN-Bus BMS'],
+      stack: ['Battery Modeling', 'Power Electronics', 'Embedded C'],
+      highlights: [
+        'Li-Ion / LiFePO4 hücre kimyaları, Kalman filtresi ile SoC kestirimi ve güvenli batarya paketi mimarisi.'
+      ]
+    },
+    'words-of-istanbul': {
+      domain: 'civilization',
+      subtitle: 'Words of Istanbul v6.0 — İstanbul’un Sözleri & Psikocoğrafi Keşif Motoru',
+      motto: '“Yedi tepenin tarihî hafızası, şiir antolojisi ve edebi şehir kartografyası.”',
+      metrics: ['v6.0-RESURRECTION', 'Şehir Külliyatı', 'Şiir Antolojisi', 'Psikocoğrafya'],
+      stack: ['HTML / CSS / JS', 'Literary Archive', 'Interactive Atlas'],
+      highlights: [
+        'İstanbul’un semtlerine göre tasnif edilmiş tarihî alıntılar, divan/modern şiir belleği ve interaktif okuma.'
+      ]
+    },
+    'DedeKorkutNLP': {
+      domain: 'civilization',
+      subtitle: 'DedeKorkutNLP — Geçmişin Hikmeti, Geleceğin Türkçe Doğal Dil Zekâsı',
+      motto: '“Oğuz Türkçesi ve tarihsel metin derlemleri için morfolojik ve anlamsal NLP motoru.”',
+      metrics: ['Tarihsel Derlem', 'Türkçe Morfoloji', 'Metin Analizi', 'Kültür Teknolojisi'],
+      stack: ['Python', 'NLP', 'Turkish Corpus'],
+      highlights: [
+        'Dede Korkut anlatıları ve klasik Türkçe metinler üzerinde anlamsal arama, kavram ağı ve dil analizi.'
+      ]
+    },
+    'anadolu-irfaninin-mimari-davudu-kayserinin-hayati-ve-enerji-felsefesi': {
+      domain: 'civilization',
+      subtitle: 'Davud-u Kayseri — Anadolu İrfanı, Varlık ve Enerji Felsefesi',
+      motto: '“Osmanlı’nın ilk müderrisinden varlığın hakikatine ve kozmik dengeye felsefi şerh.”',
+      metrics: ['Anadolu İrfanı', 'Vahdet-i Vücud', 'Bilim & Hikmet', 'Monografi'],
+      stack: ['History of Thought', 'Digital Humanities', 'Markdown'],
+      highlights: [
+        'İznik Medresesi başmüderrisi Davud-u Kayseri’nin zaman, mekan ve enerji kavramsallaştırması üzerine inceleme.'
+      ]
+    },
+    'AkademikRadar': {
+      domain: 'academy',
+      subtitle: 'AkademikRadar — Elite Academic Intelligence & Predictive Analytics',
+      motto: '“Bilginin kartografisi: akademik eğilimleri, atıf ağlarını ve araştırma fırsatlarını tarayan radar.”',
+      metrics: ['Atıf Analitiği', 'Araştırma Radarı', 'Disiplin Haritası', 'Tahminleme'],
+      stack: ['Python', 'Data Visualization', 'Academic Graph'],
+      highlights: [
+        'Literatür tarama, yükselen araştırma alanlarını saptama ve polimat proje planlama istihbarat platformu.'
+      ]
+    },
+    'Kiyamet-Hatti': {
+      domain: 'security',
+      subtitle: 'Kıyamet Hattı — Digital HAM Station & Telsiz Protokol Ansiklopedisi',
+      motto: '“İnternet ve şebeke çöktüğünde ayakta kalan bağımsız HF/VHF/UHF ve LoRa haberleşme ağı.”',
+      metrics: ['TR Telsiz Rehberi', 'Amatör Telsiz', 'APRS / LoRa', 'Acil Haberleşme'],
+      stack: ['RF Protocols', 'Emergency Comms', 'Markdown'],
+      highlights: [
+        'Türkiye’de amatör telsizcilik ehliyet sınıflarından dijital paket radyo ve şebekesiz röle protokollerine tam rehber.'
+      ]
+    },
+    'sermaye-haritasi': {
+      domain: 'academy',
+      subtitle: 'Sermaye Haritası — Global Capital Mapping & Makro Ekonomi Motoru',
+      motto: '“Sermayenin görünmez damarlarını ve küresel tedarik/finans akışlarını okuyan veri haritası.”',
+      metrics: ['Makro Veri Özeti', 'Sermaye Akışları', 'Jeoekonomi', 'Haritalama'],
+      stack: ['JavaScript / Data', 'Macro Economics', 'Visual Analytics'],
+      highlights: [
+        'Küresel sermaye yoğunlaşması, stratejik sektör yatırımları ve Türkiye ölçeğinde değer zinciri analizi.'
       ]
     }
   }

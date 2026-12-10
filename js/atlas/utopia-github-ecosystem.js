@@ -11,10 +11,11 @@
   const CATEGORIES = [
     { id: 'all', label: 'Tümü' },
     { id: 'ai', label: 'Yapay Zekâ & Vision' },
-    { id: 'academy', label: 'Akademi & BTK' },
     { id: 'defense', label: 'Savunma, Siber & Uzay' },
-    { id: 'systems', label: 'Sistem & Donanım' },
-    { id: 'web', label: 'Web & Mimari' }
+    { id: 'systems', label: 'Sistem, Silikon & Enerji' },
+    { id: 'academy', label: 'Akademi & BTK' },
+    { id: 'civilization', label: 'Medeniyet, Dil & Felsefe' },
+    { id: 'web', label: 'Web, Veri & Mimari' }
   ];
 
   function esc(str) {
@@ -41,10 +42,11 @@
 
   function categorizeRepo(repo) {
     const hay = norm(`${repo.name} ${repo.desc} ${(repo.topics || []).join(' ')} ${repo.lang}`);
-    if (/(ai|yapay zeka|vision|neuro|llm|agent|multimedya|etik|ethics)/.test(hay)) return 'ai';
-    if (/(btk|university|tubitak|academic|akademik|course|egitim|atolye)/.test(hay)) return 'academy';
-    if (/(elektronik harp|teknofest|uav|siber|cyber|sentinel|feza|uzay|poseidon|savunma)/.test(hay)) return 'defense';
-    if (/(assembly|verilog|fpga|asic|cpp|c\+\+|en50600|efficiency|powershell|sistem|kernel)/.test(hay)) return 'systems';
+    if (/(kutadgu|davud|freud|dedekorkut|istanbul|france|alman|irfan|felsefe|human-spec|cultural-syntax|sun-tzu|seyyah|edebiyat|tarih)/.test(hay)) return 'civilization';
+    if (/(ai|yapay zeka|vision|neuro|llm|agent|multimedya|etik|ethics|transformer|attention|h100|dil-modelleri|post-ai|nizam-ai|nlp|datathon)/.test(hay)) return 'ai';
+    if (/(elektronik harp|teknofest|uav|siber|cyber|sentinel|feza|uzay|poseidon|savunma|kizagan|hava_savunma|denizalti|e-vizor|kiyamet|sancar|roket)/.test(hay)) return 'defense';
+    if (/(assembly|verilog|fpga|asic|cpp|c\+\+|en50600|efficiency|powershell|sistem|kernel|silicon|batarya|bms|arduino|autonomous|ros2|neptune)/.test(hay)) return 'systems';
+    if (/(btk|university|tubitak|academic|akademik|course|egitim|atolye|business-analysis|freelance|sermaye|dev-cephaneligi|autodidact|go|java)/.test(hay)) return 'academy';
     return 'web';
   }
 
@@ -79,10 +81,15 @@
     );
     let repos = Array.isArray(snapshot.repos) ? snapshot.repos.slice() : [];
 
+    const bakedMap = Object.assign(
+      {},
+      window.BAHAT_REPO_EXTENDED_CONTENTS || {},
+      window.BAHAT_REPO_FULL_CONTENTS || {}
+    );
     let activeCat = 'all';
     let sortBy = 'stars'; // 'stars' | 'updated'
     let query = '';
-    let showAll = false;
+    let visibleLimit = 12;
     let syncStatus = '';
 
     const card = document.createElement('section');
@@ -158,8 +165,15 @@
 
     function render() {
       const filtered = getFiltered();
-      const visible = showAll ? filtered : filtered.slice(0, 9);
-      const langs = Array.isArray(profile.top_languages) ? profile.top_languages.slice(0, 6) : [];
+      const visible = filtered.slice(0, visibleLimit);
+      const langs = Array.isArray(profile.top_languages) ? profile.top_languages.slice(0, 8) : [];
+      const catCounts = { all: repos.length };
+      CATEGORIES.slice(1).forEach((c) => { catCounts[c.id] = 0; });
+      repos.forEach((r) => {
+        const c = categorizeRepo(r);
+        catCounts[c] = (catCounts[c] || 0) + 1;
+      });
+      const bakedCount = Object.keys(bakedMap).length;
 
       card.innerHTML = `
         <div class="uto-gh-head">
@@ -179,9 +193,9 @@
 
         <div class="uto-gh-kpis">
           <div class="uto-gh-kpi"><span>Toplam Public Repo</span><strong>${formatNum(profile.public_repos)}</strong><em>Açık kaynak deposu</em></div>
-          <div class="uto-gh-kpi"><span>Özgün Proje</span><strong>${formatNum(profile.own_repos_count)}</strong><em>Fork hariç üretim</em></div>
-          <div class="uto-gh-kpi"><span>Toplam Yıldız</span><strong>${formatNum(profile.total_stars)}</strong><em>Geliştirici topluluğu</em></div>
-          <div class="uto-gh-kpi"><span>Takipçi</span><strong>${formatNum(profile.followers)}</strong><em>@bahattinyunus</em></div>
+          <div class="uto-gh-kpi"><span>Özgün Proje</span><strong>${formatNum(profile.own_repos_count)}</strong><em>Tamamı bu sitede dizinli</em></div>
+          <div class="uto-gh-kpi"><span>Gömülü README</span><strong>${formatNum(bakedCount)}</strong><em>Anında site içi okuma</em></div>
+          <div class="uto-gh-kpi"><span>Takipçi · Yıldız</span><strong>${formatNum(profile.followers)}</strong><em>★ ${formatNum(profile.total_stars)} topluluk</em></div>
         </div>
 
         ${
@@ -196,7 +210,7 @@
           <div class="uto-gh-cats" role="tablist" aria-label="Repo Kategorileri">
             ${CATEGORIES.map(
               (c) =>
-                `<button type="button" class="uto-gh-cat ${activeCat === c.id ? 'active' : ''}" data-gh-cat="${c.id}">${esc(c.label)}</button>`
+                `<button type="button" class="uto-gh-cat ${activeCat === c.id ? 'active' : ''}" data-gh-cat="${c.id}">${esc(c.label)} <span class="uto-cat-cnt">${catCounts[c.id] || 0}</span></button>`
             ).join('')}
           </div>
           <div class="uto-gh-search-row">
@@ -223,9 +237,9 @@
                     </div>
                     <p class="uto-gh-repo-desc">${esc(r.desc || 'Açık kaynak mühendislik ve araştırma deposu.')}</p>
                     <div class="uto-gh-repo-meta">
-                      <span>${esc(r.lang)}</span>
+                      <span>${esc(r.lang || 'Markdown / Docs')}</span>
                       <span>Fork: ${formatNum(r.forks)}</span>
-                      ${r.updated ? `<span>${esc(r.updated)}</span>` : ''}
+                      ${bakedMap[r.name] ? '<span class="uto-gh-baked">◆ Tam README</span>' : (r.updated ? `<span>${esc(r.updated)}</span>` : '')}
                       <button type="button" class="uto-gh-readme-link" data-gh-dossier="${esc(r.name)}">Site İçinde Oku →</button>
                     </div>
                   </article>`
@@ -236,14 +250,19 @@
         </div>
 
         <div class="uto-gh-foot">
-          <span>${filtered.length} özgün proje listeleniyor (toplam ${formatNum(profile.public_repos)} public deponun öne çıkan seçkisi)</span>
+          <span>${visible.length} / ${filtered.length} özgün proje gösteriliyor (${bakedCount} deponun tam README içeriği siteye gömülü)</span>
           <div class="uto-gh-foot-actions">
             ${
-              filtered.length > 9
-                ? `<button type="button" class="btn btn-sm" id="uto-gh-toggle">${showAll ? 'Daha Az Göster' : `Tüm Seçkiyi Göster (${filtered.length})`}</button>`
+              visibleLimit < filtered.length
+                ? `<button type="button" class="btn btn-sm btn-ink" id="uto-gh-more">+24 Repo Daha Göster</button>`
                 : ''
             }
-            <a href="https://github.com/${GH_USER}?tab=repositories" target="_blank" rel="noopener" class="btn btn-sm btn-ink">Tüm ${formatNum(profile.public_repos)} Depoyu GitHub’da Gör ↗</a>
+            ${
+              filtered.length > 12
+                ? `<button type="button" class="btn btn-sm" id="uto-gh-toggle">${visibleLimit >= filtered.length ? 'İlk 12’ye Daralt' : `Tümünü Listele (${filtered.length})`}</button>`
+                : ''
+            }
+            <a href="https://github.com/${GH_USER}?tab=repositories" target="_blank" rel="noopener" class="btn btn-sm">GitHub Dış Kaynak ↗</a>
           </div>
         </div>
       `;
@@ -252,7 +271,7 @@
       card.querySelectorAll('[data-gh-cat]').forEach((btn) => {
         btn.addEventListener('click', () => {
           activeCat = btn.getAttribute('data-gh-cat');
-          showAll = false;
+          visibleLimit = 12;
           render();
         });
       });
@@ -260,7 +279,7 @@
       const sInp = document.getElementById('uto-gh-search');
       sInp.addEventListener('input', (e) => {
         query = e.target.value;
-        showAll = false;
+        visibleLimit = 12;
         render();
         const nextInp = document.getElementById('uto-gh-search');
         if (nextInp) {
@@ -274,10 +293,18 @@
         render();
       });
 
+      const moreBtn = document.getElementById('uto-gh-more');
+      if (moreBtn) {
+        moreBtn.addEventListener('click', () => {
+          visibleLimit = Math.min(filtered.length, visibleLimit + 24);
+          render();
+        });
+      }
+
       const tgl = document.getElementById('uto-gh-toggle');
       if (tgl) {
         tgl.addEventListener('click', () => {
-          showAll = !showAll;
+          visibleLimit = visibleLimit >= filtered.length ? 12 : filtered.length;
           render();
         });
       }

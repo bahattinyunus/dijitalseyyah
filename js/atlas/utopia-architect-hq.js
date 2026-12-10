@@ -92,7 +92,11 @@
 
     const arch = data.architect;
     const dossiers = data.dossiers || {};
-    const bakedContents = window.BAHAT_REPO_FULL_CONTENTS || {};
+    const bakedContents = Object.assign(
+      {},
+      window.BAHAT_REPO_EXTENDED_CONTENTS || {},
+      window.BAHAT_REPO_FULL_CONTENTS || {}
+    );
     const repoMetaByName = new Map((portfolio.repos || []).map((r) => [r.name, r]));
 
     // -----------------------------------------------------------------------
@@ -266,7 +270,7 @@
                 <p class="hq-motto-inline">${esc(arch.motto)}</p>
               </div>
               <div class="hq-social-links">
-                <a href="${esc(arch.github)}" target="_blank" rel="noopener" class="btn btn-ink btn-sm">GitHub (428 Repo) ↗</a>
+                <a href="${esc(arch.github)}" target="_blank" rel="noopener" class="btn btn-ink btn-sm">GitHub (${portfolio.profile.public_repos || 428} Repo) ↗</a>
                 <a href="${esc(arch.medium)}" target="_blank" rel="noopener" class="btn btn-sm">Medium (200+ Makale) ↗</a>
                 <a href="${esc(arch.linkedin)}" target="_blank" rel="noopener" class="btn btn-sm">LinkedIn ↗</a>
               </div>
@@ -331,7 +335,7 @@
           <div class="uto-card hq-dossiers-wrap">
             <div class="hq-dossiers-head">
               <div>
-                <p class="eyebrow">CANLI README ANALİZİ · 24 AMİRAL DEPO</p>
+                <p class="eyebrow">CANLI README ANALİZİ · ${Object.keys(dossiers).length} AMİRAL DEPO · ${Object.keys(bakedContents).length} SİTEYE ÇEKİLMİŞ README</p>
                 <h3>Mühendislik, Savunma, AI &amp; Kültür Külliyatı</h3>
               </div>
               <div class="hq-dom-filters">
@@ -354,7 +358,10 @@
                     <article class="hq-dossier-card">
                       <div class="hq-dc-top">
                         <span class="hq-dc-name">${esc(name)}</span>
-                        ${stars ? `<span class="uto-gh-star">${esc(stars)}</span>` : ''}
+                        <div class="hq-dc-badges">
+                          ${bakedContents[name] ? '<span class="hq-dc-baked">Sitede Hazır</span>' : ''}
+                          ${stars ? `<span class="uto-gh-star">${esc(stars)}</span>` : ''}
+                        </div>
                       </div>
                       <h4 class="hq-dc-sub">${esc(d.subtitle)}</h4>
                       <p class="hq-dc-motto">${esc(d.motto)}</p>
