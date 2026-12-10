@@ -239,6 +239,11 @@
 
     window.OPEN_REPO_DOSSIER = openRepoDossier;
 
+    const heroProfileBtn = document.getElementById('btn-hero-profile-readme');
+    if (heroProfileBtn) {
+      heroProfileBtn.addEventListener('click', () => openRepoDossier('bahattinyunus'));
+    }
+
     // -----------------------------------------------------------------------
     // 2. Mount Fasıl VII (#ecosystem-mount) — Full Architect & Portfolio HQ
     // -----------------------------------------------------------------------
