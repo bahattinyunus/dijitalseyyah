@@ -1631,3 +1631,261 @@
     transform: none;
   }
 }
+
+
+/* ── 10. Bahattin Yunus GitHub Ecosystem Showcase (v101) ────────────────── */
+
+.uto-gh-card {
+  margin-top: 24px;
+}
+
+.uto-gh-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.uto-gh-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.uto-gh-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.uto-gh-identity h3 {
+  font-family: var(--serif);
+  font-size: 1.32rem;
+  line-height: 1.2;
+}
+
+.uto-gh-bio {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin-top: 3px;
+}
+
+.uto-gh-cta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.uto-gh-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.uto-gh-kpi {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+}
+
+.uto-gh-kpi span {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.uto-gh-kpi strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.48rem;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.uto-gh-kpi em {
+  display: block;
+  font-style: normal;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.uto-gh-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.uto-gh-lang-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.73rem;
+  color: var(--ink-soft);
+}
+
+.uto-gh-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.uto-gh-cats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.uto-gh-cat {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.uto-gh-cat.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.uto-gh-search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.uto-gh-search {
+  min-width: 210px;
+}
+
+.uto-gh-sync-note {
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: var(--green);
+  font-weight: 600;
+}
+
+.uto-gh-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.uto-gh-repo {
+  padding: 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.2s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.uto-gh-repo:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-strong);
+  box-shadow: 0 12px 26px rgba(20, 20, 20, 0.08);
+}
+
+.uto-gh-repo-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.uto-gh-repo-name {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.uto-gh-repo-name:hover {
+  color: var(--red);
+}
+
+.uto-gh-star {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gold) 15%, transparent);
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.uto-gh-repo-desc {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.uto-gh-repo-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.71rem;
+  color: var(--muted);
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.uto-gh-foot {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.uto-gh-foot-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 960px) {
+  .uto-gh-grid { grid-template-columns: repeat(2, 1fr); }
+  .uto-gh-kpis { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .uto-gh-grid { grid-template-columns: 1fr; }
+  .uto-gh-search { min-width: 0; flex: 1; }
+}

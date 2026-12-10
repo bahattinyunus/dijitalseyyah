@@ -439,6 +439,36 @@ python -m pytest -v
 
 ---
 
+## 🌐 Bahattin Yunus — Açık Kaynak GitHub Ekosistemi (`@bahattinyunus`)
+
+<p align="center">
+  <a href="https://github.com/bahattinyunus" target="_blank"><img src="https://img.shields.io/badge/GitHub-@bahattinyunus-141414?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
+  <img src="https://img.shields.io/badge/Public_Depo-428_Repo_(350_Özgün)-9f3526?style=for-the-badge" alt="428 Public Repos">
+  <img src="https://img.shields.io/badge/Toplam_Yıldız-2.418%2B_★-8c6d2c?style=for-the-badge" alt="2418+ Stars">
+  <img src="https://img.shields.io/badge/Takipçi-9.898%2B-2f5d4b?style=for-the-badge" alt="9898+ Followers">
+</p>
+
+**Dijital Seyyah**, [**@bahattinyunus**](https://github.com/bahattinyunus) tarafından geliştirilen **428 açık kaynaklı deponun** kültür ve seyahat ayağıdır. Yapay zekâ altyapıları, akademi/BTK müfredatları, savunma & havacılık projeleri ve donanım/sistem mühendisliği çalışmalarından öne çıkan diğer amiral depolar:
+
+| Depo | Yıldız | Alan / Teknoloji | Özet |
+| :--- | :---: | :--- | :--- |
+| [**`university-courses`**](https://github.com/bahattinyunus/university-courses) | **133★** | Akademik & Meta-Mühendislik | Mültidisipliner solopreneurlar için AI entegreli akademik bilgi cephaneliği |
+| [**`btk-python-courses`**](https://github.com/bahattinyunus/btk-python-courses) | **106★** | Python & Veri Bilimi | BTK Akademi Python temel ve ileri seviye projeler & algoritma arşivi |
+| [**`Computer-Efficiency-Mastery`**](https://github.com/bahattinyunus/Computer-Efficiency-Mastery) | **106★** | PowerShell & Sistem | Yüksek verimli bilgisayar kullanımı ve sistem otomasyon sanatı |
+| [**`ai_courses`**](https://github.com/bahattinyunus/ai_courses) | **104★** | Python & Yapay Zekâ | Yapay zekâ ve programlama dersleri için uygulamalı müfredat deposu |
+| [**`gelistirme_araclari`**](https://github.com/bahattinyunus/gelistirme_araclari) | **96★** | JavaScript & SDLC | Yazılım geliştirme yaşam döngüsü (SDLC) araçları ve mimari rehberler |
+| [**`btk-cpp-course`**](https://github.com/bahattinyunus/btk-cpp-course) | **95★** | C++ & OOP / wxWidgets | Bellek yönetimi, OOP ve masaüstü GUI geliştirme eğitim arşivi |
+| [**`engineering-yan-defter`**](https://github.com/bahattinyunus/engineering-yan-defter) | **12★** | Verilog · FPGA · ASIC | FPGA, ASIC tasarımı, RF ve gömülü sistem mühendislik notları |
+| [**`arat_elektronik_harp`**](https://github.com/bahattinyunus/arat_elektronik_harp) | **10★** | Python · Savunma | TEKNOFEST Elektronik Harp yarışması mühendislik ve sinyal altyapısı |
+| [**`PoseidonEye`**](https://github.com/bahattinyunus/PoseidonEye) | **9★** | Denizcilik & AI | Gemi ana makineleri kestirimci bakım ve izleme sistemi |
+| [**`EN50600-Architect-Hub`**](https://github.com/bahattinyunus/EN50600-Architect-Hub) | **9★** | Veri Merkezi Mimarisi | CENELEC EN 50600 veri merkezi standartları referans merkezi |
+| [**`FezaArsivi`**](https://github.com/bahattinyunus/FezaArsivi) | **9★** | TypeScript · Havacılık | Türkiye ve dünya havacılık / uzay tarihi dijital arşivi |
+| [**`cyber_security_btk_t3A`**](https://github.com/bahattinyunus/cyber_security_btk_t3A) | **7★** | Siber Güvenlik | Çekirdek seviyesinden orbital düzeye siber savunma bilgi deposu |
+
+> Tüm **428 açık kaynak depoyu** canlı arama ve kategori filtreleriyle keşfetmek için [**Dijital Seyyah Web Portalı → GitHub Ekosistemi**](https://bahattinyunus.github.io/dijitalseyyah/#personal-journey) bölümünü ziyaret edebilir veya [**github.com/bahattinyunus**](https://github.com/bahattinyunus?tab=repositories) profilini takip edebilirsiniz.
+
+---
+
 ## 🚀 Kurulum & Katkıda Bulunma
 
 ```bash
