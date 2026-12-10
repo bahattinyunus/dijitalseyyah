@@ -393,7 +393,7 @@ def test_pwa_manifest_shortcuts_and_sw_sync(engine):
     assert "259+" in manifest["description"]
     assert len(manifest.get("shortcuts", [])) >= 4
     sw_text = (engine.repo_root / "sw.js").read_text(encoding="utf-8")
-    assert "dijital-seyyah-v92" in sw_text
+    assert "dijital-seyyah-v100" in sw_text
     assert "anadolu-atlas.css" in sw_text
     assert "anadolu-atlas-ext.css" in sw_text
     svg_path = engine.repo_root / "assets" / "svg-turkiye-haritasi.svg"
@@ -404,6 +404,19 @@ def test_pwa_manifest_shortcuts_and_sw_sync(engine):
     assert (engine.repo_root / "css" / "anadolu-atlas.css").exists()
     assert (engine.repo_root / "css" / "anadolu-atlas-ext.css").exists()
     assert (engine.repo_root / "css" / "anadolu-atlas-masterpiece.css").exists()
+    assert (engine.repo_root / "css" / "anadolu-atlas-utopia.css").exists()
+    for uto_mod in [
+        "utopia-live-telemetry.js",
+        "utopia-celestial-sky.js",
+        "utopia-soundscape.js",
+        "utopia-3d-globe.js",
+        "utopia-timeline-atlas.js",
+        "utopia-voice-narrator.js",
+        "utopia-postcard-studio.js",
+        "utopia-expedition-sim.js",
+        "utopia-cursor-kinematics.js",
+    ]:
+        assert (engine.repo_root / "js" / "atlas" / uto_mod).exists(), f"Eksik v100 modülü: {uto_mod}"
     assert (engine.repo_root / "js" / "anadolu-atlas.js").exists()
     for mod_name in [
         "atlas-playback-poster.js",

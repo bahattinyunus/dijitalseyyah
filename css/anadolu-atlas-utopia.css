@@ -1,0 +1,1633 @@
+/* ==========================================================================
+   Dijital Seyyah — Anadolu Seyahatnamesi (v100 Utopian Archival Modules)
+   Museum-grade institutional stylesheet for Light Archival Paper and Dark Ink.
+   Strictly uses existing CSS custom properties:
+     --paper, --paper-warm, --surface, --ink, --ink-soft, --muted,
+     --line, --line-strong, --red, --gold, --green, --serif, --sans
+   ========================================================================== */
+
+/* ── 1. Shared Archival Card Container, Hover Sheen & Reveal ─────────────── */
+
+@keyframes utoRevealUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.uto-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--ink) 4%, transparent),
+    0 12px 30px color-mix(in srgb, var(--ink) 3%, transparent);
+  transition:
+    border-color 0.24s ease,
+    box-shadow 0.24s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uto-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: radial-gradient(
+    520px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--gold) 12%, transparent),
+    color-mix(in srgb, var(--gold) 4%, transparent) 42%,
+    transparent 70%
+  );
+  transition: opacity 0.28s ease;
+}
+
+.uto-card:hover {
+  border-color: color-mix(in srgb, var(--gold) 42%, var(--line-strong));
+  box-shadow:
+    0 6px 18px color-mix(in srgb, var(--ink) 7%, transparent),
+    0 18px 42px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.uto-card:hover::before {
+  opacity: 1;
+}
+
+.uto-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.uto-card.uto-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.uto-card.uto-reveal.uto-in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.uto-card.uto-in-view:not(.uto-reveal) {
+  animation: utoRevealUp 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root[data-theme="dark"] .uto-card {
+  box-shadow:
+    0 4px 14px color-mix(in srgb, var(--paper) 65%, transparent),
+    0 18px 44px color-mix(in srgb, var(--paper) 80%, transparent);
+}
+
+.uto-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  background: var(--paper-warm);
+  border-bottom: 1px solid var(--line);
+}
+
+.uto-card-head-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.uto-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--sans);
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.uto-card-head h2,
+.uto-card-head h3,
+.uto-card-title {
+  font-family: var(--serif);
+  font-size: clamp(1.22rem, 2vw, 1.52rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.uto-card-sub,
+.uto-card-head p {
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 2px 0 0;
+  max-width: 68ch;
+}
+
+.uto-card-body {
+  padding: 20px 22px;
+}
+
+.uto-card-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Shared Interactive Controls inside Utopia Modules */
+
+.uto-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.79rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.uto-btn:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.uto-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.uto-btn.is-active,
+.uto-btn[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.uto-btn-accent {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper);
+}
+
+.uto-btn-accent:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--red) 88%, var(--ink));
+  border-color: color-mix(in srgb, var(--red) 88%, var(--ink));
+  color: var(--paper);
+}
+
+.uto-select,
+.uto-input {
+  min-height: 34px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.uto-select:focus,
+.uto-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 18%, transparent);
+}
+
+.uto-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.uto-badge-gold {
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
+  color: var(--gold);
+}
+
+.uto-badge-green {
+  border-color: color-mix(in srgb, var(--green) 45%, var(--line));
+  color: var(--green);
+}
+
+/* ── 2. .uto-sky-* (81-Star Constellation Canvas Frame & Tooltip) ────────── */
+
+.uto-sky-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uto-sky-stage,
+.uto-sky-frame {
+  position: relative;
+  width: 100%;
+  min-height: 440px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--gold) 13%, var(--ink)) 0%, var(--ink) 72%);
+  color: var(--paper);
+}
+
+:root[data-theme="dark"] .uto-sky-stage,
+:root[data-theme="dark"] .uto-sky-frame {
+  border-color: var(--line);
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--gold) 11%, var(--paper-warm)) 0%, var(--paper) 75%);
+  color: var(--ink);
+}
+
+.uto-sky-stage::after,
+.uto-sky-frame::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 24%, transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.uto-sky-canvas,
+.uto-sky-frame canvas {
+  display: block;
+  width: 100%;
+  height: 450px;
+  cursor: crosshair;
+}
+
+.uto-sky-hud {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+
+.uto-sky-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 36%, transparent);
+  background: color-mix(in srgb, var(--ink) 78%, transparent);
+  color: var(--paper);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+:root[data-theme="dark"] .uto-sky-pill {
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  color: var(--ink);
+}
+
+.uto-sky-tip,
+.uto-sky-tooltip {
+  position: absolute;
+  z-index: 16;
+  pointer-events: none;
+  min-width: 190px;
+  max-width: 265px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line));
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  color: var(--ink);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--ink) 26%, transparent);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.uto-sky-tip[hidden],
+.uto-sky-tooltip[hidden] {
+  display: none;
+}
+
+.uto-sky-tip-title,
+.uto-sky-tip strong,
+.uto-sky-tooltip strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.uto-sky-tip-meta,
+.uto-sky-tip small,
+.uto-sky-tooltip small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.uto-sky-tip-status {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: color-mix(in srgb, var(--gold) 15%, transparent);
+  color: var(--gold);
+}
+
+.uto-sky-tip-status.is-visited {
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  color: var(--green);
+}
+
+.uto-sky-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.uto-sky-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.uto-sky-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.uto-sky-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.uto-sky-legend-dot.is-visited { background: var(--green); }
+.uto-sky-legend-dot.is-pending { background: var(--gold); }
+.uto-sky-legend-dot.is-active { background: var(--red); }
+
+/* ── 3. .uto-audio-* (Header Trigger, Pulse Dot & Soundscape Popover) ────── */
+
+@keyframes utoAudioPulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 60%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes utoPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.uto-audio-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.uto-audio-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.uto-audio-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.uto-audio-btn.is-playing,
+.uto-audio-btn.active,
+.uto-audio-btn[aria-expanded="true"] {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 12%, var(--surface));
+  color: var(--ink);
+}
+
+.uto-audio-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--muted);
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.uto-audio-btn.is-playing .uto-audio-dot,
+.uto-audio-dot.is-active {
+  background: var(--green);
+  animation: utoAudioPulse 1.9s infinite;
+}
+
+.uto-audio-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 326px;
+  max-width: calc(100vw - 24px);
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 22px 54px color-mix(in srgb, var(--ink) 22%, transparent),
+    0 3px 10px color-mix(in srgb, var(--ink) 8%, transparent);
+  z-index: 95;
+  overflow: hidden;
+  animation: utoPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.uto-audio-popover[hidden] {
+  display: none;
+}
+
+.uto-audio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  background: var(--paper-warm);
+  border-bottom: 1px solid var(--line);
+}
+
+.uto-audio-title {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.uto-audio-sub {
+  font-size: 0.71rem;
+  color: var(--muted);
+  display: block;
+  margin-top: 2px;
+}
+
+.uto-audio-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 11px 16px 4px;
+}
+
+.uto-audio-preset {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.uto-audio-preset:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.uto-audio-preset.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.uto-audio-channels {
+  padding: 12px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.uto-audio-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.uto-audio-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.uto-audio-val {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.uto-audio-slider,
+.uto-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line);
+  cursor: pointer;
+  outline: none;
+}
+
+.uto-audio-slider::-webkit-slider-thumb,
+.uto-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--ink) 32%, transparent);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.uto-audio-slider::-webkit-slider-thumb:hover,
+.uto-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+  background: var(--red);
+}
+
+.uto-audio-slider::-moz-range-thumb,
+.uto-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--ink) 32%, transparent);
+  cursor: pointer;
+}
+
+.uto-audio-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--paper-warm);
+}
+
+/* ── 4. .uto-globe-* (3D Globe Canvas Stage, Drag Cursor & Controls) ─────── */
+
+.uto-globe-wrap {
+  display: grid;
+  gap: 14px;
+}
+
+.uto-globe-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.uto-globe-stage {
+  position: relative;
+  width: 100%;
+  min-height: 430px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background:
+    radial-gradient(circle at 38% 36%, color-mix(in srgb, var(--gold) 12%, var(--ink)) 0%, var(--ink) 76%);
+  color: var(--paper);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+:root[data-theme="dark"] .uto-globe-stage {
+  border-color: var(--line);
+  background:
+    radial-gradient(circle at 38% 36%, color-mix(in srgb, var(--gold) 10%, var(--paper-warm)) 0%, var(--paper) 78%);
+  color: var(--ink);
+}
+
+.uto-globe-stage:active,
+.uto-globe-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.uto-globe-canvas,
+.uto-globe-stage canvas {
+  display: block;
+  width: 100%;
+  height: 440px;
+}
+
+.uto-globe-hud {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+
+.uto-globe-coord {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent);
+  background: color-mix(in srgb, var(--ink) 78%, transparent);
+  color: var(--paper);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+:root[data-theme="dark"] .uto-globe-coord {
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  color: var(--ink);
+}
+
+.uto-globe-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+}
+
+.uto-globe-aside h4 {
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  color: var(--ink);
+  margin: 0;
+}
+
+.uto-globe-aside p {
+  font-size: 0.81rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+
+.uto-globe-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ── 5. .uto-tele-* (4-Column Live Anatolia Telemetry Bar) ──────────────── */
+
+.uto-tele-bar,
+.uto-tele-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  margin: -8px 0 24px;
+  overflow: hidden;
+}
+
+.uto-tele-cell,
+.uto-tele-item {
+  padding: 13px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  transition: background 0.18s ease;
+}
+
+.uto-tele-cell + .uto-tele-cell,
+.uto-tele-item + .uto-tele-item {
+  border-left: 1px solid var(--line);
+}
+
+.uto-tele-cell:hover,
+.uto-tele-item:hover {
+  background: color-mix(in srgb, var(--paper-warm) 78%, transparent);
+}
+
+.uto-tele-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.uto-tele-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+.uto-tele-val {
+  font-family: var(--serif);
+  font-size: 1.24rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.uto-tele-sub {
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 6. .uto-era-* (7-Era Timeline Tabs, Dossier Box & Province Pills) ──── */
+
+.uto-era-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.uto-era-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+
+.uto-era-tab {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 144px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+  color: var(--ink-soft);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.uto-era-tab:hover {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.uto-era-tab.is-active,
+.uto-era-tab[aria-selected="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.uto-era-tab-date,
+.uto-era-tab small {
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+}
+
+.uto-era-tab-name,
+.uto-era-tab strong {
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.22;
+}
+
+.uto-era-dossier,
+.uto-era-box {
+  padding: 20px 22px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: utoRevealUp 0.24s ease both;
+}
+
+.uto-era-dossier-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.uto-era-dossier-head h4 {
+  font-family: var(--serif);
+  font-size: 1.36rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+  margin: 0;
+}
+
+.uto-era-period {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line));
+  background: color-mix(in srgb, var(--gold) 10%, var(--surface));
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.uto-era-summary {
+  font-size: 0.92rem;
+  line-height: 1.66;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.uto-era-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.uto-era-fact {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+}
+
+.uto-era-fact span {
+  display: block;
+  font-size: 0.67rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.uto-era-fact strong {
+  font-size: 0.84rem;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.uto-era-pills-label {
+  font-size: 0.71rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.uto-era-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.uto-era-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.uto-era-pill:hover {
+  border-color: var(--red);
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 6%, var(--surface));
+  transform: translateY(-1px);
+}
+
+.uto-era-pill.is-visited {
+  border-color: color-mix(in srgb, var(--green) 48%, var(--line));
+}
+
+.uto-era-pill-plate {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.uto-era-pill.is-visited .uto-era-pill-plate {
+  color: var(--green);
+}
+
+/* ── 7. #uto-voice-bar (Compact Bottom-Left Floating Narrator Bar) ───────── */
+
+@keyframes utoVoiceWave {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+#uto-voice-bar {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 92;
+  width: min(370px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ink);
+  box-shadow:
+    0 18px 44px color-mix(in srgb, var(--ink) 22%, transparent),
+    0 2px 8px color-mix(in srgb, var(--ink) 8%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  animation: utoRevealUp 0.22s ease both;
+}
+
+#uto-voice-bar[hidden] {
+  display: none;
+}
+
+.uto-voice-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.uto-voice-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 18px;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.uto-voice-wave span {
+  width: 2.5px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--red);
+  transform-origin: center;
+  animation: utoVoiceWave 0.9s ease-in-out infinite;
+}
+
+.uto-voice-wave span:nth-child(2) { animation-delay: 0.16s; background: var(--gold); }
+.uto-voice-wave span:nth-child(3) { animation-delay: 0.32s; }
+.uto-voice-wave span:nth-child(4) { animation-delay: 0.48s; background: var(--gold); }
+
+#uto-voice-bar.is-paused .uto-voice-wave span {
+  animation-play-state: paused;
+  opacity: 0.45;
+}
+
+.uto-voice-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.uto-voice-title {
+  display: block;
+  font-family: var(--serif);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.uto-voice-sub {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.uto-voice-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.uto-voice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.uto-voice-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+
+.uto-voice-btn.is-stop:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.uto-voice-progress {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.uto-voice-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold), var(--red));
+  transition: width 0.25s linear;
+}
+
+/* ── 8. .uto-post-* (2-Column Postcard Studio) ───────────────────────────── */
+
+.uto-post-grid,
+.uto-post-studio {
+  display: grid;
+  grid-template-columns: minmax(270px, 360px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.uto-post-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+}
+
+.uto-post-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.uto-post-field label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.uto-post-field select,
+.uto-post-field input,
+.uto-post-field textarea {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.83rem;
+  line-height: 1.45;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.uto-post-field textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.uto-post-field select:focus,
+.uto-post-field input:focus,
+.uto-post-field textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 18%, transparent);
+}
+
+.uto-post-styles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.uto-post-style-btn {
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.uto-post-style-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.uto-post-style-btn.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.uto-post-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.uto-post-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 22px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--line) 24%, transparent) 0 10px,
+      transparent 10px 20px
+    ),
+    var(--paper);
+}
+
+.uto-post-canvas,
+.uto-post-preview canvas {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.uto-post-caption {
+  font-size: 0.76rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ── 9. .uto-sim-* (Expedition Budget/Hours Simulator & 4-KPI Grid) ──────── */
+
+.uto-sim-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.uto-sim-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  padding: 18px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+}
+
+.uto-sim-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.uto-sim-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.uto-sim-field-head label {
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.uto-sim-field-val {
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.uto-sim-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.uto-sim-kpis,
+.uto-sim-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.uto-sim-kpi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--gold);
+  background: var(--surface);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.uto-sim-kpi:nth-child(2) { border-top-color: var(--green); }
+.uto-sim-kpi:nth-child(3) { border-top-color: var(--red); }
+.uto-sim-kpi:nth-child(4) { border-top-color: var(--ink-soft); }
+
+.uto-sim-kpi:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+}
+
+.uto-sim-kpi-label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.uto-sim-kpi-val {
+  font-family: var(--serif);
+  font-size: 1.56rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.uto-sim-kpi-sub {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.uto-sim-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.uto-sim-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--line);
+  gap: 2px;
+}
+
+.uto-sim-bar-seg {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.uto-sim-bar-seg.is-stay { background: var(--gold); }
+.uto-sim-bar-seg.is-transit { background: var(--red); }
+.uto-sim-bar-seg.is-culture { background: var(--green); }
+
+.uto-sim-route-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* ── 10. Responsive Breakpoints & Reduced Motion ─────────────────────────── */
+
+@media (max-width: 860px) {
+  .uto-card-head {
+    padding: 16px 18px;
+  }
+
+  .uto-card-body {
+    padding: 16px 18px;
+  }
+
+  .uto-tele-bar,
+  .uto-tele-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .uto-tele-cell:nth-child(odd),
+  .uto-tele-item:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .uto-tele-cell:nth-child(n + 3),
+  .uto-tele-item:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+
+  .uto-globe-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .uto-sky-stage,
+  .uto-sky-frame,
+  .uto-globe-stage {
+    min-height: 360px;
+  }
+
+  .uto-sky-canvas,
+  .uto-sky-frame canvas,
+  .uto-globe-canvas,
+  .uto-globe-stage canvas {
+    height: 360px;
+  }
+
+  .uto-post-grid,
+  .uto-post-studio {
+    grid-template-columns: 1fr;
+  }
+
+  .uto-sim-kpis,
+  .uto-sim-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .uto-card {
+    border-radius: 10px;
+  }
+
+  .uto-card-head {
+    padding: 14px 15px;
+    gap: 12px;
+  }
+
+  .uto-card-body {
+    padding: 14px 15px;
+  }
+
+  .uto-card-controls {
+    width: 100%;
+  }
+
+  .uto-tele-bar,
+  .uto-tele-grid {
+    grid-template-columns: repeat(2, 1fr);
+    margin: -4px 0 18px;
+  }
+
+  .uto-tele-cell,
+  .uto-tele-item {
+    padding: 11px 12px;
+  }
+
+  .uto-tele-val {
+    font-size: 1.08rem;
+  }
+
+  .uto-sky-stage,
+  .uto-sky-frame,
+  .uto-globe-stage {
+    min-height: 300px;
+  }
+
+  .uto-sky-canvas,
+  .uto-sky-frame canvas,
+  .uto-globe-canvas,
+  .uto-globe-stage canvas {
+    height: 300px;
+  }
+
+  .uto-sky-hud {
+    top: 14px;
+    left: 14px;
+  }
+
+  .uto-audio-popover {
+    position: fixed;
+    top: 68px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  #uto-voice-bar {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+
+  .uto-era-tab {
+    min-width: 126px;
+    padding: 8px 11px;
+  }
+
+  .uto-era-dossier,
+  .uto-era-box {
+    padding: 15px;
+  }
+
+  .uto-post-controls,
+  .uto-post-preview {
+    padding: 14px;
+  }
+
+  .uto-sim-controls {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+
+  .uto-sim-kpis,
+  .uto-sim-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uto-card,
+  .uto-card::before,
+  .uto-era-dossier,
+  .uto-audio-popover,
+  .uto-audio-dot,
+  .uto-voice-wave span,
+  #uto-voice-bar {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .uto-card.uto-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
