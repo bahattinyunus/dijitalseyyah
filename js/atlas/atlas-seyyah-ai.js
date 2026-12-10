@@ -32,6 +32,12 @@
       label: 'Rota',
       systemAddendum:
         'Üslup: 2-Opt sefer mühendisi gibi düşün; gezilmemiş illeri, özellikle Mezopotamya (0/9 Güneydoğu) hedefini ve yakın komşu koridorlarını mesafe bilinciyle öner.'
+    },
+    {
+      id: 'ecosystem',
+      label: 'Külliyat & GitHub',
+      systemAddendum:
+        'Üslup: Bahattin Yunus ÇETİN’in (ODTÜ, Hacettepe, KTÜ, TEI Havacılık Motorları, SHGM İHA-1, 428 public repo, 2418+ yıldız) mühendislik külliyatını ve VisionMaster, ARAT OMEGA, PoseidonEye, EN50600, Kutadgu Bilig, University Courses gibi amiral projelerini açıklayan uzman rehber.'
     }
   ];
 
@@ -136,6 +142,18 @@
       if (baseContext) {
         lines.push('', baseContext);
       }
+      if (window.BAHAT_REPO_DOSSIERS && window.BAHAT_REPO_DOSSIERS.architect) {
+        const arch = window.BAHAT_REPO_DOSSIERS.architect;
+        const topRepoSummary = Object.entries(window.BAHAT_REPO_DOSSIERS.dossiers || {})
+          .slice(0, 12)
+          .map(([k, v]) => `${k} (${v.subtitle})`)
+          .join('; ');
+        lines.push(
+          '',
+          `Mimar Künyesi: ${arch.name} (@${arch.handle}), Ankara. Eğitim: ODTÜ CEIT, Hacettepe, KTÜ Yazılım Müh., TEI Havacılık Motorları, SHGM İHA-1, 300+ sertifika, 428 public repo (350 özgün, 2418+ yıldız, 9898+ takipçi).`,
+          `Öne Çıkan Amiral Depolar: ${topRepoSummary}.`
+        );
+      }
       const city = getActiveCity();
       if (city) {
         lines.push(
@@ -150,7 +168,15 @@
       const city = getActiveCity();
       if (city) {
         const n = city.name;
+        if (ch === 'ecosystem') {
         return [
+          { label: '428 Repo & Amiral Projeler', prompt: 'Bahattin Yunus Çetin’in GitHub’daki öne çıkan yapay zekâ, savunma ve sistem projeleri nelerdir?' },
+          { label: 'Kutadgu Bilig & UAOS', prompt: 'kutadgu-bilig ve university-courses depolarının kapsamı ve felsefesi nedir?' },
+          { label: 'Akademik Geçmiş & TEI/İHA', prompt: 'Bahattin Yunus’un ODTÜ, Hacettepe, KTÜ, TEI ve 300+ sertifika geçmişini özetle.' }
+        ];
+      }
+
+      return [
           { label: `${n}: Gizli Hazineler`, prompt: `${n} şehrinin tarihî dokusu, manevi mirası ve mutlaka görülmesi gereken durakları nelerdir?` },
           { label: `${n}: Sofra & Kütüphane`, prompt: `${n} şehrinde ne yenir ve İl Halk Kütüphanesi çalışma ortamı nasıldır?` },
           { label: `${n} Çıkışlı 3 Durak`, prompt: `${n} çıkışlı, yakın illeri bağlayan 3 duraklı anlamlı bir Anadolu rotası öner.` }
@@ -159,24 +185,56 @@
 
       const ch = getActiveChapter();
       if (ch === 'philosophy') {
+        if (ch === 'ecosystem') {
         return [
+          { label: '428 Repo & Amiral Projeler', prompt: 'Bahattin Yunus Çetin’in GitHub’daki öne çıkan yapay zekâ, savunma ve sistem projeleri nelerdir?' },
+          { label: 'Kutadgu Bilig & UAOS', prompt: 'kutadgu-bilig ve university-courses depolarının kapsamı ve felsefesi nedir?' },
+          { label: 'Akademik Geçmiş & TEI/İHA', prompt: 'Bahattin Yunus’un ODTÜ, Hacettepe, KTÜ, TEI ve 300+ sertifika geçmişini özetle.' }
+        ];
+      }
+
+      return [
           { label: 'Sefer Der Vatan Nedir?', prompt: 'Anadolu irfanında Sefer Der Vatan ve yolculuk felsefesi ne anlama gelir?' },
           { label: 'Manevi Mimarlar Rotası', prompt: 'Yunus Emre, Mevlânâ ve Hacı Bektaş-ı Velî izinde 3 duraklı bir irfan rotası öner.' },
           { label: 'Tanpınar & Şehir Hafızası', prompt: 'Ahmet Hamdi Tanpınar perspektifinden Anadolu şehirlerini okumak için hangi illerden başlamalı?' }
         ];
       }
       if (ch === 'heritage') {
+        if (ch === 'ecosystem') {
         return [
+          { label: '428 Repo & Amiral Projeler', prompt: 'Bahattin Yunus Çetin’in GitHub’daki öne çıkan yapay zekâ, savunma ve sistem projeleri nelerdir?' },
+          { label: 'Kutadgu Bilig & UAOS', prompt: 'kutadgu-bilig ve university-courses depolarının kapsamı ve felsefesi nedir?' },
+          { label: 'Akademik Geçmiş & TEI/İHA', prompt: 'Bahattin Yunus’un ODTÜ, Hacettepe, KTÜ, TEI ve 300+ sertifika geçmişini özetle.' }
+        ];
+      }
+
+      return [
           { label: 'En İyi Kütüphane İlleri', prompt: '5 Gün Kuralı ile çalışabileceğim en iyi İl Halk Kütüphanesi şehirleri hangileri?' },
           { label: 'Anadolu Lezzet Rotası', prompt: 'Türkiye’de mutlaka denenmesi gereken 4 yöresel lezzet şehrini öner.' },
           { label: 'UNESCO & Kervansaraylar', prompt: 'Anadolu’da mutlaka görülmesi gereken UNESCO mirası ve Selçuklu kervansaray şehirleri hangileri?' }
         ];
       }
       if (ch === 'expedition') {
+        if (ch === 'ecosystem') {
         return [
+          { label: '428 Repo & Amiral Projeler', prompt: 'Bahattin Yunus Çetin’in GitHub’daki öne çıkan yapay zekâ, savunma ve sistem projeleri nelerdir?' },
+          { label: 'Kutadgu Bilig & UAOS', prompt: 'kutadgu-bilig ve university-courses depolarının kapsamı ve felsefesi nedir?' },
+          { label: 'Akademik Geçmiş & TEI/İHA', prompt: 'Bahattin Yunus’un ODTÜ, Hacettepe, KTÜ, TEI ve 300+ sertifika geçmişini özetle.' }
+        ];
+      }
+
+      return [
           { label: 'Mezopotamya (0/9) Planı', prompt: 'Henüz gezilmemiş Güneydoğu Anadolu (Mezopotamya) illeri için 4 duraklı bir sefer rotası çıkar.' },
           { label: '5 Gün Kuralı İpuçları', prompt: 'GSB Seyahatsever 5 Gün Kuralı ile sabah kütüphane akşam keşif ritmini nasıl kurmalıyım?' },
           { label: 'Ankara Çıkışlı Rota', prompt: 'Ankara çıkışlı gezilmemiş illerden 3 duraklı verimli bir koridor öner.' }
+        ];
+      }
+
+      if (ch === 'ecosystem') {
+        return [
+          { label: '428 Repo & Amiral Projeler', prompt: 'Bahattin Yunus Çetin’in GitHub’daki öne çıkan yapay zekâ, savunma ve sistem projeleri nelerdir?' },
+          { label: 'Kutadgu Bilig & UAOS', prompt: 'kutadgu-bilig ve university-courses depolarının kapsamı ve felsefesi nedir?' },
+          { label: 'Akademik Geçmiş & TEI/İHA', prompt: 'Bahattin Yunus’un ODTÜ, Hacettepe, KTÜ, TEI ve 300+ sertifika geçmişini özetle.' }
         ];
       }
 
@@ -399,8 +457,16 @@
       const systemPrompt = buildSystemPrompt();
 
       try {
+        // Offline / instant architectural Q&A for @bahattinyunus repo & portfolio questions when no remote AI key/proxy responds
+        const lowP = prompt.toLowerCase();
+        const isPortfolioQuery =
+          activeMode === 'ecosystem' ||
+          /(bahattin|repo|github|visionmaster|poseidoneye|arat|feza|en50600|kutadgu|university-courses|btk|tubitak|tübitak|neuropaint|assembly|odtu|odtü|hacettepe|ktü|tei|sertifika|külliyat)/i.test(
+            lowP
+          );
+
         let result = null;
-        if (window.SEYYAH_AI) {
+        if (window.SEYYAH_AI && (hasStoredKey() || location.hostname.includes('netlify'))) {
           if (hasStoredKey() && typeof window.SEYYAH_AI.stream === 'function') {
             result = await window.SEYYAH_AI.stream({
               prompt,
@@ -423,6 +489,34 @@
               ctx: aiCtx
             });
           }
+        } else if (isPortfolioQuery && window.BAHAT_REPO_DOSSIERS) {
+          const dossiers = window.BAHAT_REPO_DOSSIERS.dossiers || {};
+          const arch = window.BAHAT_REPO_DOSSIERS.architect || {};
+          const hits = Object.entries(dossiers).filter(([k, d]) =>
+            lowP.includes(k.toLowerCase()) ||
+            lowP.includes(d.subtitle.toLowerCase().slice(0, 12)) ||
+            (d.domain && lowP.includes(d.domain))
+          );
+          if (hits.length) {
+            const [rName, rInfo] = hits[0];
+            result = {
+              text: `### ${rName} — ${rInfo.subtitle}\n> ${rInfo.motto}\n\n- **Ölçek:** ${(rInfo.metrics || []).join(' · ')}\n- **Teknoloji:** ${(rInfo.stack || []).join(', ')}\n- **Özet:** ${(rInfo.highlights || []).join(' ')}\n\nDetaylı README dosyasını **Fasıl VII · Mimar & Külliyat** sekmesinden veya [GitHub](https://github.com/bahattinyunus/${rName}) üzerinden inceleyebilirsiniz.`,
+              provinces: []
+            };
+          } else {
+            result = {
+              text: `### Bahattin Yunus ÇETİN — 428 Repo & Külliyat Özeti\n- **Akademi & Lisanslar:** ODTÜ (CEIT), Hacettepe, KTÜ Yazılım Mühendisliği, TEI Havacılık Motorları Okulu, SHGM İHA-1 Pilotu ve **300+ doğrulanmış sertifika**.\n- **Amiral Depolar:** **university-courses** (133★ · 374 Disiplin), **btk-python-courses** (106★), **Computer-Efficiency-Mastery** (106★), **ai_courses** (104★), **arat_elektronik_harp** (TEKNOFEST), **decentralized-uav-grid**, **PoseidonEye**, **VisionMaster**, **EN50600-Architect-Hub**, **FezaArsivi** ve **kutadgu-bilig**.\n\nÜst menüden **Mimar & Külliyat** faslına geçerek 24 derin teknik dosyayı okuyabilirsiniz.`,
+              provinces: []
+            };
+          }
+        } else if (window.SEYYAH_AI && typeof window.SEYYAH_AI.ask === 'function') {
+          result = await window.SEYYAH_AI.ask({
+            prompt,
+            system: systemPrompt,
+            history: historySnapshot,
+            allowLocalFallback: true,
+            ctx: aiCtx
+          });
         }
 
         if (!result || !result.text) {

@@ -226,6 +226,7 @@
                       <span>${esc(r.lang)}</span>
                       <span>Fork: ${formatNum(r.forks)}</span>
                       ${r.updated ? `<span>${esc(r.updated)}</span>` : ''}
+                      <button type="button" class="uto-gh-readme-link" data-gh-dossier="${esc(r.name)}">README →</button>
                     </div>
                   </article>`
                   )
@@ -280,6 +281,15 @@
           render();
         });
       }
+
+      card.querySelectorAll('[data-gh-dossier]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const repoName = btn.getAttribute('data-gh-dossier');
+          if (typeof window.OPEN_REPO_DOSSIER === 'function') {
+            window.OPEN_REPO_DOSSIER(repoName);
+          }
+        });
+      });
     }
 
     render();

@@ -6,7 +6,7 @@
      - Cache-first for static assets (CSS, SVG, images, fonts, manifest)
    ========================================================================== */
 
-const CACHE_VERSION = 'dijital-seyyah-v101';
+const CACHE_VERSION = 'dijital-seyyah-v102';
 
 const PRECACHE_ASSETS = [
   './',
@@ -14,7 +14,7 @@ const PRECACHE_ASSETS = [
   './css/anadolu-atlas.css?v=78',
   './css/anadolu-atlas-ext.css?v=83',
   './css/anadolu-atlas-masterpiece.css?v=92',
-  './css/anadolu-atlas-utopia.css?v=101',
+  './css/anadolu-atlas-utopia.css?v=102',
   './web_data.js?v=75',
   './js/anadolu-atlas.js?v=77',
   './js/monuments-catalog.js?v=70',
@@ -36,10 +36,10 @@ const PRECACHE_ASSETS = [
   './js/atlas/atlas-five-day-planner.js?v=76',
   './js/atlas/atlas-ontology-prologue.js?v=79',
   './js/atlas/atlas-philosophy-sanctuary.js?v=78',
-  './js/atlas/atlas-chapter-router.js?v=78',
+  './js/atlas/atlas-chapter-router.js?v=102',
   './js/atlas/atlas-ux-chrome.js?v=89',
   './js/ai-core.js?v=80',
-  './js/atlas/atlas-seyyah-ai.js?v=92',
+  './js/atlas/atlas-seyyah-ai.js?v=102',
   './js/atlas/atlas-community.js?v=92',
   './js/atlas/utopia-live-telemetry.js?v=100',
   './js/atlas/utopia-celestial-sky.js?v=100',
@@ -51,7 +51,9 @@ const PRECACHE_ASSETS = [
   './js/atlas/utopia-expedition-sim.js?v=100',
   './js/atlas/utopia-cursor-kinematics.js?v=100',
   './js/github-portfolio-data.js?v=101',
-  './js/atlas/utopia-github-ecosystem.js?v=101',
+  './js/repo-deep-archive.js?v=102',
+  './js/atlas/utopia-github-ecosystem.js?v=102',
+  './js/atlas/utopia-architect-hq.js?v=102',
   './manifest.json',
   './assets/svg-turkiye-haritasi.svg',
   './assets/logo.svg',

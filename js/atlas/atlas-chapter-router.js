@@ -55,6 +55,14 @@
       title: 'İstatistik, 39 Mühürlü Pasaport & Yarışma',
       epigraph: '“Sayılar bir övünç değil; gidilen yolun şükrü ve henüz varılmamış menzillerin vefâsıdır.”',
       sections: ['analytics', 'passport', 'quiz']
+    },
+    {
+      id: 'ecosystem',
+      numeral: 'FASIL VII',
+      label: 'Mimar & Külliyat',
+      title: 'Bahattin Yunus ÇETİN · 428 Repo & Mühendislik Külliyatı',
+      epigraph: '“Mimari, önemli olan meseleler hakkındadır; silikondan yörüngeye, Kutadgu Bilig’den Anadolu yollarına tek bir şahitlik çizgisi.”',
+      sections: ['ecosystem']
     }
   ];
 
