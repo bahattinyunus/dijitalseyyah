@@ -2287,3 +2287,136 @@
   .hq-dossiers-grid,
   .hq-phil-grid { grid-template-columns: 1fr; }
 }
+
+
+/* ── 12. Unified Vision Orchestrator & Silicon-to-Orbit Spectrum (v103) ──── */
+
+.uto-vision-wrap {
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.uto-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.uto-pillar-card {
+  padding: 15px 16px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: transform 0.2s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.uto-pillar-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-strong);
+  box-shadow: 0 14px 28px rgba(20, 20, 20, 0.08);
+}
+
+.uto-pillar-code {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.uto-pillar-card strong {
+  font-family: var(--serif);
+  font-size: 1.06rem;
+  line-height: 1.25;
+}
+
+.uto-pillar-card p {
+  font-size: 0.77rem;
+  line-height: 1.48;
+  color: var(--ink-soft);
+  flex: 1;
+}
+
+.uto-pillar-cta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--red);
+  margin-top: 3px;
+}
+
+.uto-spectrum-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+}
+
+.uto-spec-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.uto-spec-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.uto-spec-pill {
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.uto-spec-pill:hover {
+  border-color: var(--red);
+  transform: translateY(-1px);
+}
+
+.uto-spec-pill strong {
+  display: block;
+  font-size: 0.74rem;
+  line-height: 1.2;
+}
+
+.uto-spec-pill span {
+  display: block;
+  font-size: 0.67rem;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1040px) {
+  .uto-pillars-grid { grid-template-columns: repeat(2, 1fr); }
+  .uto-spec-steps { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 580px) {
+  .uto-pillars-grid,
+  .uto-spec-steps { grid-template-columns: 1fr; }
+}

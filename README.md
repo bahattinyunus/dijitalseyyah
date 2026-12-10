@@ -12,26 +12,27 @@
 
 <br/>
 
-### *Bir Laptop, Bir Sırt Çantası, Anadolu'nun 81 İli.*
-<sub>**Bahattin Yunus** · *Sefer Der Vatan — Zikir, Fikir, Kod ve Şükür Günlüğü*</sub>
+### *Silikondan Yörüngeye, Anadolu'nun 81 İline Tek Külliyat.*
+<sub>**Bahattin Yunus ÇETİN** · *ODTÜ · Hacettepe · KTÜ · TEI | 428 Açık Kaynak Repo &amp; Anadolu Seyahatnamesi*</sub>
 
 <br/>
 
 <p align="center">
-  <a href="https://bahattinyunus.github.io/dijitalseyyah/" target="_blank"><img src="https://img.shields.io/badge/Canlı_Atlas-bahattinyunus.github.io-b84232?style=for-the-badge&logo=githubpages&logoColor=fbfaf4" alt="Canlı Atlas"></a>
-  <img src="https://img.shields.io/badge/Keşif-39%2F81_İl_(%2548.1)-3f6e5c?style=for-the-badge" alt="Keşif Oranı">
-  <img src="https://img.shields.io/badge/Görsel_Arşivi-162_İl_+_86_Anıt-9b7832?style=for-the-badge" alt="Görsel Arşivi">
-  <img src="https://img.shields.io/badge/Mimari-6_Fasıl_Editoryal_SPA-141414?style=for-the-badge" alt="6 Fasıl SPA">
-  <img src="https://img.shields.io/badge/Testler-30%2F30_Passed-3f6e5c?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests">
+  <a href="https://bahattinyunus.github.io/dijitalseyyah/" target="_blank"><img src="https://img.shields.io/badge/Canlı_Portal-bahattinyunus.github.io-9f3526?style=for-the-badge&logo=githubpages&logoColor=fbfaf4" alt="Canlı Portal"></a>
+  <a href="https://github.com/bahattinyunus?tab=repositories" target="_blank"><img src="https://img.shields.io/badge/GitHub-428_Repo_%C2%B7_2.418%2B_%E2%98%85-141414?style=for-the-badge&logo=github&logoColor=white" alt="428 Repo"></a>
+  <img src="https://img.shields.io/badge/Keşif-39%2F81_İl_(%2548.1)-2f5d4b?style=for-the-badge" alt="Keşif Oranı">
+  <img src="https://img.shields.io/badge/Görsel_Arşivi-162_İl_+_86_Anıt-8c6d2c?style=for-the-badge" alt="Görsel Arşivi">
+  <img src="https://img.shields.io/badge/Mimari-7_Fasıl_Kurumsal_SPA-141414?style=for-the-badge" alt="7 Fasıl SPA">
+  <img src="https://img.shields.io/badge/Testler-30%2F30_Passed-2f5d4b?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Lisans-MIT-3b5c78?style=for-the-badge" alt="MIT License"></a>
 </p>
 
 <p align="center">
-  <a href="#-altı-fasılda-anadolu-seyahatnamesi-canlı-atlas"><b>🧭 6 Fasıl Atlas</b></a> &nbsp;·&nbsp;
+  <a href="#-bahattin-yunus--açık-kaynak-github-ekosistemi-bahattinyunus"><b>🌐 428 Repo Ekosistemi</b></a> &nbsp;·&nbsp;
+  <a href="#-altı-fasılda-anadolu-seyahatnamesi-canlı-atlas"><b>🧭 7 Fasıl Portal</b></a> &nbsp;·&nbsp;
   <a href="#-sefer-der-vatan-seyahat-ve-tefekkür-felsefesi"><b>📜 Felsefe</b></a> &nbsp;·&nbsp;
   <a href="#️-yedi-bölge-panoramik-galeri"><b>🖼️ 7 Bölge</b></a> &nbsp;·&nbsp;
   <a href="#-81-il-keşif-durumu-ve-bölgesel-dağılım"><b>📊 İstatistikler</b></a> &nbsp;·&nbsp;
-  <a href="#-seyyah-rütbeleri-ve-başarım-rozetleri"><b>🏆 Rütbeler</b></a> &nbsp;·&nbsp;
   <a href="#️-teknik-mimari-ve-python-cli"><b>🏗️ Mimari &amp; CLI</b></a> &nbsp;·&nbsp;
   <a href="#-seyyah-yazılım-serisi-medium-makaleleri"><b>📚 7 Makale</b></a>
 </p>

@@ -393,7 +393,7 @@ def test_pwa_manifest_shortcuts_and_sw_sync(engine):
     assert "259+" in manifest["description"]
     assert len(manifest.get("shortcuts", [])) >= 4
     sw_text = (engine.repo_root / "sw.js").read_text(encoding="utf-8")
-    assert "dijital-seyyah-v102" in sw_text
+    assert "dijital-seyyah-v103" in sw_text
     assert "anadolu-atlas.css" in sw_text
     assert "anadolu-atlas-ext.css" in sw_text
     svg_path = engine.repo_root / "assets" / "svg-turkiye-haritasi.svg"
@@ -417,6 +417,7 @@ def test_pwa_manifest_shortcuts_and_sw_sync(engine):
         "utopia-cursor-kinematics.js",
         "utopia-github-ecosystem.js",
         "utopia-architect-hq.js",
+        "utopia-vision-orchestrator.js",
     ]:
         assert (engine.repo_root / "js" / "atlas" / uto_mod).exists(), f"Eksik v100 modülü: {uto_mod}"
     assert (engine.repo_root / "js" / "github-portfolio-data.js").exists()

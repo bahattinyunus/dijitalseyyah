@@ -11,14 +11,22 @@
     {
       id: 'atlas',
       numeral: 'FASIL I',
-      label: 'Atlas',
-      title: 'Anadolu Haritası & Sefer Merkezi',
+      label: 'Genel Merkez',
+      title: 'Anadolu Haritası, Telemetri & Külliyat Vitrini',
       epigraph: '“Yol, yalnızca iki şehir arasındaki mesafe değil; insanın kendi ufkunu ölçtüğü bir terâzidir.”',
       sections: ['atlas', 'personal-journey']
     },
     {
-      id: 'provinces',
+      id: 'ecosystem',
       numeral: 'FASIL II',
+      label: 'Mimar & 428 Repo',
+      title: 'Bahattin Yunus ÇETİN · Mimarlık & Derin Teknoloji Külliyatı',
+      epigraph: '“Mimari, önemli olan meseleler hakkındadır; silikondan yörüngeye, Kutadgu Bilig’den Anadolu yollarına tek bir şahitlik çizgisi.”',
+      sections: ['ecosystem']
+    },
+    {
+      id: 'provinces',
+      numeral: 'FASIL III',
       label: '81 İl & Bölgeler',
       title: 'Yedi Bölge, 81 Menzil & Mukayese',
       epigraph: '“Her şehrin bir sesi, bir taşı, bir de akşam vakti kütüphane penceresinden görünen sükûtu vardır.”',
@@ -26,23 +34,23 @@
     },
     {
       id: 'philosophy',
-      numeral: 'FASIL III',
-      label: 'İrfan & Felsefe',
-      title: 'Sefer Der Vatan · Tefekkür & Seyahat Felsefesi',
+      numeral: 'FASIL IV',
+      label: 'İrfan & Kutadgu Bilig',
+      title: 'Sefer Der Vatan · Kutadgu Bilig & Tefekkür Kürsüsü',
       epigraph: '“Sefer, dışarıya doğru atılan her adımda insanın kendi içine biraz daha yaklaşmasıdır.”',
       sections: ['philosophy', 'manifesto', 'chronicle']
     },
     {
       id: 'heritage',
-      numeral: 'FASIL IV',
-      label: 'Miras & Kültür',
+      numeral: 'FASIL V',
+      label: 'Miras & Kütüphane',
       title: '86 Anıt, Yöresel Sofra & 81 Kütüphane',
       epigraph: '“Taşa işlenen dua mimari olur; kütüphanede okunan satır, o şehrin hafızasına eklenir.”',
       sections: ['monuments', 'culture']
     },
     {
       id: 'expedition',
-      numeral: 'FASIL V',
+      numeral: 'FASIL VI',
       label: '5 Gün & Rota',
       title: '5 Gün Kuralı & 2-Opt Sefer Mühendisliği',
       epigraph: '“Bir şehri anlamak için acele değil, beş gün boyunca aynı sabah ışığına uyanmak gerekir.”',
@@ -50,19 +58,11 @@
     },
     {
       id: 'archive',
-      numeral: 'FASIL VI',
+      numeral: 'FASIL VII',
       label: 'Arşiv & Pasaport',
       title: 'İstatistik, 39 Mühürlü Pasaport & Yarışma',
       epigraph: '“Sayılar bir övünç değil; gidilen yolun şükrü ve henüz varılmamış menzillerin vefâsıdır.”',
       sections: ['analytics', 'passport', 'quiz']
-    },
-    {
-      id: 'ecosystem',
-      numeral: 'FASIL VII',
-      label: 'Mimar & Külliyat',
-      title: 'Bahattin Yunus ÇETİN · 428 Repo & Mühendislik Külliyatı',
-      epigraph: '“Mimari, önemli olan meseleler hakkındadır; silikondan yörüngeye, Kutadgu Bilig’den Anadolu yollarına tek bir şahitlik çizgisi.”',
-      sections: ['ecosystem']
     }
   ];
 
