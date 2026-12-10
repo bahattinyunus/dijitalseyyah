@@ -2420,3 +2420,12 @@
   .uto-pillars-grid,
   .uto-spec-steps { grid-template-columns: 1fr; }
 }
+
+
+button.uto-gh-repo-name {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}

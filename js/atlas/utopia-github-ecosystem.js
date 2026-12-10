@@ -218,7 +218,7 @@
                     (r) => `
                   <article class="uto-gh-repo">
                     <div class="uto-gh-repo-top">
-                      <a href="${esc(r.url)}" target="_blank" rel="noopener" class="uto-gh-repo-name">${esc(r.name)} ↗</a>
+                      <button type="button" class="uto-gh-repo-name" data-gh-dossier="${esc(r.name)}">${esc(r.name)}</button>
                       <span class="uto-gh-star">★ ${formatNum(r.stars)}</span>
                     </div>
                     <p class="uto-gh-repo-desc">${esc(r.desc || 'Açık kaynak mühendislik ve araştırma deposu.')}</p>
@@ -226,7 +226,7 @@
                       <span>${esc(r.lang)}</span>
                       <span>Fork: ${formatNum(r.forks)}</span>
                       ${r.updated ? `<span>${esc(r.updated)}</span>` : ''}
-                      <button type="button" class="uto-gh-readme-link" data-gh-dossier="${esc(r.name)}">README →</button>
+                      <button type="button" class="uto-gh-readme-link" data-gh-dossier="${esc(r.name)}">Site İçinde Oku →</button>
                     </div>
                   </article>`
                   )

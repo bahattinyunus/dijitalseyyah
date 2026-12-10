@@ -92,6 +92,7 @@
 
     const arch = data.architect;
     const dossiers = data.dossiers || {};
+    const bakedContents = window.BAHAT_REPO_FULL_CONTENTS || {};
     const repoMetaByName = new Map((portfolio.repos || []).map((r) => [r.name, r]));
 
     // -----------------------------------------------------------------------
@@ -130,23 +131,48 @@
         target.innerHTML = readmeCache.get(repoName);
         return;
       }
-      target.innerHTML = '<p class="comm-empty">GitHub üzerinden canlı README.md indiriliyor…</p>';
+      const baked = bakedContents[repoName];
+      if (baked && baked.readme) {
+        const html = renderReadmeSafe(baked.readme);
+        readmeCache.set(repoName, html);
+        target.innerHTML = html;
+        return;
+      }
+      target.innerHTML = '<p class="comm-empty">Depo içeriği siteye çekiliyor…</p>';
       try {
-        const res = await fetch(`https://api.github.com/repos/${arch.handle}/${encodeURIComponent(repoName)}/readme`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        const raw = decodeBase64Utf8(json.content || '');
-        const html = renderReadmeSafe(raw);
+        let raw = '';
+        for (const branch of ['main', 'master']) {
+          const r = await fetch(`https://raw.githubusercontent.com/bahattinyunus/${encodeURIComponent(repoName)}/${branch}/README.md`);
+          if (r.ok) {
+            raw = await r.text();
+            break;
+          }
+        }
+        if (!raw) {
+          const res = await fetch(`https://api.github.com/repos/${arch.handle}/${encodeURIComponent(repoName)}/readme`);
+          if (res.ok) {
+            const json = await res.json();
+            raw = decodeBase64Utf8(json.content || '');
+          }
+        }
+        if (!raw) throw new Error('README bulunamadı');
+        const cleaned = raw
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+          .trim();
+        const html = renderReadmeSafe(cleaned);
         readmeCache.set(repoName, html);
         target.innerHTML = html;
       } catch (_) {
-        target.innerHTML = `<p class="comm-empty">Canlı README şu an çekilemedi; doğrudan <a href="https://github.com/${esc(arch.handle)}/${esc(repoName)}" target="_blank" rel="noopener" style="text-decoration:underline;">GitHub üzerinden açabilirsiniz ↗</a>.</p>`;
+        target.innerHTML = `<p class="comm-empty">Bu deponun README dosyası şu an yüklenemedi; ekstra detay için <a href="https://github.com/${esc(arch.handle)}/${esc(repoName)}" target="_blank" rel="noopener" style="text-decoration:underline;">GitHub kaynağını açabilirsiniz ↗</a>.</p>`;
       }
     }
 
     function openRepoDossier(repoName) {
       const d = dossiers[repoName];
       const meta = repoMetaByName.get(repoName) || {};
+      const baked = bakedContents[repoName] || {};
+      const tree = Array.isArray(baked.tree) ? baked.tree : [];
       const url = meta.url || `https://github.com/${arch.handle}/${repoName}`;
       const stars = meta.stars != null ? meta.stars : null;
       const lang = meta.lang || 'GitHub Repository';
@@ -157,18 +183,11 @@
             <p class="comm-eyebrow">${esc(arch.handle)} / ${esc(repoName)} · ${esc(lang)}${stars != null ? ` · ★ ${stars}` : ''}</p>
             <h3>${esc(d ? d.subtitle : repoName)}</h3>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <a href="${esc(url)}" target="_blank" rel="noopener" class="btn btn-sm btn-ink">GitHub’da Aç ↗</a>
-            <button type="button" class="comm-close" id="hq-modal-close" aria-label="Kapat">&times;</button>
-          </div>
+          <button type="button" class="comm-close" id="hq-modal-close" aria-label="Kapat">&times;</button>
         </header>
         <div class="comm-body">
           ${d && d.motto ? `<blockquote class="hq-modal-motto">${esc(d.motto)}</blockquote>` : ''}
-          ${
-            !d && meta.desc
-              ? `<p class="comm-lead">${esc(meta.desc)}</p>`
-              : ''
-          }
+          ${!d && meta.desc ? `<p class="comm-lead">${esc(meta.desc)}</p>` : ''}
           ${
             d && Array.isArray(d.metrics)
               ? `<div class="hq-metric-row">${d.metrics.map((m) => `<span class="hq-metric-pill">${esc(m)}</span>`).join('')}</div>`
@@ -178,7 +197,7 @@
             d && Array.isArray(d.highlights)
               ? `
             <div class="hq-dossier-sec">
-              <h4>Mimari &amp; İçerik Özeti (README Analizinden)</h4>
+              <h4>Mimari &amp; İçerik Özeti</h4>
               <ul class="hq-highlights">${d.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
             </div>`
               : ''
@@ -188,13 +207,25 @@
               ? `<div class="hq-stack-row">${d.stack.map((s) => `<span class="hq-stack-tag">${esc(s)}</span>`).join('')}</div>`
               : ''
           }
+          ${
+            tree.length
+              ? `
+            <div class="hq-dossier-sec">
+              <h4>Depo Klasör &amp; Dosya Yapısı</h4>
+              <div class="hq-stack-row">${tree
+                .slice(0, 18)
+                .map((it) => `<span class="hq-stack-tag">${it.type === 'dir' ? '📁 ' : '📄 '}${esc(it.name)}</span>`)
+                .join('')}</div>
+            </div>`
+              : ''
+          }
           <div class="hq-readme-wrap">
             <div class="hq-readme-head">
-              <h4>Tam README.md Önizleme</h4>
-              <button type="button" class="btn btn-sm" id="hq-fetch-readme">Canlı README.md Çek &amp; Oku</button>
+              <h4>Tam README.md İçeriği (Site İçi Okuyucu)</h4>
+              <a href="${esc(url)}" target="_blank" rel="noopener" class="btn btn-sm">Ekstra Detay: GitHub ↗</a>
             </div>
             <div class="hq-readme-box" id="hq-readme-box">
-              <p class="comm-empty">GitHub’daki tam dokümantasyonu site içinden okumak için sağdaki butona tıklayın.</p>
+              <p class="comm-empty">İçerik yükleniyor…</p>
             </div>
           </div>
         </div>
@@ -202,7 +233,8 @@
 
       modalBackdrop.classList.add('open');
       document.getElementById('hq-modal-close').addEventListener('click', closeRepoModal);
-      document.getElementById('hq-fetch-readme').addEventListener('click', () => loadLiveReadme(repoName));
+      // Immediately render full README inside the site (no extra click or redirect!)
+      loadLiveReadme(repoName);
     }
 
     window.OPEN_REPO_DOSSIER = openRepoDossier;
@@ -325,8 +357,7 @@
                         ${(d.metrics || []).slice(0, 3).map((m) => `<span>${esc(m)}</span>`).join('')}
                       </div>
                       <div class="hq-dc-actions">
-                        <button type="button" class="btn btn-sm btn-ink" data-open-dossier="${esc(name)}">Teknik Dosya &amp; README</button>
-                        <a href="https://github.com/${esc(arch.handle)}/${esc(name)}" target="_blank" rel="noopener" class="btn btn-sm">GitHub ↗</a>
+                        <button type="button" class="btn btn-sm btn-ink" data-open-dossier="${esc(name)}">İçeriği &amp; README’yi Aç</button>
                       </div>
                     </article>`;
                 })
@@ -373,8 +404,7 @@
             <h4>Kutadgu Bilig Külliyatı (<code>kutadgu-bilig</code>)</h4>
             <p>6.645 Beyit, 85 Bab, 13 Akademik Monografi ve Adalet Dairesi (Daire-i Adliye) çerçevesiyle devlet aklı, adalet ve hikmet arşivi.</p>
             <div class="hq-dc-actions">
-              <button type="button" class="btn btn-sm btn-ink" data-open-dossier="kutadgu-bilig">README Dosyasını Oku</button>
-              <a href="https://github.com/${esc(arch.handle)}/kutadgu-bilig" target="_blank" rel="noopener" class="btn btn-sm">GitHub ↗</a>
+              <button type="button" class="btn btn-sm btn-ink" data-open-dossier="kutadgu-bilig">Site İçinde Oku</button>
             </div>
           </article>
           <article class="hq-phil-item">
@@ -382,8 +412,7 @@
             <h4>Evrensel Akademik İşletim Sistemi (<code>university-courses</code>)</h4>
             <p>21 Tematik Fakülte, 374 Akademik Disiplin, 2.618 Modül ve 50 Master Monograf ile 81 İl Halk Kütüphanesi mesailerinin zihinsel karargâhı.</p>
             <div class="hq-dc-actions">
-              <button type="button" class="btn btn-sm btn-ink" data-open-dossier="university-courses">README Dosyasını Oku</button>
-              <a href="https://github.com/${esc(arch.handle)}/university-courses" target="_blank" rel="noopener" class="btn btn-sm">GitHub ↗</a>
+              <button type="button" class="btn btn-sm btn-ink" data-open-dossier="university-courses">Site İçinde Oku</button>
             </div>
           </article>
         </div>
