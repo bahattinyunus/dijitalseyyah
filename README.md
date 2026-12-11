@@ -486,7 +486,7 @@ Bu proje açık kaynaklı bir kültür, felsefe ve yazılım mirasıdır ([MIT L
 
 <div align="center">
   <img src="assets/footer_wave.svg" alt="Anadolu Seyahatnamesi" width="100%" />
-  <sub>Made with 💻, 🎒 &amp; ☕ by <strong><a href="https://github.com/bahattinyunus">bahattinyunus</a></strong> © 2026 · Design by <strong>Arat Dynamics</strong> · Dijital Seyyah: Anadolu Seyahatnamesi</sub>
+  <sub>Made with 💻, 🎒 &amp; ☕ by <strong><a href="https://github.com/bahattinyunus">bahattinyunus</a></strong> © 2026 · Dijital Seyyah: Anadolu Seyahatnamesi</sub>
 </div>
 
 <!-- ARAT-DYNAMICS-BRAND -->
