@@ -23,13 +23,13 @@
   <img src="https://img.shields.io/badge/Keşif-39%2F81_İl_(%2548.1)-2f5d4b?style=for-the-badge" alt="Keşif Oranı">
   <img src="https://img.shields.io/badge/Görsel_Arşivi-162_İl_+_86_Anıt-8c6d2c?style=for-the-badge" alt="Görsel Arşivi">
   <img src="https://img.shields.io/badge/Mimari-7_Fasıl_Kurumsal_SPA-141414?style=for-the-badge" alt="7 Fasıl SPA">
-  <img src="https://img.shields.io/badge/Testler-30%2F30_Passed-2f5d4b?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests">
+  <img src="https://img.shields.io/badge/Testler-33%2F33_Passed-2f5d4b?style=for-the-badge&logo=pytest&logoColor=white" alt="Tests">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Lisans-MIT-3b5c78?style=for-the-badge" alt="MIT License"></a>
 </p>
 
 <p align="center">
   <a href="#-bahattin-yunus--açık-kaynak-github-ekosistemi-bahattinyunus"><b>🌐 428 Repo Ekosistemi</b></a> &nbsp;·&nbsp;
-  <a href="#-altı-fasılda-anadolu-seyahatnamesi-canlı-atlas"><b>🧭 7 Fasıl Portal</b></a> &nbsp;·&nbsp;
+  <a href="#-yedi-fasılda-anadolu-seyahatnamesi-canlı-atlas"><b>🧭 7 Fasıl Portal</b></a> &nbsp;·&nbsp;
   <a href="#-sefer-der-vatan-seyahat-ve-tefekkür-felsefesi"><b>📜 Felsefe</b></a> &nbsp;·&nbsp;
   <a href="#️-yedi-bölge-panoramik-galeri"><b>🖼️ 7 Bölge</b></a> &nbsp;·&nbsp;
   <a href="#-81-il-keşif-durumu-ve-bölgesel-dağılım"><b>📊 İstatistikler</b></a> &nbsp;·&nbsp;
@@ -111,18 +111,19 @@
 
 ---
 
-## 🧭 Altı Fasılda Anadolu Seyahatnamesi (Canlı Atlas)
+## 🧭 Yedi Fasılda Anadolu Seyahatnamesi (Canlı Atlas)
 
-Canlı web uygulaması, sıfır harici framework bağımlılığıyla hazırlanmış **arşiv kâğıdı (`#fbfaf4`), mürekkep (`#141414`), terakota (`#b84232`) ve adaçayı (`#3f6e5c`)** tasarım diline sahip, tek bir uzun sayfa yerine **6 odaklanmış editoryal fasıldan** oluşan bir PWA uygulmasıdır:
+Canlı web uygulaması, sıfır harici framework bağımlılığıyla hazırlanmış **Obsidyen, Arşiv Kâğıdı (`#f8f6f0`), Mürekkep (`#111318`), Terakota (`#9b2c2c`) ve Antik Altın (`#9a7426`)** tasarım diline sahip, tek bir uzun sayfa yerine **7 odaklanmış editoryal fasıldan** oluşan bir PWA uygulamasıdır:
 
 | Fasıl | Başlık | Öne Çıkan Özellikler | Canlı Bağlantı |
 | :---: | :--- | :--- | :---: |
-| **Fasıl I** | **Atlas & Sefer Merkezi** | Gerçek 81 il SVG sınır haritası (*Keşif / 7 Bölge / Anıt Yoğunluğu* katmanları + yakınlaştırma), canlı Esri Leaflet haritası, canlı **Ziyaret Takipçisi & Simülatör** | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#atlas) |
-| **Fasıl II** | **81 İl & Bölgeler** | 7 coğrafi bölge ilerleme kartları, 81 il fotoğraf vitrini & arşiv kayıt defteri (*Plaka / A–Z / Miras* sıralama), yan yana **İki İl Kıyasla & Mesafe Ölç** | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#provinces) |
-| **Fasıl III** | **İrfan & Felsefe** | **Ustalar Meclisi** (Ankebût 20, Yunus Emre, Evliya Çelebi, Tanpınar, İbn Battûta, Nurettin Topçu), **Yedi İklim · Yedi Hikmet**, yerel **Tefekkür Defteri (`.md` ihracı)**, 7 makale & 39 il kronolojisi | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#philosophy) |
-| **Fasıl IV** | **Miras & Kültür** | 86 özgün anıt, UNESCO & kervansaray fotoğraf galerisi, **Yöresel Mutfak Atlası** (310+ lezzet) ve **81 İl Halk Kütüphanesi** çalışma ofisleri | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#heritage) |
-| **Fasıl V** | **5 Gün & Rota** | Herhangi bir il için **GSB Seyahatsever 5 Günlük Sefer Programı** (`.md` ihracı) ve ziyaret edilmemiş iller için **2-Opt TSP Rota Planlayıcı** (`GPX 1.1` / `GeoJSON`) | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#expedition) |
-| **Fasıl VI** | **Arşiv & Pasaport** | Bölgesel analitik & **01–81 Plaka Mühür Matrisi**, 39 mühürlü **Seyyah Pasaportu**, Selçuklu yıldızlı **1920×1080 HD Sefer Beratı** ve 3 modlu **Anadolu Bilgi Yarışması** | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#archive) |
+| **Fasıl I** | **Genel Merkez & Harita** | Gerçek 81 il SVG sınır haritası (*Keşif / 7 Bölge / Anıt Yoğunluğu* + yakınlaştırma), canlı Esri Leaflet haritası, **350 Özgün Repo Vitrini**, **81 Yıldız Gök Atlası** ve Mezopotamya (0/9) | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#atlas) |
+| **Fasıl II** | **Mimar & 428 Repo** | Mimar Künyesi (ODTÜ · Hacettepe · KTÜ · TEI), 6 Mühendislik Alanı, **5 İzlekli Müfredat Lab**, **Külliyat & Anadolu Nexus (6 Eksenli Radar + Coğrafî Köprü)** ve **149 Gömülü README Okuyucu** | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#ecosystem) |
+| **Fasıl III** | **81 İl & Bölgeler** | 7 coğrafi bölge ilerleme kartları, 81 il fotoğraf vitrini & arşiv kayıt defteri (*Plaka / A–Z / Miras* sıralama), yan yana **İki İl Kıyasla & Mesafe Ölç** | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#provinces) |
+| **Fasıl IV** | **İrfan & Kutadgu Bilig** | **Ustalar Meclisi** (Ankebût 20, Yunus Emre, Evliya Çelebi, Tanpınar, İbn Battûta, Nurettin Topçu), **Kutadgu Bilig & UAOS Köprüsü**, Tefekkür Defteri, 7 makale & 39 il kronolojisi | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#philosophy) |
+| **Fasıl V** | **Miras & Kütüphane** | 86 özgün anıt, UNESCO & kervansaray fotoğraf galerisi, **Yöresel Mutfak Atlası** (310+ lezzet) ve **81 İl Halk Kütüphanesi** çalışma ofisleri | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#heritage) |
+| **Fasıl VI** | **5 Gün & Rota** | Herhangi bir il için **GSB Seyahatsever 5 Günlük Sefer Programı** (`.md` ihracı) ve ziyaret edilmemiş iller için **2-Opt TSP Rota Planlayıcı** (`GPX 1.1` / `GeoJSON`) | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#expedition) |
+| **Fasıl VII** | **Arşiv & Pasaport** | Bölgesel analitik & **01–81 Plaka Mühür Matrisi**, 39 mühürlü **Seyyah Pasaportu**, Selçuklu yıldızlı **1920×1080 HD Sefer Beratı** ve 3 modlu **Anadolu Bilgi Yarışması** | [**Aç ➔**](https://bahattinyunus.github.io/dijitalseyyah/#archive) |
 
 > **Üst Bar Araçları:** `⌘K` Spotlight Hızlı Arama · Irak Makamı **Tasavvuf Ney Taksimi** (`assets/ney_tasavvuf.mp3`) · Kütüphane **Pomodoro Zamanlayıcı** · Rastgele İl · Gece Mürekkebi / Arşiv Kâğıdı Teması.
 
@@ -403,8 +404,8 @@ flowchart LR
     B --> C["travel_data.json & web_data.js"]
     B --> D["map_generator.py → travel_map.html"]
     B --> E["README.md & ANADOLU_SEYAHATNAMESI.md"]
-    C --> F["index.html + js/anadolu-atlas.js\n(6 Fasıl Editoryal SPA · PWA sw.js)"]
-    G["js/atlas/*.js (18 Modül)\n(SVG Harita · Felsefe · 5 Gün Planı · Pasaport)"] --> F
+    C --> F["index.html + js/anadolu-atlas.js\n(7 Fasıl Editoryal SPA · PWA sw.js)"]
+    G["js/atlas/*.js (36+ Modül)\n(SVG Harita · 350 Repo · Nexus Radar · README Pro)"] --> F
 ```
 
 ```bash
@@ -420,7 +421,7 @@ python dijital_seyyah.py build
 # 4. 2-Opt TSP algoritmasıyla sıradaki Mezopotamya rotasını hesapla
 python dijital_seyyah.py plan-route --start Ankara --stops 9 --region 07_GuneydoguAnadolu
 
-# 5. 30 testlik doğrulama paketini çalıştır
+# 5. 33 testlik doğrulama paketini çalıştır
 python -m pytest -v
 ```
 

@@ -6,7 +6,7 @@
      - Cache-first for static assets (CSS, SVG, images, fonts, manifest)
    ========================================================================== */
 
-const CACHE_VERSION = 'dijital-seyyah-v110';
+const CACHE_VERSION = 'dijital-seyyah-v111';
 
 const PRECACHE_ASSETS = [
   './',
@@ -16,12 +16,12 @@ const PRECACHE_ASSETS = [
   './css/anadolu-atlas-masterpiece.css?v=92',
   './css/anadolu-atlas-utopia.css?v=104',
   './css/anadolu-atlas-redesign.css?v=105',
-  './css/anadolu-atlas-noble.css?v=110',
+  './css/anadolu-atlas-noble.css?v=111',
   './web_data.js?v=75',
-  './js/anadolu-atlas.js?v=77',
+  './js/anadolu-atlas.js?v=111',
   './js/monuments-catalog.js?v=70',
   './js/atlas/atlas-playback-poster.js?v=70',
-  './js/atlas/atlas-spotlight.js?v=77',
+  './js/atlas/atlas-spotlight.js?v=111',
   './js/atlas/atlas-dossier-pro.js?v=70',
   './js/atlas/atlas-scrollytelling.js?v=70',
   './js/atlas/atlas-heritage-curator.js?v=70',
@@ -44,7 +44,7 @@ const PRECACHE_ASSETS = [
   './js/atlas/atlas-seyyah-ai.js?v=102',
   './js/atlas/atlas-community.js?v=92',
   './js/atlas/utopia-live-telemetry.js?v=100',
-  './js/atlas/utopia-celestial-sky.js?v=100',
+  './js/atlas/utopia-celestial-sky.js?v=111',
   './js/atlas/utopia-soundscape.js?v=100',
   './js/atlas/utopia-3d-globe.js?v=100',
   './js/atlas/utopia-timeline-atlas.js?v=100',
@@ -56,11 +56,12 @@ const PRECACHE_ASSETS = [
   './js/repo-deep-archive.js?v=110',
   './js/repo-full-readmes.js?v=110',
   './js/repo-extended-readmes.js?v=110',
-  './js/atlas/utopia-github-ecosystem.js?v=110',
-  './js/atlas/utopia-architect-hq.js?v=110',
+  './js/atlas/utopia-github-ecosystem.js?v=111',
+  './js/atlas/utopia-architect-hq.js?v=111',
   './js/atlas/utopia-curriculum-lab.js?v=105',
+  './js/atlas/utopia-kulliyat-nexus.js?v=111',
   './js/atlas/utopia-vision-orchestrator.js?v=103',
-  './js/atlas/utopia-noble-stage.js?v=110',
+  './js/atlas/utopia-noble-stage.js?v=111',
   './manifest.json',
   './assets/svg-turkiye-haritasi.svg',
   './assets/logo.svg',

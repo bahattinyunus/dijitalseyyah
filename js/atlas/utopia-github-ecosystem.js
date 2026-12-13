@@ -87,7 +87,9 @@
       window.BAHAT_REPO_FULL_CONTENTS || {}
     );
     let activeCat = 'all';
-    let sortBy = 'stars'; // 'stars' | 'updated'
+    let activeLang = 'all';
+    let bakedOnly = false;
+    let sortBy = 'stars'; // 'stars' | 'updated' | 'forks' | 'name'
     let query = '';
     let visibleLimit = 12;
     let syncStatus = '';
@@ -103,12 +105,20 @@
       return repos
         .filter((r) => {
           if (activeCat !== 'all' && categorizeRepo(r) !== activeCat) return false;
+          if (activeLang !== 'all' && (r.lang || 'Markdown / Docs') !== activeLang) return false;
+          if (bakedOnly && !bakedMap[r.name]) return false;
           if (!q) return true;
-          return norm(`${r.name} ${r.desc} ${r.lang}`).includes(q);
+          return norm(`${r.name} ${r.desc} ${r.lang} ${(r.topics || []).join(' ')}`).includes(q);
         })
         .sort((a, b) => {
           if (sortBy === 'updated') {
             return String(b.updated || '').localeCompare(String(a.updated || ''));
+          }
+          if (sortBy === 'forks') {
+            return (b.forks || 0) - (a.forks || 0) || (b.stars || 0) - (a.stars || 0);
+          }
+          if (sortBy === 'name') {
+            return String(a.name || '').localeCompare(String(b.name || ''), 'tr');
           }
           return (b.stars || 0) - (a.stars || 0) || (b.forks || 0) - (a.forks || 0);
         });
@@ -159,22 +169,16 @@
       } catch (_) {
         syncStatus = 'GitHub API hız sınırına ulaşıldı; doğrulanmış yerel arşiv gösteriliyor.';
       } finally {
-        render();
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Canlı API Yenile';
+        }
+        renderDynamic();
       }
     }
 
-    function render() {
-      const filtered = getFiltered();
-      const visible = filtered.slice(0, visibleLimit);
-      const langs = Array.isArray(profile.top_languages) ? profile.top_languages.slice(0, 8) : [];
-      const catCounts = { all: repos.length };
-      CATEGORIES.slice(1).forEach((c) => { catCounts[c.id] = 0; });
-      repos.forEach((r) => {
-        const c = categorizeRepo(r);
-        catCounts[c] = (catCounts[c] || 0) + 1;
-      });
+    function renderShell() {
       const bakedCount = Object.keys(bakedMap).length;
-
       card.innerHTML = `
         <div class="uto-gh-head">
           <div class="uto-gh-identity">
@@ -191,65 +195,193 @@
           </div>
         </div>
 
-        <div class="uto-gh-kpis">
+        <div class="uto-gh-kpis" id="uto-gh-kpis">
           <div class="uto-gh-kpi"><span>Toplam Public Repo</span><strong>${formatNum(profile.public_repos)}</strong><em>Açık kaynak deposu</em></div>
           <div class="uto-gh-kpi"><span>Özgün Proje</span><strong>${formatNum(profile.own_repos_count)}</strong><em>Tamamı bu sitede dizinli</em></div>
           <div class="uto-gh-kpi"><span>Gömülü README</span><strong>${formatNum(bakedCount)}</strong><em>Anında site içi okuma</em></div>
           <div class="uto-gh-kpi"><span>Takipçi · Yıldız</span><strong>${formatNum(profile.followers)}</strong><em>★ ${formatNum(profile.total_stars)} topluluk</em></div>
         </div>
 
-        ${
-          langs.length
-            ? `<div class="uto-gh-langs" aria-label="Teknoloji Dağılımı">${langs
-                .map((l) => `<span class="uto-gh-lang-chip"><strong>${esc(l.lang)}</strong> · ${l.count}</span>`)
-                .join('')}</div>`
-            : ''
-        }
+        <div id="uto-gh-langs-wrap"></div>
 
         <div class="uto-gh-toolbar">
-          <div class="uto-gh-cats" role="tablist" aria-label="Repo Kategorileri">
-            ${CATEGORIES.map(
-              (c) =>
-                `<button type="button" class="uto-gh-cat ${activeCat === c.id ? 'active' : ''}" data-gh-cat="${c.id}">${esc(c.label)} <span class="uto-cat-cnt">${catCounts[c.id] || 0}</span></button>`
-            ).join('')}
-          </div>
+          <div class="uto-gh-cats" id="uto-gh-cats-wrap" role="tablist" aria-label="Repo Kategorileri"></div>
           <div class="uto-gh-search-row">
-            <input type="search" id="uto-gh-search" class="search-input uto-gh-search" placeholder="Repo veya konu ara…" value="${esc(query)}">
+            <input type="search" id="uto-gh-search" class="search-input uto-gh-search" placeholder="Repo, dil veya konu ara…" value="${esc(query)}">
             <select id="uto-gh-sort" class="select-input" aria-label="Repo sıralama">
-              <option value="stars" ${sortBy === 'stars' ? 'selected' : ''}>En Çok Yıldız</option>
-              <option value="updated" ${sortBy === 'updated' ? 'selected' : ''}>En Güncel</option>
+              <option value="stars">En Çok Yıldız</option>
+              <option value="forks">En Çok Fork</option>
+              <option value="updated">En Güncel</option>
+              <option value="name">Alfabetik (A → Z)</option>
             </select>
           </div>
         </div>
 
-        ${syncStatus ? `<div class="uto-gh-sync-note">${esc(syncStatus)}</div>` : ''}
+        <div id="uto-gh-status-wrap"></div>
+        <div class="uto-gh-grid" id="uto-gh-grid"></div>
+        <div class="uto-gh-foot" id="uto-gh-foot"></div>
+      `;
 
-        <div class="uto-gh-grid">
-          ${
-            visible.length
-              ? visible
-                  .map(
-                    (r) => `
-                  <article class="uto-gh-repo">
-                    <div class="uto-gh-repo-top">
-                      <button type="button" class="uto-gh-repo-name" data-gh-dossier="${esc(r.name)}">${esc(r.name)}</button>
-                      <span class="uto-gh-star">★ ${formatNum(r.stars)}</span>
-                    </div>
-                    <p class="uto-gh-repo-desc">${esc(r.desc || 'Açık kaynak mühendislik ve araştırma deposu.')}</p>
-                    <div class="uto-gh-repo-meta">
-                      <span>${esc(r.lang || 'Markdown / Docs')}</span>
-                      <span>Fork: ${formatNum(r.forks)}</span>
-                      ${bakedMap[r.name] ? '<span class="uto-gh-baked">◆ Tam README</span>' : (r.updated ? `<span>${esc(r.updated)}</span>` : '')}
-                      <button type="button" class="uto-gh-readme-link" data-gh-dossier="${esc(r.name)}">Site İçinde Oku →</button>
-                    </div>
-                  </article>`
-                  )
-                  .join('')
-              : '<p class="uto-gh-empty">Arama ölçütüne uyan depo bulunamadı.</p>'
+      document.getElementById('uto-gh-sync').addEventListener('click', syncLiveGithub);
+
+      const sInp = document.getElementById('uto-gh-search');
+      sInp.addEventListener('input', (e) => {
+        query = e.target.value;
+        visibleLimit = 12;
+        renderDynamic();
+      });
+
+      const sortSel = document.getElementById('uto-gh-sort');
+      sortSel.addEventListener('change', (e) => {
+        sortBy = e.target.value;
+        renderDynamic();
+      });
+    }
+
+    function renderDynamic() {
+      const filtered = getFiltered();
+      const visible = filtered.slice(0, visibleLimit);
+      const langs = Array.isArray(profile.top_languages) ? profile.top_languages.slice(0, 8) : [];
+      const catCounts = { all: repos.length };
+      CATEGORIES.slice(1).forEach((c) => { catCounts[c.id] = 0; });
+      repos.forEach((r) => {
+        const c = categorizeRepo(r);
+        catCounts[c] = (catCounts[c] || 0) + 1;
+      });
+      const bakedCount = Object.keys(bakedMap).length;
+      const bakedRepoCount = repos.filter((r) => Boolean(bakedMap[r.name])).length;
+
+      const kpisEl = document.getElementById('uto-gh-kpis');
+      if (kpisEl) {
+        kpisEl.innerHTML = `
+          <div class="uto-gh-kpi"><span>Toplam Public Repo</span><strong>${formatNum(profile.public_repos)}</strong><em>Açık kaynak deposu</em></div>
+          <div class="uto-gh-kpi"><span>Özgün Proje</span><strong>${formatNum(repos.length || profile.own_repos_count)}</strong><em>Tamamı bu sitede dizinli</em></div>
+          <div class="uto-gh-kpi"><span>Gömülü README</span><strong>${formatNum(bakedCount)}</strong><em>Anında site içi okuma</em></div>
+          <div class="uto-gh-kpi"><span>Takipçi · Yıldız</span><strong>${formatNum(profile.followers)}</strong><em>★ ${formatNum(profile.total_stars)} topluluk</em></div>
+        `;
+      }
+
+      const langsWrap = document.getElementById('uto-gh-langs-wrap');
+      if (langsWrap) {
+        langsWrap.innerHTML = langs.length
+          ? `<div class="uto-gh-langs" aria-label="Teknoloji Filtreleri">
+              ${langs
+                .map(
+                  (l) =>
+                    `<button type="button" class="uto-gh-lang-chip ${activeLang === l.lang ? 'active' : ''}" data-gh-lang="${esc(l.lang)}" aria-pressed="${activeLang === l.lang}"><strong>${esc(l.lang)}</strong> · ${l.count}</button>`
+                )
+                .join('')}
+              <button type="button" class="uto-gh-lang-chip uto-gh-baked-chip ${bakedOnly ? 'active' : ''}" id="uto-gh-baked-toggle" aria-pressed="${bakedOnly}"><strong>◆ Tam README</strong> · ${bakedRepoCount}</button>
+            </div>`
+          : '';
+
+        langsWrap.querySelectorAll('[data-gh-lang]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const picked = btn.getAttribute('data-gh-lang');
+            activeLang = activeLang === picked ? 'all' : picked;
+            visibleLimit = 12;
+            renderDynamic();
+          });
+        });
+
+        const bakedToggle = document.getElementById('uto-gh-baked-toggle');
+        if (bakedToggle) {
+          bakedToggle.addEventListener('click', () => {
+            bakedOnly = !bakedOnly;
+            visibleLimit = 12;
+            renderDynamic();
+          });
+        }
+      }
+
+      const catsWrap = document.getElementById('uto-gh-cats-wrap');
+      if (catsWrap) {
+        catsWrap.innerHTML = CATEGORIES.map(
+          (c) =>
+            `<button type="button" class="uto-gh-cat ${activeCat === c.id ? 'active' : ''}" data-gh-cat="${c.id}">${esc(c.label)} <span class="uto-cat-cnt">${catCounts[c.id] || 0}</span></button>`
+        ).join('');
+        catsWrap.querySelectorAll('[data-gh-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeCat = btn.getAttribute('data-gh-cat');
+            visibleLimit = 12;
+            renderDynamic();
+          });
+        });
+      }
+
+      const hasFilter = activeCat !== 'all' || activeLang !== 'all' || bakedOnly || query.trim() !== '';
+      const statusWrap = document.getElementById('uto-gh-status-wrap');
+      if (statusWrap) {
+        const parts = [];
+        if (syncStatus) parts.push(`<div class="uto-gh-sync-note">${esc(syncStatus)}</div>`);
+        if (hasFilter) {
+          const activeLabels = [];
+          if (activeCat !== 'all') {
+            const catObj = CATEGORIES.find((c) => c.id === activeCat);
+            if (catObj) activeLabels.push(`Kategori: ${catObj.label}`);
           }
-        </div>
+          if (activeLang !== 'all') activeLabels.push(`Dil: ${activeLang}`);
+          if (bakedOnly) activeLabels.push('Sadece Tam README');
+          if (query.trim()) activeLabels.push(`Arama: "${query.trim()}"`);
+          parts.push(
+            `<div class="uto-gh-active-filters">
+              <span>Etkin süzgeçler (${filtered.length} sonuç): ${esc(activeLabels.join(' · '))}</span>
+              <button type="button" class="btn btn-sm" id="uto-gh-reset">Filtreleri Sıfırla</button>
+            </div>`
+          );
+        }
+        statusWrap.innerHTML = parts.join('');
+        const resetBtn = document.getElementById('uto-gh-reset');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            activeCat = 'all';
+            activeLang = 'all';
+            bakedOnly = false;
+            query = '';
+            visibleLimit = 12;
+            const sInp = document.getElementById('uto-gh-search');
+            if (sInp) sInp.value = '';
+            renderDynamic();
+          });
+        }
+      }
 
-        <div class="uto-gh-foot">
+      const grid = document.getElementById('uto-gh-grid');
+      if (grid) {
+        grid.innerHTML = visible.length
+          ? visible
+              .map(
+                (r) => `
+                <article class="uto-gh-repo">
+                  <div class="uto-gh-repo-top">
+                    <button type="button" class="uto-gh-repo-name" data-gh-dossier="${esc(r.name)}">${esc(r.name)}</button>
+                    <span class="uto-gh-star">★ ${formatNum(r.stars)}</span>
+                  </div>
+                  <p class="uto-gh-repo-desc">${esc(r.desc || 'Açık kaynak mühendislik ve araştırma deposu.')}</p>
+                  <div class="uto-gh-repo-meta">
+                    <span>${esc(r.lang || 'Markdown / Docs')}</span>
+                    <span>Fork: ${formatNum(r.forks)}</span>
+                    ${bakedMap[r.name] ? '<span class="uto-gh-baked">◆ Tam README</span>' : (r.updated ? `<span>${esc(r.updated)}</span>` : '')}
+                    <button type="button" class="uto-gh-readme-link" data-gh-dossier="${esc(r.name)}">Site İçinde Oku →</button>
+                  </div>
+                </article>`
+              )
+              .join('')
+          : '<p class="uto-gh-empty">Arama veya süzgeç ölçütüne uyan depo bulunamadı.</p>';
+
+        grid.querySelectorAll('[data-gh-dossier]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const repoName = btn.getAttribute('data-gh-dossier');
+            if (typeof window.OPEN_REPO_DOSSIER === 'function') {
+              window.OPEN_REPO_DOSSIER(repoName);
+            }
+          });
+        });
+      }
+
+      const foot = document.getElementById('uto-gh-foot');
+      if (foot) {
+        foot.innerHTML = `
           <span>${visible.length} / ${filtered.length} özgün proje gösteriliyor (${bakedCount} deponun tam README içeriği siteye gömülü)</span>
           <div class="uto-gh-foot-actions">
             ${
@@ -264,62 +396,28 @@
             }
             <a href="https://github.com/${GH_USER}?tab=repositories" target="_blank" rel="noopener" class="btn btn-sm">GitHub Dış Kaynak ↗</a>
           </div>
-        </div>
-      `;
+        `;
 
-      document.getElementById('uto-gh-sync').addEventListener('click', syncLiveGithub);
-      card.querySelectorAll('[data-gh-cat]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeCat = btn.getAttribute('data-gh-cat');
-          visibleLimit = 12;
-          render();
-        });
-      });
-
-      const sInp = document.getElementById('uto-gh-search');
-      sInp.addEventListener('input', (e) => {
-        query = e.target.value;
-        visibleLimit = 12;
-        render();
-        const nextInp = document.getElementById('uto-gh-search');
-        if (nextInp) {
-          nextInp.focus();
-          nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length);
+        const moreBtn = document.getElementById('uto-gh-more');
+        if (moreBtn) {
+          moreBtn.addEventListener('click', () => {
+            visibleLimit = Math.min(filtered.length, visibleLimit + 24);
+            renderDynamic();
+          });
         }
-      });
 
-      document.getElementById('uto-gh-sort').addEventListener('change', (e) => {
-        sortBy = e.target.value;
-        render();
-      });
-
-      const moreBtn = document.getElementById('uto-gh-more');
-      if (moreBtn) {
-        moreBtn.addEventListener('click', () => {
-          visibleLimit = Math.min(filtered.length, visibleLimit + 24);
-          render();
-        });
+        const tgl = document.getElementById('uto-gh-toggle');
+        if (tgl) {
+          tgl.addEventListener('click', () => {
+            visibleLimit = visibleLimit >= filtered.length ? 12 : filtered.length;
+            renderDynamic();
+          });
+        }
       }
-
-      const tgl = document.getElementById('uto-gh-toggle');
-      if (tgl) {
-        tgl.addEventListener('click', () => {
-          visibleLimit = visibleLimit >= filtered.length ? 12 : filtered.length;
-          render();
-        });
-      }
-
-      card.querySelectorAll('[data-gh-dossier]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const repoName = btn.getAttribute('data-gh-dossier');
-          if (typeof window.OPEN_REPO_DOSSIER === 'function') {
-            window.OPEN_REPO_DOSSIER(repoName);
-          }
-        });
-      });
     }
 
-    render();
+    renderShell();
+    renderDynamic();
   }
 
   window.ANADOLU_ATLAS_EXT = window.ANADOLU_ATLAS_EXT || {};

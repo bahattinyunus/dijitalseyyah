@@ -830,11 +830,23 @@
       if (e.key === 'Escape') {
         if (document.getElementById('lb-backdrop').classList.contains('open')) { api.closeLightbox(); return; }
         if (document.getElementById('dossier-backdrop').classList.contains('open')) { api.closeDossier(); return; }
-      } else if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+      } else if (e.key === '/') {
+        const ae = document.activeElement;
+        const tag = ae && ae.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ae && ae.isContentEditable)) {
+          return;
+        }
         e.preventDefault();
-        const inp = document.getElementById('search-input');
-        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        inp.focus();
+        if (typeof api.goChapter === 'function' && (!api.getActiveChapter || api.getActiveChapter() !== 'provinces')) {
+          api.goChapter('provinces', 'provinces');
+        }
+        setTimeout(() => {
+          const inp = document.getElementById('search-input');
+          if (inp) {
+            inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            inp.focus();
+          }
+        }, 80);
       }
     });
 

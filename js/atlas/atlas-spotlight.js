@@ -16,84 +16,102 @@
   const SHORTCUTS = [
     {
       id: 'atlas',
-      label: 'Atlas',
-      sub: '81 il haritası ve temel keşif göstergeleri',
-      badge: 'Bölüm',
-      keywords: 'atlas harita svg leaflet turkiye',
+      chapterId: 'atlas',
+      sectionId: null,
+      label: 'Fasıl I · Genel Merkez & Harita',
+      sub: '81 il haritası, canlı telemetri ve 350 özgün repo vitrini',
+      badge: 'Fasıl I',
+      keywords: 'fasil 1 genel merkez atlas harita svg leaflet turkiye telemetri',
       selectors: ['#atlas'],
-      navTerms: ['atlas']
+      navTerms: ['genel merkez', 'atlas']
     },
     {
-      id: 'regions',
-      label: '7 Bölge',
-      sub: 'Marmara, Ege, Akdeniz, İç Anadolu, Karadeniz, Doğu ve Güneydoğu',
-      badge: 'Bölüm',
-      keywords: '7 bolge marmara ege akdeniz ic anadolu karadeniz dogu guneydogu',
-      selectors: ['#regions'],
-      navTerms: ['7 bolge', 'bolge']
+      id: 'ecosystem',
+      chapterId: 'ecosystem',
+      sectionId: null,
+      label: 'Fasıl II · Mimar & 428 Repo',
+      sub: 'Bahattin Yunus künyesi, 6 mühendislik alanı, Müfredat Lab & Külliyat Nexus',
+      badge: 'Fasıl II',
+      keywords: 'fasil 2 mimar repo github visionmaster uaos arat en50600 kutadgu nexus',
+      selectors: ['#ecosystem'],
+      navTerms: ['mimar', '428 repo']
     },
     {
       id: 'provinces',
-      label: '81 İl',
+      chapterId: 'provinces',
+      sectionId: 'provinces',
+      label: 'Fasıl III · 81 İl & Bölgeler',
       sub: 'İl kartları, kayıt defteri ve bölge süzgeci',
-      badge: 'Bölüm',
-      keywords: '81 il sehir menzil katalog kayit defteri',
+      badge: 'Fasıl III',
+      keywords: 'fasil 3 81 il sehir menzil katalog kayit defteri',
       selectors: ['#provinces'],
       navTerms: ['81 il']
     },
     {
-      id: 'chronology',
-      label: 'Kronoloji',
-      sub: 'Anadolu medeniyetleri ve sefer zaman çizelgesi',
+      id: 'regions',
+      chapterId: 'provinces',
+      sectionId: 'regions',
+      label: '7 Coğrafi Bölge',
+      sub: 'Marmara, Ege, Akdeniz, İç Anadolu, Karadeniz, Doğu ve Güneydoğu',
       badge: 'Bölüm',
-      keywords: 'kronoloji tarihce zaman cizelgesi medeniyet',
-      selectors: ['#chronology', '#ax-chronology', '#kronoloji', '#timeline', '#ax-timeline'],
-      navTerms: ['kronoloji']
-    },
-    {
-      id: 'monuments',
-      label: '86 Anıt',
-      sub: 'UNESCO, mimari, kervansaray ve tabiat mirasları',
-      badge: 'Bölüm',
-      keywords: '86 anit miras unesco mimari kervansaray doga termal',
-      selectors: ['#monuments'],
-      navTerms: ['86 anit', 'anit']
-    },
-    {
-      id: 'culture',
-      label: 'Kültür & Kütüphane',
-      sub: 'İl halk kütüphaneleri, irfan ve edebi alıntılar',
-      badge: 'Bölüm',
-      keywords: 'kultur kutuphane irfan edebiyat kitap',
-      selectors: ['#culture', '#ax-culture', '#library', '#ax-library', '#kultur', '#kutuphane'],
-      navTerms: ['kultur', 'kutuphane']
+      keywords: '7 bolge marmara ege akdeniz ic anadolu karadeniz dogu guneydogu',
+      selectors: ['#regions'],
+      navTerms: ['bolge']
     },
     {
       id: 'compare',
-      label: 'Karşılaştır',
-      sub: 'İki ili mesafe, miras ve sefer verileriyle kıyasla',
+      chapterId: 'provinces',
+      sectionId: 'compare',
+      label: 'İki İl Kıyasla & Mesafe Ölç',
+      sub: 'İki ili mesafe, miras, lezzet ve kütüphane verileriyle kıyasla',
       badge: 'Bölüm',
-      keywords: 'karsilastir kiyasla iki il',
-      selectors: ['#compare', '#ax-compare', '#karsilastir'],
-      navTerms: ['karsilastir']
+      keywords: 'karsilastir kiyasla iki il mesafe',
+      selectors: ['#compare'],
+      navTerms: ['kiyasla']
     },
     {
-      id: 'stats',
-      label: 'İstatistik',
-      sub: 'Bölgesel tamamlanma oranları ve arşiv analizi',
-      badge: 'Bölüm',
-      keywords: 'istatistik analiz grafik oran',
-      selectors: ['#stats', '#ax-stats', '#istatistik'],
-      navTerms: ['istatistik']
+      id: 'philosophy',
+      chapterId: 'philosophy',
+      sectionId: 'philosophy',
+      label: 'Fasıl IV · İrfan & Kutadgu Bilig',
+      sub: 'Sefer Der Vatan, Kutadgu Bilig köprüsü, 7 makale ve kronoloji',
+      badge: 'Fasıl IV',
+      keywords: 'fasil 4 irfan felsefe tefekkur kutadgu bilig kronoloji makale',
+      selectors: ['#philosophy'],
+      navTerms: ['irfan', 'kutadgu']
     },
     {
-      id: 'route',
-      label: 'Rota & Veri',
-      sub: '2-Opt rota planlayıcı, GPX 1.1 ve GeoJSON ihracı',
-      badge: 'Bölüm',
-      keywords: 'rota veri gpx geojson planlayici 2-opt',
-      selectors: ['#route', '#ax-route', '#route-planner'],
-      navTerms: ['rota']
+      id: 'heritage',
+      chapterId: 'heritage',
+      sectionId: 'monuments',
+      label: 'Fasıl V · 86 Anıt & Kütüphane',
+      sub: 'UNESCO, mimari, kervansaray, yöresel mutfak ve 81 kütüphane',
+      badge: 'Fasıl V',
+      keywords: 'fasil 5 86 anit miras unesco mimari kervansaray kultur kutuphane mutfak',
+      selectors: ['#monuments', '#culture'],
+      navTerms: ['miras', 'kutuphane']
+    },
+    {
+      id: 'expedition',
+      chapterId: 'expedition',
+      sectionId: 'itinerary',
+      label: 'Fasıl VI · 5 Gün & 2-Opt Rota',
+      sub: 'GSB 5 Gün programı, 2-Opt rota planlayıcı ve GPX / GeoJSON ihracı',
+      badge: 'Fasıl VI',
+      keywords: 'fasil 6 5 gun rota veri gpx geojson planlayici 2-opt sefer',
+      selectors: ['#itinerary', '#route'],
+      navTerms: ['5 gun', 'rota']
+    },
+    {
+      id: 'archive',
+      chapterId: 'archive',
+      sectionId: 'analytics',
+      label: 'Fasıl VII · Arşiv, Pasaport & Yarışma',
+      sub: '01-81 plaka mühür matrisi, HD Sefer Beratı ve Anadolu bilgi yarışması',
+      badge: 'Fasıl VII',
+      keywords: 'fasil 7 arsiv pasaport berat istatistik analiz yarisma quiz',
+      selectors: ['#analytics', '#passport', '#quiz'],
+      navTerms: ['arsiv', 'pasaport']
     }
   ];
 
@@ -208,8 +226,57 @@
     return { provA, provB, air, road, hours };
   }
 
+  function getReposContext() {
+    const portfolio = window.BAHAT_GITHUB_PORTFOLIO || {};
+    const repos = Array.isArray(portfolio.repos) ? portfolio.repos : [];
+    const dossiers = (window.BAHAT_REPO_DOSSIERS && window.BAHAT_REPO_DOSSIERS.dossiers) || {};
+    const baked = Object.assign(
+      {},
+      window.BAHAT_REPO_EXTENDED_CONTENTS || {},
+      window.BAHAT_REPO_FULL_CONTENTS || {}
+    );
+    return { repos, dossiers, baked };
+  }
+
+  function matchRepo(repo, nq, dossiers, baked) {
+    const nameNorm = normTr(repo.name);
+    const descNorm = normTr(repo.desc);
+    const langNorm = normTr(repo.lang);
+    const topicsNorm = normTr((repo.topics || []).join(' '));
+    const dossier = dossiers[repo.name];
+    const dossierNorm = dossier ? normTr(`${dossier.subtitle || ''} ${dossier.motto || ''}`) : '';
+    const isBaked = Boolean(baked[repo.name]);
+
+    let score = 0;
+    if (nameNorm === nq) score = 125;
+    else if (nameNorm.startsWith(nq)) score = 105;
+    else if (nameNorm.includes(nq)) score = 90;
+    else if (dossierNorm.includes(nq)) score = 70;
+    else if (descNorm.includes(nq) || topicsNorm.includes(nq)) score = 58;
+    else if (langNorm === nq || langNorm.includes(nq)) score = 45;
+
+    if (!score) return null;
+    if (isBaked) score += 8;
+    if (dossier) score += 6;
+    return { repo, score, isBaked, dossier };
+  }
+
+  function openRepo(repoName) {
+    close();
+    if (typeof window.OPEN_REPO_DOSSIER === 'function') {
+      window.OPEN_REPO_DOSSIER(repoName);
+    } else if (atlasApp && typeof atlasApp.goChapter === 'function') {
+      atlasApp.goChapter('ecosystem');
+    }
+  }
+
   function navigateToShortcut(sc) {
     close();
+
+    if (atlasApp && typeof atlasApp.goChapter === 'function' && sc.chapterId) {
+      atlasApp.goChapter(sc.chapterId, sc.sectionId || null);
+      return;
+    }
 
     for (let i = 0; i < sc.selectors.length; i++) {
       const el = document.querySelector(sc.selectors[i]);
@@ -325,22 +392,41 @@
   function buildGroups(rawQuery) {
     const provinces = getProvinces();
     const monuments = getMonuments();
+    const { repos, dossiers, baked } = getReposContext();
     const q = String(rawQuery || '').trim();
     const nq = normTr(q);
     const groups = [];
 
     if (!nq) {
       groups.push({
-        heading: 'Hızlı Bölümler',
+        heading: '7 Fasıl & Hızlı Bölümler',
         items: SHORTCUTS.map((sc) => ({
           kind: 'shortcut',
           badge: sc.badge,
           title: sc.label,
           sub: sc.sub,
-          meta: 'Bölüme Git',
+          meta: 'Fasıla Git',
           onSelect: () => navigateToShortcut(sc)
         }))
       });
+
+      const flagshipNames = ['university-courses', 'kutadgu-bilig', 'VisionMaster', 'EN50600-Architect-Hub'];
+      const flagshipRepos = flagshipNames
+        .map((n) => repos.find((r) => r.name === n))
+        .filter(Boolean);
+      if (flagshipRepos.length) {
+        groups.push({
+          heading: 'Külliyat & Amiral Depolar (Site İçi README)',
+          items: flagshipRepos.map((r) => ({
+            kind: 'repo',
+            badge: baked[r.name] ? '◆ README' : 'Repo',
+            title: `${r.name} · ★ ${r.stars || 0}`,
+            sub: r.desc || (dossiers[r.name] && dossiers[r.name].subtitle) || r.lang || 'GitHub Deposu',
+            meta: r.lang || 'Depo',
+            onSelect: () => openRepo(r.name)
+          }))
+        });
+      }
 
       const featuredNames = ['İstanbul', 'Ankara', 'İzmir', 'Konya', 'Mardin', 'Trabzon'];
       const featured = featuredNames
@@ -418,7 +504,7 @@
       .map((p) => matchProvince(p, nq))
       .filter(Boolean)
       .sort((a, b) => b.score - a.score || (a.prov.plate || 0) - (b.prov.plate || 0))
-      .slice(0, 12);
+      .slice(0, 10);
 
     if (provMatches.length) {
       groups.push({
@@ -434,11 +520,31 @@
       });
     }
 
+    const repoMatches = repos
+      .map((r) => matchRepo(r, nq, dossiers, baked))
+      .filter(Boolean)
+      .sort((a, b) => b.score - a.score || (b.repo.stars || 0) - (a.repo.stars || 0))
+      .slice(0, 8);
+
+    if (repoMatches.length) {
+      groups.push({
+        heading: `Külliyat & GitHub Depoları (${repoMatches.length})`,
+        items: repoMatches.map(({ repo, isBaked, dossier }) => ({
+          kind: 'repo',
+          badge: isBaked ? '◆ README' : 'Repo',
+          title: `${repo.name}${repo.stars ? ` · ★ ${repo.stars}` : ''}`,
+          sub: repo.desc || (dossier && dossier.subtitle) || repo.lang || 'Açık kaynak deposu',
+          meta: repo.lang || 'Depo',
+          onSelect: () => openRepo(repo.name)
+        }))
+      });
+    }
+
     const monMatches = monuments
       .map((m) => matchMonument(m, nq))
       .filter(Boolean)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 10);
+      .slice(0, 8);
 
     if (monMatches.length) {
       groups.push({
@@ -460,13 +566,13 @@
 
     if (scMatches.length) {
       groups.push({
-        heading: 'Bölümler & Kısayollar',
+        heading: 'Fasıllar & Bölümler',
         items: scMatches.map((sc) => ({
           kind: 'shortcut',
           badge: sc.badge,
           title: sc.label,
           sub: sc.sub,
-          meta: 'Bölüme Git',
+          meta: 'Fasıla Git',
           onSelect: () => navigateToShortcut(sc)
         }))
       });
@@ -632,7 +738,7 @@
     inputEl.type = 'search';
     inputEl.id = 'ax-spot-input';
     inputEl.className = 'ax-spot-input';
-    inputEl.placeholder = "81 il, 86 anıt, plaka veya 'Ankara - Mardin' mesafe hesapla…";
+    inputEl.placeholder = "81 il, 86 anıt, 350 repo veya 'Ankara - Mardin' mesafe ara…";
     inputEl.autocomplete = 'off';
     inputEl.spellcheck = false;
     inputEl.setAttribute('aria-label', 'Hızlı Arama');
@@ -646,7 +752,7 @@
     footer.className = 'ax-spot-hint';
     footer.innerHTML =
       '<span><kbd>↑</kbd><kbd>↓</kbd> Seç · <kbd>Enter</kbd> Aç · <kbd>Esc</kbd> Kapat</span>' +
-      '<span>81 İl · 86 Anıt · Mesafe</span>';
+      '<span>81 İl · 86 Anıt · 350 Repo · Mesafe</span>';
 
     modal.appendChild(inputEl);
     modal.appendChild(listEl);

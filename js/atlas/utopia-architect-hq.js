@@ -35,14 +35,27 @@
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1 ↗</a>');
   }
 
+  function splitTableRow(line) {
+    let s = line.trim();
+    if (s.startsWith('|')) s = s.slice(1);
+    if (s.endsWith('|')) s = s.slice(0, -1);
+    return s.split('|').map((c) => c.trim());
+  }
+
+  function isTableSep(line) {
+    const t = line.trim();
+    return /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(t);
+  }
+
   function renderReadmeSafe(rawMd) {
     const lines = String(rawMd || '')
       .replace(/<[^>]+>/g, ' ')
       .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
       .split(/\r?\n/)
-      .slice(0, 260);
+      .slice(0, 600);
 
     const out = [];
+    const headings = [];
     let inCode = false;
     let codeLines = [];
 
@@ -64,16 +77,51 @@
         codeLines.push(line);
         continue;
       }
-      if (!trimmed || /^---+$/.test(trimmed)) continue;
+      if (!trimmed) continue;
+
+      if (/^---+$/.test(trimmed) || /^\*\*\*+$/.test(trimmed)) {
+        out.push('<hr class="hq-md-hr">');
+        continue;
+      }
+
+      // Markdown table detection (header | row + separator row)
+      if (
+        trimmed.includes('|') &&
+        i + 1 < lines.length &&
+        isTableSep(lines[i + 1])
+      ) {
+        const headers = splitTableRow(trimmed);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].trim().includes('|') && !isTableSep(lines[i])) {
+          rows.push(splitTableRow(lines[i]));
+          i++;
+        }
+        i--;
+        const thead = `<thead><tr>${headers.map((c) => `<th>${formatInlineMd(c)}</th>`).join('')}</tr></thead>`;
+        const tbody = `<tbody>${rows
+          .map((r) => `<tr>${headers.map((_, idx) => `<td>${formatInlineMd(r[idx] || '')}</td>`).join('')}</tr>`)
+          .join('')}</tbody>`;
+        out.push(`<div class="hq-md-table-wrap"><table class="hq-md-table">${thead}${tbody}</table></div>`);
+        continue;
+      }
 
       const h = trimmed.match(/^(#{1,4})\s+(.+)$/);
       if (h) {
         const lvl = Math.min(4, Math.max(2, h[1].length + 1));
-        out.push(`<h${lvl} class="hq-md-h">${formatInlineMd(h[2])}</h${lvl}>`);
+        const hid = `hq-sec-${headings.length}`;
+        const rawTitle = h[2].replace(/[`*_]/g, '').trim();
+        headings.push({ id: hid, level: lvl, text: rawTitle });
+        out.push(`<h${lvl} id="${hid}" class="hq-md-h">${formatInlineMd(h[2])}</h${lvl}>`);
         continue;
       }
       if (trimmed.startsWith('>')) {
         out.push(`<blockquote class="hq-md-quote">${formatInlineMd(trimmed.slice(1).trim())}</blockquote>`);
+        continue;
+      }
+      const ol = trimmed.match(/^(\d+)\.\s+(.+)$/);
+      if (ol) {
+        out.push(`<div class="hq-md-ol"><span class="hq-md-ol-num">${esc(ol[1])}.</span> ${formatInlineMd(ol[2])}</div>`);
         continue;
       }
       if (/^[-*•]\s+/.test(trimmed)) {
@@ -82,7 +130,16 @@
       }
       out.push(`<p class="hq-md-p">${formatInlineMd(trimmed)}</p>`);
     }
-    return out.join('\n');
+
+    const tocHtml =
+      headings.length >= 2
+        ? `<div class="hq-toc-bar" aria-label="README İçindekiler">${headings
+            .slice(0, 12)
+            .map((hd) => `<button type="button" class="hq-toc-pill" data-hq-jump="${esc(hd.id)}">${esc(hd.text)}</button>`)
+            .join('')}</div>`
+        : '';
+
+    return tocHtml + out.join('\n');
   }
 
   function init(api) {
@@ -126,6 +183,77 @@
 
     function closeRepoModal() {
       modalBackdrop.classList.remove('open');
+      const dossier = document.getElementById('dossier-backdrop');
+      const spot = document.getElementById('ax-spot-backdrop');
+      if ((!dossier || !dossier.classList.contains('open')) && (!spot || !spot.classList.contains('open'))) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    function wireReadmeInteractions(target) {
+      if (!target) return;
+      target.querySelectorAll('[data-hq-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-hq-jump');
+          const el = target.querySelector(`#${CSS.escape ? CSS.escape(id) : id}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      const filterInp = document.getElementById('hq-readme-filter');
+      const matchBadge = document.getElementById('hq-readme-match-count');
+      if (filterInp) {
+        const applyHighlight = () => {
+          const term = filterInp.value.trim();
+          const nodes = target.querySelectorAll('p, .hq-md-li, .hq-md-ol, .hq-md-h, blockquote, td, th');
+          let hits = 0;
+          let firstEl = null;
+          nodes.forEach((node) => {
+            if (!node.dataset.origHtml) node.dataset.origHtml = node.innerHTML;
+            if (!term || term.length < 2) {
+              node.innerHTML = node.dataset.origHtml;
+              node.classList.remove('hq-node-dim');
+              return;
+            }
+            const txt = node.textContent || '';
+            const idx = txt.toLowerCase().indexOf(term.toLowerCase());
+            if (idx !== -1) {
+              hits++;
+              if (!firstEl) firstEl = node;
+              node.classList.remove('hq-node-dim');
+              const safeTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              const re = new RegExp(`(${safeTerm})`, 'gi');
+              // Highlight only text nodes safely
+              const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+              const textNodes = [];
+              let cur;
+              while ((cur = walk.nextNode())) textNodes.push(cur);
+              // Reset first
+              node.innerHTML = node.dataset.origHtml;
+              const walk2 = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+              const tnodes2 = [];
+              while ((cur = walk2.nextNode())) tnodes2.push(cur);
+              tnodes2.forEach((tn) => {
+                if (re.test(tn.nodeValue)) {
+                  const span = document.createElement('span');
+                  span.innerHTML = esc(tn.nodeValue).replace(re, '<mark class="hq-hl">$1</mark>');
+                  tn.parentNode.replaceChild(span, tn);
+                }
+              });
+            } else {
+              node.innerHTML = node.dataset.origHtml;
+              node.classList.add('hq-node-dim');
+            }
+          });
+          if (matchBadge) {
+            matchBadge.textContent = term.length >= 2 ? `${hits} eşleşme` : '';
+          }
+          if (firstEl && term.length >= 2) {
+            firstEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        };
+        filterInp.oninput = applyHighlight;
+      }
     }
 
     async function loadLiveReadme(repoName) {
@@ -133,6 +261,7 @@
       if (!target) return;
       if (readmeCache.has(repoName)) {
         target.innerHTML = readmeCache.get(repoName);
+        wireReadmeInteractions(target);
         return;
       }
       const baked = bakedContents[repoName];
@@ -140,6 +269,7 @@
         const html = renderReadmeSafe(baked.readme);
         readmeCache.set(repoName, html);
         target.innerHTML = html;
+        wireReadmeInteractions(target);
         return;
       }
       target.innerHTML = '<p class="comm-empty">Depo içeriği siteye çekiliyor…</p>';
@@ -167,6 +297,7 @@
         const html = renderReadmeSafe(cleaned);
         readmeCache.set(repoName, html);
         target.innerHTML = html;
+        wireReadmeInteractions(target);
       } catch (_) {
         target.innerHTML = `<p class="comm-empty">Bu deponun README dosyası şu an yüklenemedi; ekstra detay için <a href="https://github.com/${esc(arch.handle)}/${esc(repoName)}" target="_blank" rel="noopener" style="text-decoration:underline;">GitHub kaynağını açabilirsiniz ↗</a>.</p>`;
       }
@@ -181,13 +312,22 @@
       const stars = meta.stars != null ? meta.stars : null;
       const lang = meta.lang || 'GitHub Repository';
 
+      const browsePool = Object.keys(dossiers);
+      const curIdx = browsePool.indexOf(repoName);
+      const prevRepo = curIdx > 0 ? browsePool[curIdx - 1] : browsePool[browsePool.length - 1];
+      const nextRepo = curIdx !== -1 && curIdx < browsePool.length - 1 ? browsePool[curIdx + 1] : browsePool[0];
+
       modalEl.innerHTML = `
         <header class="comm-head">
           <div>
             <p class="comm-eyebrow">${esc(arch.handle)} / ${esc(repoName)} · ${esc(lang)}${stars != null ? ` · ★ ${stars}` : ''}</p>
             <h3>${esc(d ? d.subtitle : repoName)}</h3>
           </div>
-          <button type="button" class="comm-close" id="hq-modal-close" aria-label="Kapat">&times;</button>
+          <div class="hq-modal-head-actions">
+            ${prevRepo ? `<button type="button" class="btn btn-sm" data-hq-nav="${esc(prevRepo)}" title="${esc(prevRepo)}">← Önceki</button>` : ''}
+            ${nextRepo ? `<button type="button" class="btn btn-sm" data-hq-nav="${esc(nextRepo)}" title="${esc(nextRepo)}">Sonraki →</button>` : ''}
+            <button type="button" class="comm-close" id="hq-modal-close" aria-label="Kapat">&times;</button>
+          </div>
         </header>
         <div class="comm-body">
           ${d && d.motto ? `<blockquote class="hq-modal-motto">${esc(d.motto)}</blockquote>` : ''}
@@ -226,7 +366,12 @@
           <div class="hq-readme-wrap">
             <div class="hq-readme-head">
               <h4>Tam README.md İçeriği (Site İçi Okuyucu)</h4>
-              <a href="${esc(url)}" target="_blank" rel="noopener" class="btn btn-sm">Ekstra Detay: GitHub ↗</a>
+              <div class="hq-readme-tools">
+                <input type="search" id="hq-readme-filter" class="search-input hq-readme-search" placeholder="README içinde ara…" aria-label="README içinde ara">
+                <span class="hq-readme-match" id="hq-readme-match-count"></span>
+                <button type="button" class="btn btn-sm" id="hq-copy-repo-url" data-copy-url="${esc(url)}">Bağlantıyı Kopyala</button>
+                <a href="${esc(url)}" target="_blank" rel="noopener" class="btn btn-sm">Ekstra Detay: GitHub ↗</a>
+              </div>
             </div>
             <div class="hq-readme-box" id="hq-readme-box">
               <p class="comm-empty">İçerik yükleniyor…</p>
@@ -236,7 +381,23 @@
       `;
 
       modalBackdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
       document.getElementById('hq-modal-close').addEventListener('click', closeRepoModal);
+      modalEl.querySelectorAll('[data-hq-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => openRepoDossier(btn.getAttribute('data-hq-nav')));
+      });
+      const copyBtn = document.getElementById('hq-copy-repo-url');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const link = copyBtn.getAttribute('data-copy-url') || url;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link).then(() => {
+              copyBtn.textContent = 'Kopyalandı ✓';
+              setTimeout(() => { copyBtn.textContent = 'Bağlantıyı Kopyala'; }, 1600);
+            }).catch(() => {});
+          }
+        });
+      }
       // Immediately render full README inside the site (no extra click or redirect!)
       loadLiveReadme(repoName);
     }
@@ -408,7 +569,7 @@
             <p class="eyebrow">KARDEŞ KÜLLİYATLAR · DİJİTAL BEŞERÎ BİLİMLER</p>
             <h3>Anadolu Seyahatnamesi’ni Besleyen İki Büyük Depo</h3>
           </div>
-          <a href="#ecosystem" data-chapter-link="ecosystem" class="btn btn-sm">Tüm 428 Repo &amp; Külliyat (Fasıl VII) →</a>
+          <a href="#ecosystem" data-chapter-link="ecosystem" class="btn btn-sm">Tüm 428 Repo &amp; Külliyat (Fasıl II) →</a>
         </div>
         <div class="hq-phil-grid">
           <article class="hq-phil-item">

@@ -40,10 +40,24 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.site-masthead {
+.site-header {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid color-mix(in srgb, var(--noble-gold) 22%, var(--line));
+}
+
+/* Hide legacy duplicate scroll-to-top button in favor of unified #noble-compass-fab */
+#atlas-top-btn {
+  display: none !important;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--noble-gold);
+  outline-offset: 2px;
 }
 
 .eyebrow,
@@ -417,5 +431,524 @@ body {
   .noble-compass-fab {
     left: 14px;
     bottom: 14px;
+  }
+}
+
+/* ── 8. v111 README Reader Pro (Tables, TOC, Search, Prev/Next) ────────── */
+
+.hq-modal-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.hq-readme-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hq-readme-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hq-readme-search {
+  width: 190px;
+  height: 30px;
+  font-size: 0.78rem;
+  padding: 0 10px;
+}
+
+.hq-readme-match {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--noble-gold);
+}
+
+.hq-toc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--paper-warm);
+}
+
+.hq-toc-pill {
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.hq-toc-pill:hover {
+  border-color: var(--noble-gold);
+  color: var(--ink);
+}
+
+.hq-md-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.hq-md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.hq-md-table th {
+  text-align: left;
+  padding: 8px 11px;
+  background: var(--paper-warm);
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom: 1px solid var(--noble-gold-line);
+}
+
+.hq-md-table td {
+  padding: 7px 11px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+  vertical-align: top;
+}
+
+.hq-md-table tr:last-child td {
+  border-bottom: none;
+}
+
+.hq-md-ol {
+  margin: 5px 0;
+  padding-left: 4px;
+  line-height: 1.6;
+}
+
+.hq-md-ol-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  color: var(--noble-gold);
+  margin-right: 4px;
+}
+
+.hq-md-hr {
+  border: 0;
+  border-top: 1px dashed var(--line);
+  margin: 14px 0;
+}
+
+mark.hq-hl {
+  background: color-mix(in srgb, var(--noble-gold) 32%, transparent);
+  color: var(--ink);
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.hq-node-dim {
+  opacity: 0.45;
+}
+
+/* ── 9. v111 GitHub Ecosystem Interactive Filters ──────────────────────── */
+
+.uto-gh-lang-chip {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink-soft);
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.uto-gh-lang-chip:hover {
+  border-color: var(--noble-gold);
+  color: var(--ink);
+}
+
+.uto-gh-lang-chip.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.uto-gh-baked-chip.active {
+  background: var(--green);
+  color: #ffffff;
+  border-color: var(--green);
+}
+
+.uto-gh-active-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--noble-gold-line);
+  background: var(--noble-gold-soft);
+  font-size: 0.78rem;
+  color: var(--ink);
+}
+
+/* ── 10. v111 Külliyat & Anadolu Nexus (Fasıl II) ──────────────────────── */
+
+.knx-card {
+  margin-top: 18px;
+  padding: 22px 24px;
+}
+
+.knx-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.knx-head h3 {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  line-height: 1.22;
+}
+
+.knx-sub {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  margin-top: 4px;
+  max-width: 72ch;
+}
+
+.knx-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.knx-tab {
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.knx-tab:hover {
+  border-color: var(--noble-gold);
+  color: var(--ink);
+}
+
+.knx-tab.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.knx-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.25fr;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.knx-radar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.knx-radar-svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  overflow: visible;
+}
+
+.knx-radar-ring {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.knx-radar-spoke {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.knx-radar-area {
+  fill: var(--noble-gold-soft);
+  stroke: var(--noble-gold);
+  stroke-width: 2;
+}
+
+.knx-radar-node {
+  cursor: pointer;
+}
+
+.knx-radar-node circle {
+  fill: var(--surface);
+  stroke: var(--noble-gold);
+  stroke-width: 2;
+  transition: r 0.16s ease, fill 0.16s ease;
+}
+
+.knx-radar-node.is-active circle {
+  fill: var(--red);
+  stroke: var(--ink);
+}
+
+.knx-radar-node text {
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: var(--ink-soft);
+}
+
+.knx-radar-node.is-active text {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.knx-radar-hint {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.knx-domain-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.knx-panel-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.knx-panel-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--noble-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.knx-panel-top h4 {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  margin-top: 2px;
+}
+
+.knx-panel-kpis {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.knx-panel-kpis span {
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.knx-langs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.knx-langs span {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--noble-gold-soft);
+  color: var(--ink);
+}
+
+.knx-repo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.knx-repo-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.knx-repo-btn:hover {
+  border-color: var(--noble-gold);
+  transform: translateX(2px);
+}
+
+.knx-repo-btn strong {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.knx-repo-btn small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.knx-repo-btn > span {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--noble-gold);
+  white-space: nowrap;
+}
+
+.knx-bridge-wrap {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+
+.knx-bridge-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.knx-bridge-head small {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.knx-bridge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.knx-bridge-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.knx-bc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.knx-bc-city {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--noble-gold);
+}
+
+.knx-bc-status {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.knx-bc-status.is-visited {
+  border-color: color-mix(in srgb, var(--green) 35%, transparent);
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+  color: var(--green);
+}
+
+.knx-bridge-card strong {
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+
+.knx-bridge-card p {
+  font-size: 0.77rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  flex: 1;
+}
+
+.knx-bc-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+@media (max-width: 980px) {
+  .knx-grid {
+    grid-template-columns: 1fr;
+  }
+  .knx-bridge-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .knx-card {
+    padding: 16px;
+  }
+  .knx-bridge-grid {
+    grid-template-columns: 1fr;
+  }
+  .hq-readme-search {
+    width: 100%;
   }
 }

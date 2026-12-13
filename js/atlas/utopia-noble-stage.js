@@ -24,7 +24,17 @@
       .replace(/"/g, '&quot;');
   }
 
-  function init() {
+  const CHAPTER_LABELS = {
+    atlas: 'FASIL I',
+    ecosystem: 'FASIL II',
+    provinces: 'FASIL III',
+    philosophy: 'FASIL IV',
+    heritage: 'FASIL V',
+    expedition: 'FASIL VI',
+    archive: 'FASIL VII'
+  };
+
+  function init(api) {
     const journey = document.getElementById('personal-journey');
     if (!journey || document.getElementById('noble-wing-shell')) return;
 
@@ -34,11 +44,14 @@
       Object.keys(window.BAHAT_REPO_EXTENDED_CONTENTS || {}).length;
     const ownReposCount = (portfolio.repos && portfolio.repos.length) || portfolio.profile.own_repos_count || 350;
     const publicReposCount = portfolio.profile.public_repos || 428;
+    const totalStars = portfolio.profile.total_stars || 2418;
     const dossierCount = Object.keys((window.BAHAT_REPO_DOSSIERS && window.BAHAT_REPO_DOSSIERS.dossiers) || {}).length;
 
-    // 1. Update any hero command card values smoothly with verified totals
-    const cmdRepoStat = document.querySelector('.redesign-cmd-kpis [data-cmd-repos]');
-    if (cmdRepoStat) cmdRepoStat.textContent = `${ownReposCount} Özgün`;
+    // 1. Update hero command card values cleanly with verified totals
+    const cmdPublicStat = document.querySelector('.redesign-cmd-kpis [data-cmd-public-repos]');
+    if (cmdPublicStat) cmdPublicStat.textContent = String(publicReposCount);
+    const cmdStarsStat = document.querySelector('.redesign-cmd-kpis [data-cmd-stars]');
+    if (cmdStarsStat) cmdStarsStat.textContent = `${Number(totalStars).toLocaleString('tr-TR')}+`;
 
     // 2. Build Noble Wing Header + Signature Crests inside #personal-journey
     const shell = document.createElement('div');
@@ -95,6 +108,12 @@
     let activeWing = 'ecosystem';
 
     function applyWingState() {
+      // Adopt #utopia-celestial-card into #personal-journey if mounted elsewhere
+      const celestialCard = document.getElementById('utopia-celestial-card');
+      if (celestialCard && celestialCard.parentNode !== journey) {
+        journey.appendChild(celestialCard);
+      }
+
       const children = Array.from(journey.children).filter((el) => el.id !== 'noble-wing-shell');
       children.forEach((el) => {
         let wing = 'personal';
@@ -109,6 +128,11 @@
         const isActive = btn.getAttribute('data-wing-tab') === activeWing;
         btn.classList.toggle('active', isActive);
         btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new Event('resize'));
+        window.dispatchEvent(new CustomEvent('noble:wing-changed', { detail: { wing: activeWing } }));
       });
     }
 
@@ -125,25 +149,37 @@
       setTimeout(applyWingState, 120);
     });
 
-    // 3. Minimal Scroll Compass FAB (bottom-left so right-side AI FAB stays clear)
+    // 3. Unified Live Scroll & Fasıl Compass FAB (bottom-left so right-side AI FAB stays clear)
     if (!document.getElementById('noble-compass-fab')) {
       const fab = document.createElement('button');
       fab.id = 'noble-compass-fab';
       fab.type = 'button';
       fab.className = 'noble-compass-fab';
       fab.setAttribute('aria-label', 'Sayfa başına dön');
-      fab.textContent = '↑ Zirve';
+      fab.textContent = '↑ FASIL I · 0%';
       document.body.appendChild(fab);
 
       fab.addEventListener('click', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
-      const onScroll = () => {
-        fab.classList.toggle('visible', window.scrollY > 520);
+      const updateCompass = () => {
+        const doc = document.documentElement;
+        const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100)));
+        const chId = api && typeof api.getActiveChapter === 'function' ? api.getActiveChapter() : 'atlas';
+        const chLabel = CHAPTER_LABELS[chId] || 'FASIL I';
+        fab.textContent = `↑ ${chLabel} · %${pct}`;
+        fab.classList.toggle('visible', window.scrollY > 380);
       };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
+      window.addEventListener('scroll', updateCompass, { passive: true });
+      window.addEventListener('hashchange', () => setTimeout(updateCompass, 60));
+      document.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('[data-chapter-link],[data-go-chapter]')) {
+          setTimeout(updateCompass, 80);
+        }
+      });
+      updateCompass();
     }
   }
 

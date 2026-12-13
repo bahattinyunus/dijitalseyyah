@@ -393,7 +393,7 @@ def test_pwa_manifest_shortcuts_and_sw_sync(engine):
     assert "259+" in manifest["description"]
     assert len(manifest.get("shortcuts", [])) >= 4
     sw_text = (engine.repo_root / "sw.js").read_text(encoding="utf-8")
-    assert "dijital-seyyah-v110" in sw_text
+    assert "dijital-seyyah-v111" in sw_text
     assert "anadolu-atlas.css" in sw_text
     assert "anadolu-atlas-ext.css" in sw_text
     svg_path = engine.repo_root / "assets" / "svg-turkiye-haritasi.svg"
@@ -422,6 +422,7 @@ def test_pwa_manifest_shortcuts_and_sw_sync(engine):
         "utopia-vision-orchestrator.js",
         "utopia-noble-stage.js",
         "utopia-curriculum-lab.js",
+        "utopia-kulliyat-nexus.js",
     ]:
         assert (engine.repo_root / "js" / "atlas" / uto_mod).exists(), f"Eksik v100 modülü: {uto_mod}"
     assert (engine.repo_root / "js" / "github-portfolio-data.js").exists()
@@ -494,4 +495,62 @@ def test_cli_doctor_and_export_geojson(tmp_path):
     parsed = json.loads(geo_out.read_text(encoding="utf-8"))
     assert parsed["type"] == "FeatureCollection"
     assert len(parsed["features"]) >= 30
+
+
+def test_index_html_clean_markup_and_sw_precache_parity(engine):
+    """index.html içindeki script/CSS varlıklarının sw.js ile birebir eşleştiğini ve bozuk etiket olmadığını doğrular."""
+    import re as _re
+    html = (engine.repo_root / "index.html").read_text(encoding="utf-8")
+    sw = (engine.repo_root / "sw.js").read_text(encoding="utf-8")
+
+    assert "</script></script>" not in html
+    assert "js/atlas/utopia-kulliyat-nexus.js" in html
+
+    scripts = _re.findall(r'<script\s+src="([^"]+)"', html)
+    styles = _re.findall(r'<link\s+rel="stylesheet"\s+href="([^"]+)"', html)
+    local_assets = [a for a in scripts + styles if not a.startswith("http")]
+    assert len(local_assets) >= 40
+    for asset in local_assets:
+        assert f"./{asset}" in sw, f"sw.js PRECACHE eksik veya sürüm uyumsuz: {asset}"
+
+
+def test_v111_modules_integration_contracts(engine):
+    """v111 iyileştirmelerinin temel modül sözleşmelerini doğruladığını test eder."""
+    sky = (engine.repo_root / "js" / "atlas" / "utopia-celestial-sky.js").read_text(encoding="utf-8")
+    assert "personal-journey" in sky
+    assert "noble:wing-changed" in sky
+
+    spot = (engine.repo_root / "js" / "atlas" / "atlas-spotlight.js").read_text(encoding="utf-8")
+    assert "goChapter" in spot
+    assert "BAHAT_GITHUB_PORTFOLIO" in spot
+
+    hq = (engine.repo_root / "js" / "atlas" / "utopia-architect-hq.js").read_text(encoding="utf-8")
+    assert "hq-md-table" in hq
+    assert "hq-readme-filter" in hq
+
+    nexus = (engine.repo_root / "js" / "atlas" / "utopia-kulliyat-nexus.js").read_text(encoding="utf-8")
+    assert "utopiaKulliyatNexus" in nexus
+    assert "ANATOLIA_BRIDGE" in nexus
+
+
+def test_all_index_js_files_pass_node_syntax_check(engine):
+    """Node.js mevcutsa index.html içindeki tüm yerel JS dosyalarının sözdizimi hatasız olduğunu doğrular."""
+    import re as _re
+    import shutil
+
+    node_bin = shutil.which("node")
+    if not node_bin:
+        pytest.skip("node binary not available")
+
+    html = (engine.repo_root / "index.html").read_text(encoding="utf-8")
+    scripts = [
+        s.split("?")[0]
+        for s in _re.findall(r'<script\s+src="([^"]+)"', html)
+        if not s.startswith("http")
+    ]
+    assert len(scripts) >= 40
+    for rel_js in scripts:
+        res = subprocess.run([node_bin, "--check", str(engine.repo_root / rel_js)], capture_output=True, text=True)
+        assert res.returncode == 0, f"JS sözdizimi hatası ({rel_js}): {res.stderr}"
+
 

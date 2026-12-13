@@ -256,7 +256,7 @@
 
   function init(api) {
     if (!api || !api.state || !Array.isArray(api.state.list) || !api.state.list.length) return;
-    const atlas = document.getElementById('atlas');
+    const atlas = document.getElementById('personal-journey') || document.getElementById('atlas');
     if (!atlas || document.getElementById('utopia-celestial-card')) return;
 
     injectStyles();
@@ -311,11 +311,15 @@
       </div>
     `;
 
-    const banner = document.getElementById('comm-home-banner');
-    if (banner && banner.parentNode === atlas) {
-      atlas.insertBefore(card, banner);
-    } else {
+    if (atlas.id === 'personal-journey') {
       atlas.appendChild(card);
+    } else {
+      const banner = document.getElementById('comm-home-banner');
+      if (banner && banner.parentNode === atlas) {
+        atlas.insertBefore(card, banner);
+      } else {
+        atlas.appendChild(card);
+      }
     }
 
     const canvas = card.querySelector('.uto-sky-canvas');
@@ -766,21 +770,28 @@
       });
     }
 
+    window.addEventListener('noble:wing-changed', () => {
+      if (!isCollapsed && !card.classList.contains('is-wing-hidden')) {
+        resizeCanvas();
+        drawFrame(performance.now());
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (!isCollapsed && !card.classList.contains('is-wing-hidden')) {
+        resizeCanvas();
+        requestDraw();
+      }
+    });
+
     if (typeof ResizeObserver === 'function') {
       const ro = new ResizeObserver(() => {
-        if (!isCollapsed) {
+        if (!isCollapsed && !card.classList.contains('is-wing-hidden')) {
           resizeCanvas();
           requestDraw();
         }
       });
       ro.observe(stage);
-    } else {
-      window.addEventListener('resize', () => {
-        if (!isCollapsed) {
-          resizeCanvas();
-          requestDraw();
-        }
-      });
     }
 
     document.addEventListener('visibilitychange', () => {
